@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Coffee | Staff Management</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
+    <meta name="theme-color" content="#D4AF37">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin-upgrade.css">
+    <link rel="stylesheet" href="css/staff.css">
+</head>
+<body>
+    <div class="admin-container admin-layout">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <div class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <img src="images/ali-cafe-logo-circular.png" alt="Ali Coffee" class="sidebar-brand-icon" onclick="window.location.href='index.html'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <span class="sidebar-brand-icon-fallback" style="display:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#D4AF37,#C8A02A);color:#000;font-weight:800;font-size:1.1rem;align-items:center;justify-content:center;flex-shrink:0;">AC</span>
+                    <span class="sidebar-brand-text">Ali Coffee</span>
+                </div>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+            </div>
+            <div class="sidebar-nav">
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">📊</span><span data-i18n="dashboard">Dashboard</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">🪑</span><span data-i18n="tables">Tables</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">📋</span><span data-i18n="orders">Orders</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">🍽️</span><span data-i18n="manageItems">Items</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">📁</span><span data-i18n="manageCategories">Categories</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">🛒</span><span data-i18n="cashier">Cashier</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">💰</span><span data-i18n="serviceItems">Service Items</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">📅</span><span data-i18n="reservations">Reservations</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">⭐</span><span data-i18n="feedback">Feedback</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">📦</span><span data-i18n="inventory">Inventory</span>
+                </button>
+                <button class="nav-item admin-nav-btn active">
+                    <span class="nav-item-icon">👥</span><span data-i18n="staffManagement">Staff Management</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">🔐</span><span data-i18n="users">Users</span>
+                </button>
+                <button class="nav-item admin-nav-btn" onclick="window.location.href='admin.html'">
+                    <span class="nav-item-icon">⚙️</span><span data-i18n="settings">Settings</span>
+                </button>
+                <button class="nav-item admin-nav-btn nav-item--logout" onclick="window.location.href='index.html'">
+                    <span class="nav-item-icon">🚪</span><span data-i18n="backToPOS">Back to POS</span>
+                </button>
+            </div>
+        </div>
+        <div class="admin-main">
+            <div class="admin-header">
+                <div class="admin-header-left">
+                    <button class="sidebar-hamburger" id="sidebarHamburger" aria-label="Open menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <h1 class="admin-title" id="pageTitle" data-i18n="staffManagement">Staff Management</h1>
+                </div>
+                <div class="admin-header-actions">
+                    <div class="admin-lang-switcher">
+                        <button class="admin-lang-btn" data-lang="ku">KU</button>
+                        <button class="admin-lang-btn" data-lang="ar">AR</button>
+                        <button class="admin-lang-btn active" data-lang="en">EN</button>
+                    </div>
+                    <button class="admin-theme-toggle" id="adminThemeToggle">🌙</button>
+                </div>
+            </div>
+
+            <!-- Staff Tabs -->
+            <div class="staff-tabs" id="staffTabs">
+                <button class="staff-tab active" data-tab="employees" onclick="switchStaffTab('employees')">
+                    <span class="tab-icon">👥</span> <span data-i18n="staffEmployees">Employees</span>
+                </button>
+                <button class="staff-tab" data-tab="schedule" onclick="switchStaffTab('schedule')">
+                    <span class="tab-icon">📅</span> <span data-i18n="staffSchedule">Schedule</span>
+                </button>
+                <button class="staff-tab" data-tab="attendance" onclick="switchStaffTab('attendance')">
+                    <span class="tab-icon">✓</span> <span data-i18n="staffAttendance">Attendance</span>
+                </button>
+                <button class="staff-tab" data-tab="leaves" onclick="switchStaffTab('leaves')">
+                    <span class="tab-icon">🏖️</span> <span data-i18n="staffLeaves">Leaves</span>
+                </button>
+                <button class="staff-tab" data-tab="salary" onclick="switchStaffTab('salary')">
+                    <span class="tab-icon">💰</span> <span data-i18n="staffSalary">Salary</span>
+                </button>
+            </div>
+
+            <!-- Content Sections -->
+            <div id="staffContent">
+                <!-- Employees Section -->
+                <div class="staff-section active" id="section-employees">
+                    <div class="staff-stats-row" id="empStatsRow">
+                        <div class="staff-stat-card stat-total">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-info"><div class="stat-label" data-i18n="statTotalEmployees">Total Employees</div><div class="stat-value" id="statTotal">0</div></div>
+                        </div>
+                        <div class="staff-stat-card stat-active">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info"><div class="stat-label" data-i18n="statActive">Active</div><div class="stat-value" id="statActive">0</div></div>
+                        </div>
+                        <div class="staff-stat-card stat-leave">
+                            <div class="stat-icon">🏖️</div>
+                            <div class="stat-info"><div class="stat-label" data-i18n="statOnLeave">On Leave</div><div class="stat-value" id="statLeave">0</div></div>
+                        </div>
+                        <div class="staff-stat-card stat-absent">
+                            <div class="stat-icon">❌</div>
+                            <div class="stat-info"><div class="stat-label" data-i18n="statAbsentToday">Absent Today</div><div class="stat-value" id="statAbsent">0</div></div>
+                        </div>
+                        <div class="staff-stat-card stat-salary">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-info"><div class="stat-label" data-i18n="statMonthlySalary">Monthly Salary Cost</div><div class="stat-value" id="statSalary">0 IQD</div></div>
+                        </div>
+                    </div>
+                    <div class="staff-toolbar">
+                        <div class="staff-search">
+                            <input type="text" id="empSearch" data-i18n-placeholder="searchEmployees" placeholder="Search employees..." oninput="renderEmployees()">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <select id="empFilter" class="staff-filter" onchange="renderEmployees()">
+                            <option value="" data-i18n="allPositions">All Positions</option>
+                            <option value="Captain" data-i18n="posCaptain">Captain</option>
+                            <option value="Kitchen" data-i18n="posKitchen">Kitchen</option>
+                            <option value="Cashier" data-i18n="posCashier">Cashier</option>
+                            <option value="Manager" data-i18n="posManager">Manager</option>
+                            <option value="Cleaner" data-i18n="posCleaner">Cleaner</option>
+                        </select>
+                        <select id="empStatusFilter" class="staff-filter" onchange="renderEmployees()">
+                            <option value="" data-i18n="allStatus">All Status</option>
+                            <option value="Active" data-i18n="statusActive">Active</option>
+                            <option value="On Leave" data-i18n="statusOnLeave">On Leave</option>
+                            <option value="Resigned" data-i18n="statusResigned">Resigned</option>
+                        </select>
+                        <button class="btn-add" onclick="openEmployeeModal()"><span data-i18n="addEmployee">+ Add Employee</span></button>
+                    </div>
+                    <div class="staff-cards-grid" id="employeeCards"></div>
+                    <div class="empty-state" id="empEmpty" style="display:none;">
+                        <div class="empty-icon">👥</div>
+                        <p data-i18n="empNoResults">No employees found</p>
+                    </div>
+                </div>
+
+                <!-- Schedule Section -->
+                <div class="staff-section" id="section-schedule">
+                    <div class="staff-toolbar">
+                        <div class="staff-search">
+                            <input type="month" id="scheduleMonth" onchange="renderSchedule()">
+                            <span class="search-icon">📅</span>
+                        </div>
+                        <select id="schEmpFilter" class="staff-filter" onchange="renderSchedule()">
+                            <option value="" data-i18n="allEmployees">All Employees</option>
+                        </select>
+                        <select id="schShiftFilter" class="staff-filter" onchange="renderSchedule()">
+                            <option value="" data-i18n="allShifts">All Shifts</option>
+                            <option value="Morning" data-i18n="shiftMorning">Morning</option>
+                            <option value="Evening" data-i18n="shiftEvening">Evening</option>
+                            <option value="Night" data-i18n="shiftNight">Night</option>
+                        </select>
+                        <button class="btn-add" onclick="openScheduleModal()"><span data-i18n="addShift">+ Add Shift</span></button>
+                    </div>
+                    <div class="staff-cards-grid" id="scheduleCards"></div>
+                    <div class="empty-state" id="schEmpty" style="display:none;">
+                        <div class="empty-icon">📅</div>
+                        <p data-i18n="schNoShifts">No shifts scheduled for this month</p>
+                    </div>
+                </div>
+
+                 <!-- Attendance Section -->
+                <div class="staff-section" id="section-attendance">
+                    <div class="staff-toolbar">
+                        <div class="staff-search">
+                            <input type="month" id="attendanceMonth" onchange="renderAttendance()">
+                            <span class="search-icon">📅</span>
+                        </div>
+                        <select id="attStatusFilter" class="staff-filter" onchange="renderAttendance()">
+                            <option value="" data-i18n="allStatus">All Status</option>
+                            <option value="Present" data-i18n="statusPresent">Present</option>
+                            <option value="Late" data-i18n="statusLate">Late</option>
+                            <option value="Absent" data-i18n="statusAbsent">Absent</option>
+                            <option value="Leave" data-i18n="statusLeave">Leave</option>
+                        </select>
+                        <button class="btn-add" onclick="openAttendanceModal()"><span data-i18n="markAttendance">+ Mark Attendance</span></button>
+                    </div>
+                    <div class="attendance-summary" id="attendanceSummary"></div>
+                    <div class="staff-cards-grid" id="attendanceCards"></div>
+                    <div class="empty-state" id="attEmpty" style="display:none;">
+                        <div class="empty-icon">✓</div>
+                        <p data-i18n="attNoRecords">No attendance records for this month</p>
+                    </div>
+                </div>
+
+                <!-- Leaves Section -->
+                <div class="staff-section" id="section-leaves">
+                    <div class="staff-toolbar">
+                        <div class="staff-search">
+                            <input type="text" id="leaveSearch" data-i18n-placeholder="searchLeaves" placeholder="Search leaves..." oninput="renderLeaves()">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <select id="leaveStatusFilter" class="staff-filter" onchange="renderLeaves()">
+                            <option value="" data-i18n="allStatus">All Status</option>
+                            <option value="Pending" data-i18n="statusPending">Pending</option>
+                            <option value="Approved" data-i18n="statusApproved">Approved</option>
+                            <option value="Rejected" data-i18n="statusRejected">Rejected</option>
+                        </select>
+                        <button class="btn-add" onclick="openLeaveModal()"><span data-i18n="newLeaveRequest">+ New Leave Request</span></button>
+                    </div>
+                    <div class="staff-cards-grid" id="leaveCards"></div>
+                    <div class="empty-state" id="leaveEmpty" style="display:none;">
+                        <div class="empty-icon">🏖️</div>
+                        <p data-i18n="leaveNoRequests">No leave requests found</p>
+                    </div>
+                </div>
+
+                <!-- Salary Section -->
+                <div class="staff-section" id="section-salary">
+                    <div class="staff-toolbar">
+                        <div class="staff-search">
+                            <input type="month" id="salaryMonth" onchange="renderSalary()">
+                            <span class="search-icon">📅</span>
+                        </div>
+                        <select id="salEmpFilter" class="staff-filter" onchange="renderSalary()">
+                            <option value="" data-i18n="allEmployees">All Employees</option>
+                        </select>
+                        <button class="btn-add" onclick="openSalaryModal()"><span data-i18n="recordSalary">+ Record Salary</span></button>
+                    </div>
+                    <div class="salary-summary" id="salarySummary"></div>
+                    <div class="staff-cards-grid" id="salaryCards"></div>
+                    <div class="empty-state" id="salEmpty" style="display:none;">
+                        <div class="empty-icon">💰</div>
+                        <p data-i18n="salaryNoRecords">No salary records for this month</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Modal -->
+    <div class="modal-overlay" id="empModal">
+        <div class="modal-container modal-lg">
+            <div class="modal-header">
+                <h3 id="empModalTitle" data-i18n="addEmployeeTitle">Add Employee</h3>
+                <button class="modal-close" onclick="closeEmployeeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelFullName">Full Name *</label>
+                        <input type="text" id="empName" class="form-input" data-i18n-placeholder="enterFullName" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelEmployeeId">Employee ID</label>
+                        <input type="text" id="empId" class="form-input" data-i18n-placeholder="autoGenerated" placeholder="Auto-generated" readonly>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelPosition">Position *</label>
+                        <select id="empPosition" class="form-select">
+                            <option value="" data-i18n="selectPosition">Select Position</option>
+                            <option value="Captain" data-i18n="posCaptain">Captain</option>
+                            <option value="Kitchen" data-i18n="posKitchen">Kitchen</option>
+                            <option value="Cashier" data-i18n="posCashier">Cashier</option>
+                            <option value="Manager" data-i18n="posManager">Manager</option>
+                            <option value="Cleaner" data-i18n="posCleaner">Cleaner</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelPhone">Phone Number</label>
+                        <input type="tel" id="empPhone" class="form-input" data-i18n-placeholder="phonePlaceholder" placeholder="+964 ...">
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelMonthlySalary">Monthly Salary (IQD) *</label>
+                        <input type="number" id="empSalary" class="form-input" data-i18n-placeholder="enterSalary" placeholder="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelHireDate">Hire Date</label>
+                        <input type="date" id="empHireDate" class="form-input">
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelStatus">Status</label>
+                        <select id="empStatus" class="form-select">
+                            <option value="Active" data-i18n="statusActive">Active</option>
+                            <option value="On Leave" data-i18n="statusOnLeave">On Leave</option>
+                            <option value="Resigned" data-i18n="statusResigned">Resigned</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelPhotoUrl">Profile Photo URL</label>
+                        <input type="url" id="empPhoto" class="form-input" data-i18n-placeholder="enterPhotoUrl" placeholder="https://... (optional)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelNotes">Notes</label>
+                    <textarea id="empNotes" class="form-textarea" rows="3" data-i18n-placeholder="enterNotes" placeholder="Any additional notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeEmployeeModal()" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" onclick="saveEmployee()" data-i18n="saveEmployee">Save Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div class="modal-overlay" id="schModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="schModalTitle" data-i18n="addShiftTitle">Add Shift</h3>
+                <button class="modal-close" onclick="closeScheduleModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="labelEmployee">Employee *</label>
+                    <select id="schEmployee" class="form-select"></select>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelDate">Date *</label>
+                        <input type="date" id="schDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelShiftType">Shift Type *</label>
+                        <select id="schShift" class="form-select" onchange="updateShiftTimes()">
+                            <option value="Morning" data-i18n="shiftMorning">Morning (08:00 - 16:00)</option>
+                            <option value="Evening" data-i18n="shiftEvening">Evening (16:00 - 00:00)</option>
+                            <option value="Night" data-i18n="shiftNight">Night (00:00 - 08:00)</option>
+                            <option value="Custom" data-i18n="shiftCustom">Custom</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelStartTime">Start Time *</label>
+                        <input type="time" id="schStart" class="form-input" value="08:00">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelEndTime">End Time *</label>
+                        <input type="time" id="schEnd" class="form-input" value="16:00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelWorkDays">Work Days</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Sunday" checked> <span data-i18n="daySunday">Sunday</span></label>
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Monday" checked> <span data-i18n="dayMonday">Monday</span></label>
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Tuesday" checked> <span data-i18n="dayTuesday">Tuesday</span></label>
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Wednesday" checked> <span data-i18n="dayWednesday">Wednesday</span></label>
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Thursday" checked> <span data-i18n="dayThursday">Thursday</span></label>
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Friday"> <span data-i18n="dayFriday">Friday</span></label>
+                        <label class="checkbox-label"><input type="checkbox" class="work-day" value="Saturday"> <span data-i18n="daySaturday">Saturday</span></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelDaysOff">Days Off</label>
+                    <input type="text" id="schDaysOff" class="form-input" data-i18n-placeholder="daysOffExample" placeholder="e.g. Friday, Saturday">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelNotes">Notes</label>
+                    <textarea id="schNotes" class="form-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeScheduleModal()" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" onclick="saveSchedule()" data-i18n="saveShift">Save Shift</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div class="modal-overlay" id="attModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="attModalTitle" data-i18n="markAttendanceTitle">Mark Attendance</h3>
+                <button class="modal-close" onclick="closeAttendanceModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="labelDate">Date *</label>
+                    <input type="date" id="attDate" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelEmployee">Employee *</label>
+                    <select id="attEmployee" class="form-select"></select>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelCheckIn">Check In</label>
+                        <input type="time" id="attCheckIn" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelCheckOut">Check Out</label>
+                        <input type="time" id="attCheckOut" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelStatus">Status *</label>
+                    <select id="attStatus" class="form-select">
+                        <option value="Present" data-i18n="statusPresent">Present</option>
+                        <option value="Late" data-i18n="statusLate">Late</option>
+                        <option value="Absent" data-i18n="statusAbsent">Absent</option>
+                        <option value="Leave" data-i18n="statusLeave">Leave</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelNotes">Notes</label>
+                    <textarea id="attNotes" class="form-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAttendanceModal()" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" onclick="saveAttendance()" data-i18n="save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Modal -->
+    <div class="modal-overlay" id="leaveModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="leaveModalTitle" data-i18n="leaveRequestTitle">Leave Request</h3>
+                <button class="modal-close" onclick="closeLeaveModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="labelEmployee">Employee *</label>
+                    <select id="leaveEmployee" class="form-select"></select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelLeaveType">Leave Type *</label>
+                    <select id="leaveType" class="form-select">
+                        <option value="Vacation Leave" data-i18n="leaveVacation">Vacation Leave</option>
+                        <option value="Sick Leave" data-i18n="leaveSick">Sick Leave</option>
+                        <option value="Emergency Leave" data-i18n="leaveEmergency">Emergency Leave</option>
+                        <option value="Weekly Off" data-i18n="leaveWeeklyOff">Weekly Off</option>
+                    </select>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelStartDate">Start Date *</label>
+                        <input type="date" id="leaveStart" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelEndDate">End Date *</label>
+                        <input type="date" id="leaveEnd" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelReason">Reason</label>
+                    <textarea id="leaveReason" class="form-textarea" rows="3" data-i18n-placeholder="enterLeaveReason" placeholder="Reason for leave..."></textarea>
+                </div>
+                <div class="form-group" id="leaveStatusGroup" style="display:none;">
+                    <label data-i18n="labelStatus">Status</label>
+                    <select id="leaveStatus" class="form-select">
+                        <option value="Pending" data-i18n="statusPending">Pending</option>
+                        <option value="Approved" data-i18n="statusApproved">Approved</option>
+                        <option value="Rejected" data-i18n="statusRejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeLeaveModal()" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" onclick="saveLeave()" data-i18n="saveRequest">Save Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Modal -->
+    <div class="modal-overlay" id="salModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="salModalTitle" data-i18n="recordSalaryTitle">Record Salary</h3>
+                <button class="modal-close" onclick="closeSalaryModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="labelEmployee">Employee *</label>
+                    <select id="salEmployee" class="form-select"></select>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelMonth">Month *</label>
+                        <input type="month" id="salMonth" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelBaseSalary">Base Salary (IQD) *</label>
+                        <input type="number" id="salBase" class="form-input" data-i18n-placeholder="enterBaseSalary" placeholder="0" min="0">
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label data-i18n="labelBonus">Bonus (IQD)</label>
+                        <input type="number" id="salBonus" class="form-input" data-i18n-placeholder="enterBonus" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelDeduction">Deduction (IQD)</label>
+                        <input type="number" id="salDeduction" class="form-input" data-i18n-placeholder="enterDeduction" placeholder="0" min="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelAdvance">Advance Payment (IQD)</label>
+                    <input type="number" id="salAdvance" class="form-input" data-i18n-placeholder="enterAdvance" placeholder="0" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelNotes">Notes</label>
+                    <textarea id="salNotes" class="form-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeSalaryModal()" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" onclick="saveSalary()" data-i18n="saveSalary">Save Salary</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Detail Modal -->
+    <div class="modal-overlay" id="empDetailModal">
+        <div class="modal-container modal-lg">
+            <div class="modal-header">
+                <h3 data-i18n="empDetailsTitle">Employee Details</h3>
+                <button class="modal-close" onclick="closeEmpDetailModal()">✕</button>
+            </div>
+            <div class="modal-body" id="empDetailBody"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeEmpDetailModal()" data-i18n="close">Close</button>
+                <button class="btn-primary" id="empDetailEditBtn" data-i18n="edit">Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="js/firebase.js?v=6"></script>
+    <script src="js/modules/offline-db.js?v=1"></script>
+    <script src="js/staff.js?v=5"></script>

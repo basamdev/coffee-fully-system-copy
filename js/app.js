@@ -2,32 +2,43 @@
 // Handles: i18n, theme, category filtering, product detail modal, video player
 
 window.openMenu = function (lang) {
-    localStorage.setItem('selectedLang', lang);
+    localStorage.setItem('selectedLang', 'ku');
     window.location.href = 'menu.html?lang=' + lang;
 };
 
-document.addEventListener('DOMContentLoaded', function () {
-    try {
-        const savedLang = localStorage.getItem('selectedLang') || 'ku';
-        setActiveLanguage(savedLang);
-        applyLanguageUI(savedLang);
-        setupThemeToggle();
+function initApp() {
+     try {
+         const savedLang = 'ku';
+         localStorage.setItem('selectedLang', savedLang);
+         setActiveLanguage(savedLang);
+         applyLanguageUI(savedLang);
+         setupThemeToggle();
 
-        if (window.location.pathname.includes('menu.html')) {
-            loadMenuItems();
-            setupLanguageButtons();
-        }
-    } catch (e) {
-        console.error('Init error:', e);
-    }
-});
+         if (window.SyncManager) {
+             SyncManager.init();
+         }
+
+         if (window.location.pathname.includes('menu.html')) {
+             loadMenuItems();
+             setupLanguageButtons();
+         }
+     } catch (e) {
+         console.error('Init error:', e);
+     }
+ }
+
+ if (document.readyState === 'loading') {
+     document.addEventListener('DOMContentLoaded', initApp);
+ } else {
+     setTimeout(initApp, 50);
+ }
 
 /* ========================================
    i18n
    ======================================== */
 
 const i18n = {
-    ku: {
+ku: {
         menuTitle: 'مێنووی ئێمە',
         loadingMenu: 'داگرتنی مێنوو...',
         noItems: 'هیچ شتێک نییە لە مێنوودا.',
@@ -41,8 +52,12 @@ const i18n = {
         reports: 'ڕاپۆرتەکان',
         cashier: 'کاشێر',
         settings: 'ڕێکخستنەکان',
+        tables: 'مێزەکان',
+        orders: 'داواکارییەکان',
+        users: 'بەکارهێنەرەکان',
         logout: 'دەرچوون',
         admin: 'بەڕێوەبەر',
+        setLang: 'گۆڕینی زمان',
         ku: 'کوردی',
         ar: 'عەرەبی',
         en: 'ئینگلیزی',
@@ -52,7 +67,7 @@ const i18n = {
         coldDrinks: 'خواردنەوەی سارد',
         shisha: 'نێرگیلە',
         specialDrinks: 'خواردنەوەی تایبەت',
-        viewDetails: 'بینینی زیاتر',
+        viewDetails: 'بینینی جزئیات',
         todaySales: 'فرۆشتنی ئەمڕۆ',
         monthlySales: 'فرۆشتنی ئەم مانگە',
         totalOrders: 'کۆی هەموو داواکارییەکان',
@@ -60,6 +75,10 @@ const i18n = {
         selectMonth: 'مانگ هەڵبژێرە',
         dailySales: 'فرۆشتنی ڕۆژانە',
         noSalesData: 'هیچ داتای فرۆشتن نییە',
+        tablesServed: 'مێزەکانی خزمەتگوزاری',
+        avgOrder: 'نۆرمی داواکاری',
+        pendingOrders: 'داواکاری چاوەڕوان',
+        completedToday: 'تەواوکراوی ئەمڕۆ',
         january: 'کانوونی دووەم',
         february: 'شوبات',
         march: 'ئازار',
@@ -73,43 +92,11 @@ const i18n = {
         november: 'تشرینی دووەم',
         december: 'کانونی یەکەم',
         week: 'هەفتە',
-        totalSales: 'کۆی هەموو فرۆشتن',
-        weeklySales: 'فرۆشتنی ئەم هەفتەیە',
+        totalSales: 'کۆی گشتی فرۆشتن',
         recentSales: 'نوێترین فرۆشتنەکان',
         time: 'کات',
         items: 'ئایتم',
-        total: 'کۆی گشتی',
         noSalesYet: 'هیچ فرۆشتنێک نییە تا ئێستا',
-        noSalesData: 'هیچ داتایەکی فرۆشتن بەردەست نییە',
-        addNewItem: '+ زیادکردنی ئایتمی نوێ',
-        searchItems: 'گەڕان بۆ ئایتم...',
-        allCategories: 'هەموو بەشەکان',
-        select: 'هەڵبژێرە',
-        kurdishName: 'ناو بە کوردی',
-        arabicName: 'ناو بە عەرەبی',
-        englishName: 'ناو بە ئینگلیزی',
-        kurdishDesc: 'وەسف بە کوردی',
-        arabicDesc: 'وەسف بە عەرەبی',
-        englishDesc: 'وەسف بە ئینگلیزی',
-        imageURL: 'بەستەری وێنە',
-        price: 'نرخ (IQD)',
-        category: 'بەش',
-        available: 'بەردەستە',
-        saveItem: 'پاشەکەوتکردن',
-        cancel: 'پاشگەزبوونەوە',
-        edit: 'دەستکاری',
-        delete: 'سڕینەوە',
-        deleteConfirm: 'دڵنیایت لە سڕینەوەی ئەم ئایتمە؟',
-        fillAll: 'تکایە هەموو خانەکان پڕ بکەرەوە',
-        itemSaved: 'ئایتم پاشەکەوت کرا!',
-        itemError: 'هەڵە: ',
-        categoriesList: 'بەشەکانی سیستەم:',
-        noItemsFound: 'هیچ ئایتمێک نەدۆزرایەوە',
-        weeklySales: 'فرۆشتنی ئەم هەفتەیە',
-        totalSales: 'کۆی گشتی فرۆشتن',
-        currentOrder: 'داواکاریی ئێستا',
-        clear: 'خاوێنکردنەوە',
-        payNow: '💳 پارەدان',
         addFirst: 'تکایە سەرەتا ئایتم زیاد بکە',
         paymentSuccess: 'پارەدان سەرکەوتوو بوو! کۆی گشتی: ',
         noItemsAdded: 'هیچ ئایتمێک زیاد نەکراوە.\nکلیک لەسەر ئایتم بکە بۆ زیادکردن.',
@@ -126,11 +113,252 @@ const i18n = {
         errorPrefix: 'هەڵە: ',
         unnamed: 'بێ ناو',
         editItem: 'دەستکاری ئایتم',
-        addNewItem: '+ زیادکردنی ئایتمی نوێ',
         sold: 'دانە',
         itemsCount: ' ئایتم',
         unknown: 'نەناسراو',
+        categoryName: 'ناوی بەش',
+        categoryImageURL: 'بەستەری وێنەی بەش',
+        addCategory: 'زیادکردنی بەش',
+        editCategory: 'دەستکاری بەش',
+        deleteCategoryConfirm: 'دڵنیایت لە سڕینەوەی ئەم بەشە؟ هەموو ئایتمەکانی ئەم بەشە دەمێننەوە.',
+        categorySaved: 'بەش پاشەکەوت کرا!',
+        categoryDeleted: 'بەش سڕایەوە!',
+        categoryNameRequired: 'تکایە ناوی بەش بنووسە',
+        noCategoriesFound: 'هیچ بەشێک نەدۆزرایەوە',
+        tablesServed: 'مێزەکانی خزمەتگوزاری',
+        avgOrder: 'نۆرمی داواکاری',
+        pendingOrders: 'داواکاری چاوەڕوان',
+        completedToday: 'تەواوکراوی ئەمڕۆ',
         siteName: 'عەلی کافێ',
+        tableAvailable: 'بەردەست',
+        tableOccupied: 'گیرایە',
+        tablePreparing: 'ئامادەکردن',
+        tableReady: 'ئامادەیە',
+        tablePaymentPending: 'چاوەڕوانی پارە',
+        saveItem: 'پاشەکەوتکردن',
+        cancel: 'پاشگەزبوونەوە',
+        edit: 'دەستکاری',
+        delete: 'سڕینەوە',
+        deleteConfirm: 'دڵنیایت لە سڕینەوەی ئەم ئایتمە؟',
+        fillAll: 'تکایە هەموو خانەکان پڕ بکەرەوە',
+        itemSaved: 'ئایتم پاشەکەوت کرا!',
+        itemError: 'هەڵە: ',
+        categoriesList: 'بەشەکانی سیستەم:',
+        noItemsFound: 'هیچ ئایتمێک نەدۆزرایەوە',
+        searchItems: 'گەڕان بۆ ئایتم...',
+        allCategories: 'هەموو بەشەکان',
+        select: 'هەڵبژێرە',
+        kurdishName: 'ناو بە کوردی',
+        arabicName: 'ناو بە عەرەبی',
+        englishName: 'ناو بە ئینگلیزی',
+        kurdishDesc: 'وەسف بە کوردی',
+        arabicDesc: 'وەسف بە عەرەبی',
+        englishDesc: 'وەسف بە ئینگلیزی',
+        imageURL: 'بەستەری وێنە',
+        price: 'نرخ (IQD)',
+        category: 'بەش',
+        available: 'بەردەستە',
+        favorites: 'بەرهەمەکان',
+        addToFavorites: 'بەرهەم بە پەڕەدان',
+        removeFromFavorites: 'لە بەرهەمەکان لەبردن',
+        rated: 'بەرەتبەوە',
+        stars: 'ستارەکان',
+        itemAddedToCart: 'بەرهەم بە سەبادەکە زیاد کرا',
+        viewCart: 'بینینی سەبادە',
+        cart: 'سەبادە',
+        cartEmpty: 'سەبادە خالییە',
+        quantity: 'بەرهەم',
+        checkout: 'کڕین',
+        orderPlaced: 'داواکاری کرا!',
+        orderError: 'هەڵە لە داواکردن: ',
+        searchPlaceholder: 'گەڕان بۆ مێنوو...',
+        noSearchResults: 'هیچ ئایتمێک نەدۆزرایەوە',
+        weeklySales: 'فرۆشتنی ئەم هەفتەیە',
+        recentSales: 'نوێترین فرۆشتنەکان',
+addNewItem: '+ زیادکردنی ئایتمی نوێ',
+        addNewCategory: '+ زیادکردنی بەشی نوێ',
+        currentOrder: 'داواکاریی ئێستا',
+        clear: 'خاوێنکردنەوە',
+        payNow: '💳 پارەدان',
+        notes: 'تێبینی:',
+        start: 'دەستپێکردن',
+        ready: 'دیارکردنی ئامادە',
+        pending: 'چاوەڕوان',
+        preparing: 'ئامادەکردن',
+        roleLabel: 'ڕۆڵ هەڵبژێرە',
+        roleAdmin: 'بەڕێوەبەر',
+        roleCaptain: 'کاپتن',
+        roleKitchen: 'شێف',
+        logoSub: 'دەرگای کارمەندان',
+        emailLabel: 'ئیمەیڵ',
+        passwordLabel: 'تێپەڕەوشە',
+        rememberLabel: 'منت لەبیربێت',
+        forgotLink: 'تێپەڕەوشەت لەبیرچووە؟',
+        loginBtnText: 'چوونەژوورەوە',
+        backToMenu: 'گەڕانەوە',
+        createAccount: 'دروستکردنی حساب',
+        errorFillFields: 'تکایە هەموو خانەکان پڕبکەرەوە.',
+        errorWrongRoleEmail: 'ئەم ئیمەیڵە مۆڕەتی دەستگەیشتنی {role} نییە.',
+        errorLoginFailed: 'چوونەژوورەوە سەرکەوتوو نەبوو.',
+        errorUserNotFound: 'هەژمارێک بەم ئیمەیڵەوە نەدۆزرایەوە.',
+        errorWrongPassword: 'تێپەڕەوشە هەڵەیە.',
+        errorInvalidEmail: 'فۆرماتی ئیمەیڵ هەڵەیە.',
+        errorTooManyRequests: 'زۆر هەوڵ داوە. دواتر هەوڵبدەرەوە.',
+        errorNetwork: 'هەڵەی تۆڕ.',
+        passwordResetSent: 'ئیمەیڵی ڕێستکردن نێردرا بۆ ',
+        adminRequired: 'دەستگەیشتنی بەڕێوەبەر پێویستی بە بڕوانامەی بەڕێوەبەرە.',
+        captainRequired: 'دەستگەیشتنی کاپتن پێویستی بە بڕوانامەی کاپتنە.',
+        kitchenRequired: 'دەستگەیشتنی چێشتخانە پێویستی بە بڕوانامەی چێشتخانەیە.',
+        confirm: 'دڵنیابوون',
+        view: 'بینین',
+        print: 'چاپکردن',
+        total: 'کۆی گشتی',
+        subTotal: 'کۆی میانی',
+        discount: 'داشکاندن',
+        paymentMethod: 'شێوازی پارەدان',
+        cash: 'نەقد',
+        card: 'کارت',
+        transfer: 'ترانسفیر',
+transfer: 'ترانسفیر',
+        sold: 'دانە',
+        items: 'ئایتم',
+        noItems: 'هیچ ئایتمی نییە',
+        noItemsYet: 'هیچ ئایتمی نییە',
+        noOrders: 'داواکاری نییە',
+        noSalesYet: 'هیچ فرۆشتنێک نییە تا ئێستا',
+        noSalesData: 'هیچ داتای فرۆشتن نییە',
+        staffEmployees: 'کارمەندەکان',
+        staffSchedule: 'شیڤێت',
+        staffAttendance: 'حاضربوون',
+        staffLeaves: 'پشوو',
+        staffSalary: 'مەشخەرات',
+        staffManagement: 'بەڕێوەبردنی کارمەندان',
+        statTotalEmployees: 'کۆی کارمەندەکان',
+        statActive: 'چالاک',
+        statOnLeave: 'لەسەر پشوو',
+        statAbsentToday: 'نەحاضر ئەمڕۆ',
+        statMonthlySalary: 'کۆی مەشخەرەتی مانگ',
+        searchEmployees: 'گەڕان لە کارمەندان...',
+        allPositions: 'هەموو پۆستەکان',
+        posCaptain: 'کاپتان',
+        posKitchen: 'چێشتخانە',
+        posCashier: 'کاشێر',
+        posManager: 'بەڕێوەبەر',
+        posCleaner: 'پاککەرەوە',
+        allStatus: 'هەموو دۆخەکان',
+        statusActive: 'چالاک',
+        statusOnLeave: 'لەسەر پشوو',
+        statusResigned: 'دەستبردوو',
+        statusPresent: 'حاضر',
+        statusAbsent: 'نەحاضر',
+        statusLate: 'دواکەوتوو',
+        statusPending: 'چاوەڕوان',
+        statusApproved: 'پەسەندکراو',
+        statusRejected: 'ڕەتکراوە',
+        statusLeave: 'پشوو',
+        addEmployee: '+ زیادکردنی کارمەند',
+        addShift: '+ زیادکردنی شیڤێت',
+        markAttendance: '+ نیشاندانی حاضربوون',
+        newLeaveRequest: '+ داواکاری پشووی نوێ',
+        recordSalary: '+ تۆمارکردنی مەشخەرات',
+        empNoResults: 'هیچ کارمەندێک نەدۆزرایەوە',
+        schNoShifts: 'هیچ شیڤێک بۆ ئەم مانگە',
+        attNoRecords: 'هیچ تۆمارێکی حاضربوون نییە',
+        leaveNoRequests: 'هیچ داواکاری پشووێک نەدۆزرایەوە',
+        salaryNoRecords: 'هیچ تۆماری مەشخەرات نییە',
+        addEmployeeTitle: 'زیادکردنی کارمەند',
+        editEmployee: 'دەستکاری کارمەند',
+        addShiftTitle: 'زیادکردنی شیڤێت',
+        editShift: 'دەستکاری شیڤێت',
+        markAttendanceTitle: 'نیشاندانی حاضربوون',
+        editAttendance: 'دەستکاری حاضربوون',
+        leaveRequestTitle: 'داواکاری پشوو',
+        editLeaveRequest: 'دەستکاری داواکاری پشوو',
+        recordSalaryTitle: 'تۆمارکردنی مەشخەرات',
+        editSalary: 'دەستکاری مەشخەرات',
+        empDetailsTitle: 'زانیاری کارمەند',
+        labelFullName: 'ناوی تەواو *',
+        labelEmployeeId: 'ناسنامەی کارمەند',
+        labelPosition: 'پۆست *',
+        selectPosition: 'پۆست هەڵبژێرە',
+        labelPhone: 'ژمارەی تەلەفۆن',
+        labelMonthlySalary: 'مەشخەرەتی مانگ (IQD) *',
+        labelHireDate: 'ڕۆژی دامەزراندن',
+        labelStatus: 'دۆخ',
+        labelPhotoUrl: 'بەستەری وێنەی پرۆفایل',
+        labelNotes: 'تێبینیەکان',
+        labelEmployee: 'کارمەند *',
+        labelDate: 'ڕۆژ *',
+        labelShiftType: 'جۆری شیڤێت *',
+        labelStartTime: 'کاتی دەستپێکردن *',
+        labelEndTime: 'کاتی کۆتایی *',
+        labelWorkDays: 'ڕۆژەکانی کار',
+        labelDaysOff: 'ڕۆژەکانی پشوو',
+        labelCheckIn: 'داخراونەتەوە',
+        labelCheckOut: 'دەرچوون',
+        totalWorkedHours: 'کۆی کات',
+        labelLeaveType: 'جۆری پشوو *',
+        labelStartDate: 'ڕۆژی دەستپێکردن *',
+        labelEndDate: 'ڕۆژی کۆتایی *',
+        labelReason: 'هۆکار',
+        labelMonth: 'مانگ *',
+        labelBaseSalary: 'مەشخەرەتی بنەڕەتی (IQD) *',
+        labelBonus: 'پاداشتی کار (IQD)',
+        labelDeduction: 'داشکاندن (IQD)',
+        labelAdvance: 'پێشەکی پارەدان (IQD)',
+        labelFinalCost: 'کۆی گشتی تۆمار',
+        cancel: 'پاشگەزبوونەوە',
+        save: 'پاشەکەوتکردن',
+        close: 'داخستن',
+        edit: 'دەستکاری',
+        saveEmployee: 'پاشەکەوتکردنی کارمەند',
+        saveShift: 'پاشەکەوتکردنی شیڤێت',
+        saveRequest: 'پاشەکەوتکردنی داواکاری',
+        saveSalary: 'پاشەکەوتکردنی مەشخەرات',
+        enterFullName: 'ناوی تەواو بنووسە',
+        enterSalary: '٠',
+        enterPhotoUrl: 'https://... (ئارەزۆرە)',
+        enterNotes: 'هەر تێبینیەکی دیارکراو...',
+        daysOffExample: 'نموونە: هەینی، شەممە',
+        enterBaseSalary: '٠',
+        enterBonus: '٠',
+        enterDeduction: '٠',
+        enterAdvance: '٠',
+        searchLeaves: 'گەڕان لە پشووەکان...',
+        fillRequiredFields: 'تکایە زانیاری پێویست پڕ بکە.',
+        fillDateEmployee: 'تکایە ڕۆژ و کارمەند پڕ بکە.',
+        fillAllRequired: 'تکایە هەموو زانیاری پێویستەکان پڕ بکە.',
+        markAsResigned: 'دەتەوێت ئەم کارمەندە وەک دەستبردراو نیشان بدەیت؟',
+        deleteRecord: 'دەتەوێت ئەم تۆمارە بسڕیتەوە؟',
+        noSalaryRecords: 'هیچ تۆماری مەشخەرات نییە',
+        selectEmployee: 'کارمەند هەڵبژێرە',
+        allEmployees: 'هەموو کارمەندان',
+        allShifts: 'هەموو شیڤێتەکان',
+        shiftMorning: 'بەیانی (٠٨:٠٠ - ١٦:٠٠)',
+        shiftEvening: 'ئێوارە (١٦:٠٠ - ٠٠:٠٠)',
+        shiftNight: 'شەو (٠٠:٠٠ - ٠٨:٠٠)',
+        shiftCustom: 'تایبەت',
+        enterLeaveReason: 'هۆکاری پشوو...',
+        fillLeaveFields: 'تکایە کارمەند، ڕۆژی دەستپێکردن و کۆتایی پشوو پڕ بکە.',
+        deleteShiftConfirm: 'دەتەوێت ئەم شیڤە بسڕیتەوە؟',
+        deleteAttendanceConfirm: 'دەتەوێت ئەم تۆماری حاضربوونە بسڕیتەوە؟',
+        deleteLeaveConfirm: 'دەتەوێت ئەم داواکارییە بسڕیتەوە؟',
+        deleteSalaryConfirm: 'دەتەوێت ئەم تۆماری مەشخەراتە بسڕیتەوە؟',
+        resign: 'دەستبردوو',
+        daySunday: 'یەکشەممە',
+        dayMonday: 'دووشەممە',
+        dayTuesday: 'سێشەممە',
+        dayWednesday: 'چوارشەممە',
+        dayThursday: 'پێنجشەممە',
+        dayFriday: 'هەینی',
+        daySaturday: 'شەممە',
+        unknown: 'نەدیار',
+        noReason: 'هۆکار نییە',
+        hoursSuffix: 'کات',
+        loadingStaff: 'بەڕێوەبردنی کارمەندان بار دەکرێت...',
+        errorLoadingStaff: 'هەڵە لە بارکردنی بەشی کارمەندان',
+        errorStaffContent: 'هەڵە: ناوەڕۆکی کارمەندان نەدۆزرایەوە',
+        currencyIQD: 'IQD',
     },
     ar: {
         menuTitle: 'قائمتنا',
@@ -146,8 +374,12 @@ const i18n = {
         reports: 'التقارير',
         cashier: 'الصندوق',
         settings: 'الإعدادات',
+        tables: 'الطاولات',
+        orders: 'الطلبات',
+        users: 'المستخدمين',
         logout: 'تسجيل الخروج',
         admin: 'المشرف',
+        setLang: 'تغيير اللغة',
         ku: 'كوردي',
         ar: 'عربي',
         en: 'English',
@@ -165,6 +397,10 @@ const i18n = {
         selectMonth: 'اختر الشهر',
         dailySales: 'المبيعات اليومية',
         noSalesData: 'لا توجد بيانات مبيعات',
+        tablesServed: 'الطاولات المخدمة',
+        avgOrder: 'متوسط الطلب',
+        pendingOrders: 'الطلبات المعلقة',
+        completedToday: 'المكتمل اليوم',
         january: 'كانون الثاني',
         february: 'شباط',
         march: 'آذار',
@@ -179,42 +415,10 @@ const i18n = {
         december: 'كانون الأول',
         week: 'أسبوع',
         totalSales: 'إجمالي المبيعات',
-        weeklySales: 'مبيعات الأسبوع',
         recentSales: 'المبيعات الأخيرة',
         time: 'الوقت',
         items: 'عناصر',
-        total: 'الإجمالي',
         noSalesYet: 'لا توجد مبيعات بعد',
-        noSalesData: 'لا توجد بيانات مبيعات',
-        addNewItem: '+ إضافة عنصر جديد',
-        searchItems: 'البحث عن عناصر...',
-        allCategories: 'جميع الفئات',
-        select: 'اختر',
-        kurdishName: 'الاسم الكردي',
-        arabicName: 'الاسم العربي',
-        englishName: 'الاسم الإنجليزي',
-        kurdishDesc: 'الوصف الكردي',
-        arabicDesc: 'الوصف العربي',
-        englishDesc: 'الوصف الإنجليزي',
-        imageURL: 'رابط الصورة',
-        price: 'السعر (IQD)',
-        category: 'الفئة',
-        available: 'متاح',
-        saveItem: 'حفظ',
-        cancel: 'إلغاء',
-        edit: 'تعديل',
-        delete: 'حذف',
-        deleteConfirm: 'هل أنت متأكد من حذف هذا العنصر؟',
-        fillAll: 'يرجى ملء جميع الحقول المطلوبة',
-        itemSaved: 'تم حفظ العنصر!',
-        itemError: 'خطأ: ',
-        categoriesList: 'فئات النظام:',
-        noItemsFound: 'لم يتم العثور على عناصر',
-        weeklySales: 'مبيعات الأسبوع',
-        totalSales: 'إجمالي المبيعات',
-        currentOrder: 'الطلب الحالي',
-        clear: 'مسح',
-        payNow: '💳 ادفع الآن',
         addFirst: 'يرجى إضافة عناصر أولاً',
         paymentSuccess: 'تم الدفع بنجاح! الإجمالي: ',
         noItemsAdded: 'لم تتم إضافة أي عناصر.\nاضغط على العناصر لإضافتها.',
@@ -231,13 +435,239 @@ const i18n = {
         errorPrefix: 'خطأ: ',
         unnamed: 'بلا اسم',
         editItem: 'تعديل العنصر',
-        addNewItem: '+ إضافة عنصر جديد',
         sold: 'قطعة',
         itemsCount: ' عناصر',
         unknown: 'غير معروف',
+        categoryName: 'اسم الفئة',
+        categoryImageURL: 'رابط صورة الفئة',
+        addCategory: 'إضافة فئة',
+        editCategory: 'تعديل الفئة',
+        deleteCategoryConfirm: 'هل أنت متأكد من حذف هذه الفئة؟ ستبقى العناصر في هذه الفئة.',
+        categorySaved: 'تم حفظ الفئة!',
+        categoryDeleted: 'تم حذف الفئة!',
+        categoryNameRequired: 'يرجى إدخال اسم الفئة',
+        noCategoriesFound: 'لم يتم العثور على فئات',
+        tablesServed: 'الطاولات المخدمة',
+        avgOrder: 'متوسط الطلب',
+        pendingOrders: 'الطلبات المعلقة',
+        completedToday: 'المكتمل اليوم',
         siteName: 'علي كافيه',
+        tableAvailable: 'متاح',
+        tableOccupied: 'مشغول',
+        tablePreparing: 'يتم التحضير',
+        tableReady: 'جاهز',
+        tablePaymentPending: 'في انتظار الدفع',
+        saveItem: 'حفظ',
+        cancel: 'إلغاء',
+        edit: 'تعديل',
+        delete: 'حذف',
+        deleteConfirm: 'هل أنت متأكد من حذف هذا العنصر؟',
+        fillAll: 'يرجى ملء جميع الحقول المطلوبة',
+        itemSaved: 'تم حفظ العنصر!',
+        itemError: 'خطأ: ',
+        noItems: 'لا توجد عناصر',
+        noItemsYet: 'لا توجد عناصر بعد',
+        noOrders: 'لا توجد طلبات',
+        noSalesYet: 'لا توجد مبيعات بعد',
+        noSalesData: 'لا توجد بيانات مبيعات',
+        confirm: 'تأكيد',
+        view: 'عرض',
+        print: 'طباعة',
+        total: 'إجمالي',
+        subTotal: 'المجموع الفرعي',
+        discount: 'خصم',
+        paymentMethod: 'طريقة الدفع',
+        cash: 'نقدي',
+        card: 'بطاقة',
+        transfer: 'تحويل',
+        errorPrefix: 'خطأ: ',
+        sold: 'قطعة',
+        items: 'عناصر',
+        roleLabel: 'اختر الدور',
+        roleAdmin: 'مشرف',
+        roleCaptain: 'كابتن',
+        roleKitchen: 'طباخ',
+        logoSub: 'دخول الموظفين',
+        emailLabel: 'البريد الإلكتروني',
+        passwordLabel: 'كلمة المرور',
+        rememberLabel: 'تذكرني',
+        forgotLink: 'نسيت كلمة المرور؟',
+        loginBtnText: 'تسجيل الدخول',
+        backToMenu: 'العودة',
+        createAccount: 'إنشاء حساب',
+        errorFillFields: 'يرجى ملء جميع الحقول.',
+        errorWrongRoleEmail: 'هذا البريد الإلكتروني غير مخصص لدور {role}.',
+        errorLoginFailed: 'فشل تسجيل الدخول.',
+        errorUserNotFound: 'لم يتم العثور على حساب بهذا البريد الإلكتروني.',
+        errorWrongPassword: 'كلمة المرور خاطئة.',
+        errorInvalidEmail: 'تنسيق البريد الإلكتروني غير صالح.',
+        errorTooManyRequests: 'الطلبات زائدة. حاول مرة أخرى لاحقًا.',
+        errorNetwork: 'خطأ في الشبكة.',
+        passwordResetSent: 'تم إرسال رابط إعادة تعيين كلمة المرور إلى ',
+        adminRequired: 'تتطلب صلاحية المشرف.',
+        captainRequired: 'تتطلب صلاحية الكابتن.',
+        kitchenRequired: 'تتطلب صلاحية المطبخ.',
+        start: 'بدء التحضير',
+        ready: 'وضع علامة كجاهز',
+        pending: 'قيد الانتظار',
+        preparing: 'يتم التحضير',
+        notes: 'ملاحظات:',
+        sendOrder: 'إرسال الطلب',
+        bill: 'طلب فاتورة',
+        noItemsAdded: 'لم تتم إضافة أي عناصر.\nانقر على العناصر لإضافتها.',
+        currentOrder: 'الطلب الحالي',
+        clear: 'مسح',
+        payNow: '💳 الدفع الآن',
+        updateOrder: 'تحديث الطلب',
+        staffEmployees: 'الموظفون',
+        staffSchedule: 'الجدول',
+        staffAttendance: 'الحضور',
+        staffLeaves: 'الإجازات',
+        staffSalary: 'الرواتب',
+        staffManagement: 'إدارة الموظفين',
+        statTotalEmployees: 'إجمالي الموظفين',
+        statActive: 'نشط',
+        statOnLeave: 'في إجازة',
+        statAbsentToday: 'غائب اليوم',
+        statMonthlySalary: 'تكلفة الرواتب الشهرية',
+        searchEmployees: 'البحث عن موظفين...',
+        allPositions: 'جميع المناصب',
+        posCaptain: 'كابتن',
+        posKitchen: 'مطبخ',
+        posCashier: 'صراف',
+        posManager: 'مدير',
+        posCleaner: 'عامل نظافة',
+        allStatus: 'جميع الحالات',
+        statusActive: 'نشط',
+        statusOnLeave: 'في إجازة',
+        statusResigned: 'استقال',
+        statusPresent: 'حاضر',
+        statusLate: 'متأخر',
+        statusAbsent: 'غائب',
+        statusLeave: 'إجازة',
+        statusPending: 'قيد الانتظار',
+        statusApproved: 'موافق عليه',
+        statusRejected: 'مرفوض',
+        addEmployee: '+ إضافة موظف',
+        addShift: '+ إضافة نوبة',
+        markAttendance: '+ تسجيل الحضور',
+        newLeaveRequest: '+ طلب إجازة جديد',
+        recordSalary: '+ تسجيل راتب',
+        empNoResults: 'لم يتم العثور على موظفين',
+        schNoShifts: 'لا توجد نوبات مجدولة لهذا الشهر',
+        attNoRecords: 'لا توجد سجلات حضور لهذا التاريخ',
+        leaveNoRequests: 'لم يتم العثور على طلبات إجازة',
+        salaryNoRecords: 'لا توجد سجلات رواتب لهذا الشهر',
+        addEmployeeTitle: 'إضافة موظف',
+        editEmployee: 'تعديل موظف',
+        addShiftTitle: 'إضافة نوبة',
+        editShift: 'تعديل نوبة',
+        markAttendanceTitle: 'تسجيل الحضور',
+        editAttendance: 'تعديل الحضور',
+        leaveRequestTitle: 'طلب إجازة',
+        editLeaveRequest: 'تعديل طلب الإجازة',
+        recordSalaryTitle: 'تسجيل الراتب',
+        editSalary: 'تعديل الراتب',
+        empDetailsTitle: 'تفاصيل الموظف',
+        labelFullName: 'الاسم الكامل *',
+        labelEmployeeId: 'رقم الموظف',
+        labelPosition: 'المنصب *',
+        selectPosition: 'اختر المنصب',
+        labelPhone: 'رقم الهاتف',
+        labelMonthlySalary: 'الراتب الشهري (IQD) *',
+        labelHireDate: 'تاريخ التعيين',
+        labelStatus: 'الحالة',
+        labelPhotoUrl: 'رابط صورة الملف الشخصي',
+        labelNotes: 'ملاحظات',
+        labelEmployee: 'موظف *',
+        labelDate: 'التاريخ *',
+        labelShiftType: 'نوع النوبة *',
+        labelStartTime: 'وقت البدء *',
+        labelEndTime: 'وقت الانتهاء *',
+        labelWorkDays: 'أيام العمل',
+        labelDaysOff: 'أيام الإجازة',
+        labelCheckIn: 'تسجيل دخول',
+        labelCheckOut: 'تسجيل خروج',
+        totalWorkedHours: 'إجمالي ساعات العمل',
+        labelLeaveType: 'نوع الإجازة *',
+        labelStartDate: 'تاريخ البدء *',
+        labelEndDate: 'تاريخ الانتهاء *',
+        labelReason: 'السبب',
+        labelMonth: 'الشهر *',
+        labelBaseSalary: 'الراتب الأساسي (IQD) *',
+        labelBonus: 'مكافأة (IQD)',
+        labelDeduction: 'خصم (IQD)',
+        labelAdvance: 'سلفة (IQD)',
+        labelFinalCost: 'التكلفة النهائية',
+        labelSalary: 'الراتب',
+        labelCreated: 'تاريخ الإنشاء',
+        labelLeavingDate: 'تاريخ المغادرة',
+        cancel: 'إلغاء',
+        save: 'حفظ',
+        close: 'إغلاق',
+        edit: 'تعديل',
+        saveEmployee: 'حفظ الموظف',
+        saveShift: 'حفظ النوبة',
+        saveRequest: 'حفظ الطلب',
+        saveSalary: 'حفظ الراتب',
+        enterFullName: 'أدخل الاسم الكامل',
+        enterSalary: '٠',
+        enterPhotoUrl: 'https://... (اختياري)',
+        enterNotes: 'أي ملاحظات إضافية...',
+        daysOffExample: 'مثال: الجمعة، السبت',
+        enterBaseSalary: '٠',
+        enterBonus: '٠',
+        enterDeduction: '٠',
+        enterAdvance: '٠',
+        searchLeaves: 'البحث في الإجازات...',
+        fillRequiredFields: 'يرجى ملء الحقول المطلوبة.',
+        fillDateEmployee: 'يرجى ملء التاريخ والموظف.',
+        fillAllRequired: 'يرجى ملء جميع الحقول المطلوبة.',
+        markAsResigned: 'هل تريد تحديد هذا الموظف كمستقيل؟',
+        deleteRecord: 'هل أنت متأكد من حذف هذا السجل؟',
+        noSalaryRecords: 'لا توجد سجلات رواتب',
+        selectEmployee: 'اختر موظف',
+        allEmployees: 'جميع الموظفين',
+        allShifts: 'جميع النوبات',
+        shiftMorning: 'صباح (٠٨:٠٠ - ١٦:٠٠)',
+        shiftEvening: 'مساء (١٦:٠٠ - ٠٠:٠٠)',
+        shiftNight: 'ليلي (٠٠:٠٠ - ٠٨:٠٠)',
+        shiftCustom: 'مخصص',
+        enterLeaveReason: 'سبب الإجازة...',
+        fillLeaveFields: 'يرجى ملء الموظف وتاريخ البدء والانتهاء.',
+        deleteShiftConfirm: 'هل أنت متأكد من حذف هذه النوبة؟',
+        deleteAttendanceConfirm: 'هل أنت متأكد من حذف سجل الحضور هذا؟',
+        deleteLeaveConfirm: 'هل أنت متأكد من حذف طلب الإجازة هذا؟',
+        deleteSalaryConfirm: 'هل أنت متأكد من حذف سجل الراتب هذا؟',
+        resign: 'استقال',
+        none: 'لا شيء',
+        leaveVacation: 'إجازة سنوية',
+        leaveSick: 'إجازة مرضية',
+        leaveEmergency: 'إجازة طارئة',
+        leaveWeeklyOff: 'راحة أسبوعية',
+        autoGenerated: 'تلقائي',
+        phonePlaceholder: '+964 ...',
+        serviceItems: 'عناصر الخدمة',
+        reservations: 'الحجوزات',
+        feedback: 'التقييمات',
+        inventory: 'المخزون',
+        backToPOS: 'العودة لنقطة البيع',
+        daySunday: 'الأحد',
+        dayMonday: 'الاثنين',
+        dayTuesday: 'الثلاثاء',
+        dayWednesday: 'الأربعاء',
+        dayThursday: 'الخميس',
+        dayFriday: 'الجمعة',
+        daySaturday: 'السبت',
+        unknown: 'غير معروف',
+        noReason: 'لا يوجد سبب',
+        hoursSuffix: 'ساعة',
+        loadingStaff: 'جارٍ تحميل إدارة الموظفين...',
+        errorLoadingStaff: 'خطأ في تحميل قسم الموظفين',
+        errorStaffContent: 'خطأ: لم يتم العثور على محتوى الموظفين',
+        currencyIQD: 'IQD',
     },
-    en: {
+en: {
         menuTitle: 'Our Menu',
         loadingMenu: 'Loading menu items...',
         noItems: 'No menu items found.',
@@ -251,8 +681,12 @@ const i18n = {
         reports: 'Reports',
         cashier: 'Cashier',
         settings: 'Settings',
+        tables: 'Tables',
+        orders: 'Orders',
+        users: 'Users',
         logout: 'Logout',
         admin: 'Admin',
+        setLang: 'Change Language',
         ku: 'Kurdish',
         ar: 'Arabic',
         en: 'English',
@@ -262,7 +696,7 @@ const i18n = {
         coldDrinks: 'Cold Drinks',
         shisha: 'Shisha',
         specialDrinks: 'Special Drinks',
-        viewDetails: 'View',
+        viewDetails: 'View Details',
         todaySales: 'Today Sales',
         monthlySales: 'Monthly Sales',
         totalOrders: 'Total Orders',
@@ -270,6 +704,10 @@ const i18n = {
         selectMonth: 'Select Month',
         dailySales: 'Daily Sales',
         noSalesData: 'No sales data',
+        tablesServed: 'Tables Served',
+        avgOrder: 'Avg Order',
+        pendingOrders: 'Pending Orders',
+        completedToday: 'Completed Today',
         january: 'January',
         february: 'February',
         march: 'March',
@@ -284,14 +722,58 @@ const i18n = {
         december: 'December',
         week: 'Week',
         totalSales: 'Total Sales',
-        weeklySales: 'Weekly Sales',
         recentSales: 'Recent Sales',
         time: 'Time',
         items: 'Items',
-        total: 'Total',
         noSalesYet: 'No sales yet',
-        noSalesData: 'No sales data',
-        addNewItem: '+ Add New Item',
+        addFirst: 'Please add items first',
+        paymentSuccess: 'Payment successful! Total: ',
+        noItemsAdded: 'No items added yet.\nTap items to add them.',
+        cafeName: 'Cafe Name',
+        currency: 'Currency',
+        saveSettings: 'Save Settings',
+        settingsSaved: 'Settings saved!',
+        yes: 'Yes',
+        no: 'No',
+        sectionNotFound: 'Section not found',
+        errorLoading: 'Error loading: ',
+        loading: 'Loading...',
+        errorLoadingSection: 'Error loading section ',
+        errorPrefix: 'Error: ',
+        unnamed: 'Unnamed',
+        editItem: 'Edit Item',
+        sold: 'sold',
+        itemsCount: ' items',
+        unknown: 'unknown',
+        categoryName: 'Category Name',
+        categoryImageURL: 'Category Image URL',
+        addCategory: 'Add Category',
+        editCategory: 'Edit Category',
+        deleteCategoryConfirm: 'Are you sure you want to delete this category? Items in this category will remain.',
+        categorySaved: 'Category saved!',
+        categoryDeleted: 'Category deleted!',
+        categoryNameRequired: 'Please enter a category name',
+        noCategoriesFound: 'No categories found',
+        tablesServed: 'Tables Served',
+        avgOrder: 'Avg Order',
+        pendingOrders: 'Pending Orders',
+        completedToday: 'Completed Today',
+        siteName: 'Ali Coffee',
+        tableAvailable: 'Available',
+        tableOccupied: 'Occupied',
+        tablePreparing: 'Preparing',
+        tableReady: 'Ready',
+        tablePaymentPending: 'Payment Pending',
+        saveItem: 'Save Item',
+        cancel: 'Cancel',
+        edit: 'Edit',
+        delete: 'Delete',
+        deleteConfirm: 'Are you sure you want to delete this item?',
+        fillAll: 'Please fill in all required fields',
+        itemSaved: 'Item saved!',
+        itemError: 'Error: ',
+        categoriesList: 'System categories:',
+        noItemsFound: 'No items found',
         searchItems: 'Search items...',
         allCategories: 'All Categories',
         select: 'Select',
@@ -305,34 +787,6 @@ const i18n = {
         price: 'Price (IQD)',
         category: 'Category',
         available: 'Available',
-        saveItem: 'Save Item',
-        cancel: 'Cancel',
-        edit: 'Edit',
-        delete: 'Delete',
-        deleteConfirm: 'Are you sure you want to delete this item?',
-        fillAll: 'Please fill in all required fields',
-        itemSaved: 'Item saved!',
-        itemError: 'Error: ',
-        categoriesList: 'System categories:',
-        noItemsFound: 'No items found',
-        weeklySales: 'Weekly Sales',
-        totalSales: 'Total Sales',
-        currentOrder: 'Current Order',
-        clear: 'Clear',
-        payNow: '💳 Pay Now',
-        addFirst: 'Please add items first',
-        paymentSuccess: 'Payment successful! Total: ',
-        noItemsAdded: 'No items added yet.\nTap items to add them.',
-        cafeName: 'Cafe Name',
-        currency: 'Currency',
-        saveSettings: 'Save Settings',
-        settingsSaved: 'Settings saved!',
-        yes: 'Yes',
-        no: 'No',
-        sectionNotFound: 'Section not found',
-        errorLoading: 'Error loading: ',
-        searchPlaceholder: 'Search menu...',
-        noSearchResults: 'No items found for',
         favorites: 'Favorites',
         addToFavorites: 'Add to favorites',
         removeFromFavorites: 'Removed from favorites',
@@ -346,17 +800,208 @@ const i18n = {
         checkout: 'Checkout',
         orderPlaced: 'Order placed successfully! Total: ',
         orderError: 'Error placing order: ',
-        loading: 'Loading...',
-        errorLoadingSection: 'Error loading section ',
-        errorPrefix: 'Error: ',
-        sectionNotFound: 'Section not found',
-        unnamed: 'Unnamed',
-        editItem: 'Edit Item',
+        searchPlaceholder: 'Search menu...',
+        noSearchResults: 'No items found for',
+        weeklySales: 'Weekly Sales',
         addNewItem: 'Add New Item',
-        sold: 'sold',
-        itemsCount: ' items',
-        unknown: 'unknown',
-        siteName: 'Ali Coffee',
+        addNewCategory: 'Add New Category',
+        noItems: 'No items',
+        noOrders: 'No orders',
+        noItemsYet: 'No items yet',
+        noItemsAdded: 'No items added yet.\nTap items to add them.',
+        transfer: 'Transfer',
+        roleLabel: 'Select Role',
+        roleAdmin: 'Admin',
+        roleCaptain: 'Captain',
+        roleKitchen: 'Kitchen',
+        logoSub: 'Employee Login',
+        emailLabel: 'Email',
+        passwordLabel: 'Password',
+        rememberLabel: 'Remember me',
+        forgotLink: 'Forgot password?',
+        loginBtnText: 'Login',
+        backToMenu: 'Back to Menu',
+        createAccount: 'Create Account',
+        errorFillFields: 'Please fill in all fields.',
+        errorWrongRoleEmail: 'This email is not authorized for role {role}.',
+        errorLoginFailed: 'Login failed.',
+        errorUserNotFound: 'No account found with this email.',
+        errorWrongPassword: 'Incorrect password.',
+        errorInvalidEmail: 'Invalid email format.',
+        errorTooManyRequests: 'Too many requests. Try again later.',
+        errorNetwork: 'Network error.',
+        passwordResetSent: 'Password reset link sent to ',
+        adminRequired: 'Admin access required.',
+        captainRequired: 'Captain access required.',
+        kitchenRequired: 'Kitchen access required.',
+        confirm: 'Confirm',
+        view: 'View',
+        print: 'Print',
+        total: 'Total',
+        subTotal: 'Subtotal',
+        discount: 'Discount',
+        paymentMethod: 'Payment Method',
+        cash: 'Cash',
+        card: 'Card',
+        saveSettings: 'Save Settings',
+        settingsSaved: 'Settings saved!',
+        currentOrder: 'Current Order',
+        clear: 'Clear',
+        payNow: 'Pay Now',
+        notes: 'Notes:',
+        start: 'Start Preparing',
+        ready: 'Mark Ready',
+        pending: 'Pending',
+        preparing: 'Preparing',
+        sendOrder: 'Send Order',
+        updateOrder: 'Update Order',
+        staffEmployees: 'Employees',
+        staffSchedule: 'Schedule',
+        staffAttendance: 'Attendance',
+        staffLeaves: 'Leaves',
+        staffSalary: 'Salary',
+        staffManagement: 'Staff Management',
+        statTotalEmployees: 'Total Employees',
+        statActive: 'Active',
+        statOnLeave: 'On Leave',
+        statAbsentToday: 'Absent Today',
+        statMonthlySalary: 'Monthly Salary Cost',
+        searchEmployees: 'Search employees...',
+        allPositions: 'All Positions',
+        posCaptain: 'Captain',
+        posKitchen: 'Kitchen',
+        posCashier: 'Cashier',
+        posManager: 'Manager',
+        posCleaner: 'Cleaner',
+        allStatus: 'All Status',
+        statusActive: 'Active',
+        statusOnLeave: 'On Leave',
+        statusResigned: 'Resigned',
+        statusPresent: 'Present',
+        statusLate: 'Late',
+        statusAbsent: 'Absent',
+        statusLeave: 'Leave',
+        statusPending: 'Pending',
+        statusApproved: 'Approved',
+        statusRejected: 'Rejected',
+        addEmployee: '+ Add Employee',
+        addShift: '+ Add Shift',
+        markAttendance: '+ Mark Attendance',
+        newLeaveRequest: '+ New Leave Request',
+        recordSalary: '+ Record Salary',
+        empNoResults: 'No employees found',
+        schNoShifts: 'No shifts scheduled for this month',
+        attNoRecords: 'No attendance records for this date',
+        leaveNoRequests: 'No leave requests found',
+        salaryNoRecords: 'No salary records for this month',
+        addEmployeeTitle: 'Add Employee',
+        editEmployee: 'Edit Employee',
+        addShiftTitle: 'Add Shift',
+        editShift: 'Edit Shift',
+        markAttendanceTitle: 'Mark Attendance',
+        editAttendance: 'Edit Attendance',
+        leaveRequestTitle: 'Leave Request',
+        editLeaveRequest: 'Edit Leave Request',
+        recordSalaryTitle: 'Record Salary',
+        editSalary: 'Edit Salary',
+        empDetailsTitle: 'Employee Details',
+        labelFullName: 'Full Name *',
+        labelEmployeeId: 'Employee ID',
+        labelPosition: 'Position *',
+        selectPosition: 'Select Position',
+        labelPhone: 'Phone Number',
+        labelMonthlySalary: 'Monthly Salary (IQD) *',
+        labelHireDate: 'Hire Date',
+        labelStatus: 'Status',
+        labelPhotoUrl: 'Profile Photo URL',
+        labelNotes: 'Notes',
+        labelEmployee: 'Employee *',
+        labelDate: 'Date *',
+        labelShiftType: 'Shift Type *',
+        labelStartTime: 'Start Time *',
+        labelEndTime: 'End Time *',
+        labelWorkDays: 'Work Days',
+        labelDaysOff: 'Days Off',
+        labelCheckIn: 'Check In',
+        labelCheckOut: 'Check Out',
+        totalWorkedHours: 'Total Worked Hours',
+        labelLeaveType: 'Leave Type *',
+        labelStartDate: 'Start Date *',
+        labelEndDate: 'End Date *',
+        labelReason: 'Reason',
+        labelMonth: 'Month *',
+        labelBaseSalary: 'Base Salary (IQD) *',
+        labelBonus: 'Bonus (IQD)',
+        labelDeduction: 'Deduction (IQD)',
+        labelAdvance: 'Advance Payment (IQD)',
+        labelFinalCost: 'Final Cost',
+        labelSalary: 'Salary',
+        labelCreated: 'Created',
+        labelLeavingDate: 'Leaving Date',
+        cancel: 'Cancel',
+        save: 'Save',
+        close: 'Close',
+        edit: 'Edit',
+        saveEmployee: 'Save Employee',
+        saveShift: 'Save Shift',
+        saveRequest: 'Save Request',
+        saveSalary: 'Save Salary',
+        enterFullName: 'Enter full name',
+        enterSalary: '0',
+        enterPhotoUrl: 'https://... (optional)',
+        enterNotes: 'Any additional notes...',
+        daysOffExample: 'e.g. Friday, Saturday',
+        enterBaseSalary: '0',
+        enterBonus: '0',
+        enterDeduction: '0',
+        enterAdvance: '0',
+        searchLeaves: 'Search leaves...',
+        fillRequiredFields: 'Please fill required fields.',
+        fillDateEmployee: 'Please fill date and employee.',
+        fillAllRequired: 'Please fill all required fields.',
+        markAsResigned: 'Do you want to mark this employee as resigned?',
+        deleteRecord: 'Are you sure you want to delete this record?',
+        noSalaryRecords: 'No salary records',
+        selectEmployee: 'Select employee',
+        allEmployees: 'All Employees',
+        allShifts: 'All Shifts',
+        shiftMorning: 'Morning (08:00 - 16:00)',
+        shiftEvening: 'Evening (16:00 - 00:00)',
+        shiftNight: 'Night (00:00 - 08:00)',
+        shiftCustom: 'Custom',
+        enterLeaveReason: 'Reason for leave...',
+        fillLeaveFields: 'Please fill employee, start date and end date.',
+        deleteShiftConfirm: 'Are you sure you want to delete this shift?',
+        deleteAttendanceConfirm: 'Are you sure you want to delete this attendance record?',
+        deleteLeaveConfirm: 'Are you sure you want to delete this leave request?',
+        deleteSalaryConfirm: 'Are you sure you want to delete this salary record?',
+        resign: 'Resign',
+        none: 'None',
+        leaveVacation: 'Vacation Leave',
+        leaveSick: 'Sick Leave',
+        leaveEmergency: 'Emergency Leave',
+        leaveWeeklyOff: 'Weekly Off',
+        autoGenerated: 'Auto-generated',
+        phonePlaceholder: '+964 ...',
+        serviceItems: 'Service Items',
+        reservations: 'Reservations',
+        feedback: 'Feedback',
+        inventory: 'Inventory',
+        backToPOS: 'Back to POS',
+        daySunday: 'Sunday',
+        dayMonday: 'Monday',
+        dayTuesday: 'Tuesday',
+        dayWednesday: 'Wednesday',
+        dayThursday: 'Thursday',
+        dayFriday: 'Friday',
+        daySaturday: 'Saturday',
+        unknown: 'Unknown',
+        noReason: 'No reason',
+        hoursSuffix: 'hrs',
+        loadingStaff: 'Loading Staff Management...',
+        errorLoadingStaff: 'Error loading staff module',
+        errorStaffContent: 'Error: staff content not found',
+        currencyIQD: 'IQD',
     }
 };
 
@@ -380,57 +1025,88 @@ async function loadMenuItems() {
     const container = document.getElementById('menuGrid');
     const lang = localStorage.getItem('selectedLang') || 'ku';
     const strings = i18n[lang] || i18n.en;
-     if (!container) return;
+    if (!container) return;
 
     container.innerHTML = `<div class="loading-menu">${strings.loadingMenu}</div>`;
 
     try {
-         if (!window.db) throw new Error('Firebase database not initialized');
+        let items = [];
 
-         const snapshot = await window.db.collection('menuItems').get();
-          const items = [];
-          snapshot.forEach(doc => {
-              const data = { id: doc.id, ...doc.data() };
-              if (data.category !== 'Water') items.push(data);
-          });
+        try {
+            const localItems = await OfflineDB.getAll('menuItems');
+            if (localItems && localItems.length > 0) {
+                items = localItems.filter(i => i.category !== 'Water');
+                console.log('[OfflineDB] Loaded from cache:', items.length, 'items');
+            }
+        } catch (e) {
+            console.warn('[OfflineDB] Failed to read from IndexedDB:', e);
+        }
 
-          cachedMenuItems = items;
-         console.log('Loaded items:', items.length);
+        if (items.length > 0) {
+            cachedMenuItems = items;
+            renderCategories(items);
+        }
 
-          if (items.length === 0) {
-              container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">☕</div><p>${strings.noItems}</p></div>`;
-          }
+        if (window.db) {
+            try {
+                const snapshot = await window.db.collection('menuItems').get();
+                const firebaseItems = [];
+                snapshot.forEach(doc => {
+                    const data = { id: doc.id, ...doc.data(), _fromFirebase: true };
+                    if (data.category !== 'Water') firebaseItems.push(data);
+                });
 
-          renderCategories(items);
+                if (firebaseItems.length > 0) {
+                    await OfflineDB.save('menuItems', firebaseItems);
+                    cachedMenuItems = firebaseItems;
+                    console.log('[Firebase] Synced', firebaseItems.length, 'items to IndexedDB');
 
-          // Realtime listener
-         if (loadMenuItems._unsubscribe) loadMenuItems._unsubscribe();
-         loadMenuItems._unsubscribe = window.db.collection('menuItems').onSnapshot(
-             liveSnap => {
-                 const liveItems = [];
-                 liveSnap.forEach(doc => {
-                     const data = { id: doc.id, ...doc.data() };
-                     if (data.category !== 'Water') liveItems.push(data);
-                 });
-                      cachedMenuItems = liveItems;
-                      renderCategories(liveItems);
-                      if (liveItems.length > 0 && _activeCategory) {
-                          var filtered = liveItems.filter(i => i.category === _activeCategory);
-                          renderMenuItems(filtered);
-                          renderMenuCardsWithFeatures();
-                      } else if (liveItems.length > 0) {
-                          const grid = document.getElementById('menuGrid');
-                          if (grid) grid.innerHTML = '';
-                      }
-             },
-             err => console.warn('[realtime] error:', err.message)
-         );
+                    renderCategories(firebaseItems);
+                }
+            } catch (firebaseError) {
+                console.warn('[Firebase] Sync failed, using cached data:', firebaseError.message);
+            }
+        }
 
-     } catch (error) {
-         console.error('Error loading menu:', error);
-         container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>${strings.errorLoadingMenu}</p><p style="font-size:0.8rem;margin-top:8px">${error.message}</p></div>`;
-         renderCategories([]);
-     } finally {
+        if (cachedMenuItems.length === 0) {
+            container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">☕</div><p>${strings.noItems}</p></div>`;
+            renderCategories([]);
+            return;
+        }
+
+        if (loadMenuItems._unsubscribe) loadMenuItems._unsubscribe();
+
+        if (window.db) {
+            loadMenuItems._unsubscribe = window.db.collection('menuItems').onSnapshot(
+                liveSnap => {
+                    console.log('[realtime] Menu items updated:', liveSnap.docChanges().length, 'changes');
+                    const liveItems = [];
+                    liveSnap.forEach(doc => {
+                        const data = { id: doc.id, ...doc.data(), _fromFirebase: true };
+                        if (data.category !== 'Water') liveItems.push(data);
+                    });
+                    OfflineDB.save('menuItems', liveItems);
+                    cachedMenuItems = liveItems;
+                    renderCategories(liveItems);
+                    if (liveItems.length > 0 && _activeCategory) {
+                        var filtered = liveItems.filter(i => i.category === _activeCategory);
+                        renderMenuItems(filtered);
+                        renderMenuCardsWithFeatures();
+                    } else if (liveItems.length > 0) {
+                        const grid = document.getElementById('menuGrid');
+                        if (grid) grid.innerHTML = '';
+                    }
+                    console.log('[realtime] Menu re-rendered with', liveItems.length, 'items');
+                },
+                err => console.warn('[realtime] error:', err.message)
+            );
+        }
+
+    } catch (error) {
+        console.error('Error loading menu:', error);
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>${strings.errorLoadingMenu}</p><p style="font-size:0.8rem;margin-top:8px">${error.message}</p></div>`;
+        renderCategories([]);
+    } finally {
         loadMenuItems._inProgress = false;
     }
 }
@@ -440,37 +1116,103 @@ window.addEventListener('unload', function () {
 });
 
 function renderCategories(items) {
-     const scroll = document.getElementById('categoryScroll');
-     if (!scroll) return;
+      const scroll = document.getElementById('categoryScroll');
+      if (!scroll) return;
 
-     const lang = localStorage.getItem('selectedLang') || 'ku';
-     const strings = i18n[lang] || i18n.en;
+      const lang = localStorage.getItem('selectedLang') || 'ku';
+      const strings = i18n[lang] || i18n.en;
 
-     const categoryOrder = ['Coffee', 'Tea', 'Cold Drinks', 'Dessert', 'Shisha', 'Special Drinks'];
-     const foundCategories = items.length > 0 ? new Set(items.map(i => i.category).filter(Boolean).filter(c => c !== 'Water')) : new Set(categoryOrder);
-     const ordered = categoryOrder.filter(c => foundCategories.has(c));
-     foundCategories.forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
-
-    const categoryIcons = {
-        'Coffee': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/924/924514.png" alt="Coffee">',
-        'Tea': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/1223/1223749.png" alt="Tea">',
-        'Cold Drinks': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/1113/1113278.png" alt="Cold Drinks">',
-        'Dessert': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/8346/8346809.png" alt="Dessert">',
+      const categoryIcons = {
+          'Coffee': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/924/924514.png" alt="Coffee">',
+          'Tea': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/1223/1223749.png" alt="Tea">',
+          'Cold Drinks': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/1113/1113278.png" alt="Cold Drinks">',
+          'Dessert': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/8346/8346809.png" alt="Dessert">',
           'Shisha': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/10170/10170651.png" alt="Shisha">',
-        'Special Drinks': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/5473/5473500.png" alt="Special Drinks">',
-    };
+          'Special Drinks': '<img class="cat-icon" src="https://cdn-icons-png.flaticon.com/128/5473/5473500.png" alt="Special Drinks">',
+      };
 
-     let html = '';
+      var foundCategories = new Set();
+      items.forEach(function (i) { if (i.category && i.category !== 'Water') foundCategories.add(i.category); });
+
+      if (window.db) {
+          if (renderCategories._catUnsub) renderCategories._catUnsub();
+          renderCategories._catUnsub = db.collection('categories').orderBy('name').onSnapshot(function (snap) {
+              console.log('[realtime] Categories updated:', snap.docChanges().length, 'changes');
+              var catMap = {};
+              var validCategories = new Set();
+              snap.forEach(function (doc) {
+                  var cat = doc.data();
+                  var catName = cat.name_en || cat.name;
+                  catMap[catName] = cat;
+                  validCategories.add(catName);
+              });
+              var ordered = [];
+              snap.forEach(function (doc) {
+                  var cat = doc.data();
+                  ordered.push(cat);
+              });
+              OfflineDB.save('categories', ordered);
+              renderCategoryButtons(ordered, categoryIcons, strings, items, catMap);
+              console.log('[realtime] Categories re-rendered with', ordered.length, 'categories');
+          }, function (err) {
+              console.warn('[realtime] Categories error:', err.message);
+              OfflineDB.getAll('categories').then(function(localCats) {
+                  if (localCats && localCats.length > 0) {
+                      var catMap = {};
+                      localCats.forEach(function(c) { catMap[c.name_en || c.name] = c; });
+                      renderCategoryButtons(localCats, categoryIcons, strings, items, catMap);
+                  } else {
+                      renderCategoryButtons([], categoryIcons, strings, items, {});
+                  }
+              }).catch(function() {
+                  renderCategoryButtons([], categoryIcons, strings, items, {});
+              });
+          });
+      } else {
+          OfflineDB.getAll('categories').then(function(localCats) {
+              if (localCats && localCats.length > 0) {
+                  var catMap = {};
+                  localCats.forEach(function(c) { catMap[c.name_en || c.name] = c; });
+                  renderCategoryButtons(localCats, categoryIcons, strings, items, catMap);
+              } else {
+                  renderCategoryButtons([], categoryIcons, strings, items, {});
+              }
+          }).catch(function() {
+              renderCategoryButtons([], categoryIcons, strings, items, {});
+          });
+      }
+  }
+
+ function renderCategoryButtons(ordered, categoryIcons, strings, items, catMap) {
+     var scroll = document.getElementById('categoryScroll');
+     if (!scroll) return;
+     var lang = localStorage.getItem('selectedLang') || 'ku';
+     var html = '';
      ordered.forEach(cat => {
-         var key = cat.replace(/\s+/g, '');
+         // cat is now a category object, not a string
+         var catData = cat;
+         var catName = catData['name_' + lang] || catData.name_en || catData.name || '—';
+         var catKey = catData.name_en || catData.name;
+         var key = catKey.replace(/\s+/g, '');
          key = key.charAt(0).toLowerCase() + key.slice(1);
-         var label = strings[key] || cat;
-         var icon = categoryIcons[cat] || '<svg class="cat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
-         html += `<button class="category-btn" data-category="${cat}">${icon}<span class="cat-label">${label}</span></button>`;
+         var label = strings[key] || catName;
+         // Use category image if available, otherwise fallback to hardcoded icons or item images
+         var icon = '';
+         if (catData.image) {
+             icon = '<img class="cat-icon" src="' + catData.image + '" alt="' + catKey + '">';
+         } else if (categoryIcons[catKey]) {
+             icon = categoryIcons[catKey];
+         } else {
+             var itemWithCat = items.find(function (i) { return i.category === catKey; });
+             if (itemWithCat && itemWithCat.image) {
+                 icon = '<img class="cat-icon" src="' + itemWithCat.image + '" alt="' + catKey + '">';
+             } else {
+                 icon = '<svg class="cat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
+             }
+         }
+         html += '<button class="category-btn" data-category="' + catKey + '">' + icon + '<span class="cat-label">' + label + '</span></button>';
      });
-
      scroll.innerHTML = html;
-
      scroll.querySelectorAll('.category-btn').forEach(btn => {
          btn.addEventListener('click', () => {
              const cat = btn.getAttribute('data-category');
@@ -480,6 +1222,28 @@ function renderCategories(items) {
  }
 
 function switchCategory(category) {
+    // Toggle: if clicking the same category, hide all items
+    if (_activeCategory === category) {
+        _activeCategory = null;
+        document.body.classList.remove('category-selected');
+        
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        const grid = document.getElementById('menuGrid');
+        if (!grid) return;
+
+        grid.classList.add('category-switching');
+
+        setTimeout(() => {
+            renderMenuItems([], true); // Hide all items without empty state
+            renderMenuCardsWithFeatures();
+            grid.classList.remove('category-switching');
+        }, 200);
+        return;
+    }
+
     _activeCategory = category;
     document.body.classList.add('category-selected');
 
@@ -504,7 +1268,7 @@ function switchCategory(category) {
    Menu Items Rendering
    ======================================== */
 
-function renderMenuItems(items) {
+function renderMenuItems(items, hideEmptyState = false) {
     const container = document.getElementById('menuGrid');
     if (!container) return;
 
@@ -516,7 +1280,9 @@ function renderMenuItems(items) {
     container.innerHTML = '';
 
     if (!items || items.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">☕</div><p>${strings.noCategoryItems}</p></div>`;
+        if (!hideEmptyState) {
+            container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">☕</div><p>${strings.noCategoryItems}</p></div>`;
+        }
         return;
     }
 
@@ -538,12 +1304,13 @@ function renderMenuItems(items) {
                 <img src="${imageUrl}" alt="${name}" class="menu-card-img" loading="lazy"
                      onerror="this.onerror=null;this.src='${fallbackImage}';">
                 <div class="menu-card-badge">${strings[item.category.replace(/\s+/g, '').charAt(0).toLowerCase() + item.category.replace(/\s+/g, '').slice(1)] || item.category || ''}</div>
+
             </div>
             <div class="menu-card-body">
                 <h2 class="menu-card-title">${name}</h2>
                 ${description ? `<p class="menu-card-desc">${description}</p>` : '<p class="menu-card-desc" style="opacity:0">—</p>'}
-                <div class="menu-card-footer">
-                    <div class="price-tag">
+                    <div class="menu-card-footer">
+                        <div class="price-tag">
                         ${item.price ? item.price.toLocaleString() : '0'}
                         <span class="price-currency">IQD</span>
                     </div>
@@ -560,6 +1327,24 @@ function renderMenuItems(items) {
         container.appendChild(card);
     });
 }
+
+function renderStars(rating) {
+    const fullStars = Math.floor(rating);
+    const hasHalf = rating % 1 >= 0.5;
+    let stars = '';
+    for (let i = 0; i < 5; i++) {
+        if (i < fullStars) {
+            stars += '⭐';
+        } else if (i === fullStars && hasHalf) {
+            stars += '⭐';
+        } else {
+            stars += '☆';
+        }
+    }
+    return stars;
+}
+
+
 
 /* ========================================
    Product Detail Modal
@@ -645,33 +1430,39 @@ function closeVideoModal() {
    Event Wiring (menu page)
    ======================================== */
 
-document.addEventListener('DOMContentLoaded', function () {
-    // Detail close
-    const detailBackdrop = document.getElementById('detailBackdrop');
-    const detailClose = document.getElementById('detailClose');
-    if (detailBackdrop) detailBackdrop.addEventListener('click', closeProductDetail);
-    if (detailClose) detailClose.addEventListener('click', closeProductDetail);
+function setupEventListeners() {
+     // Detail close
+     const detailBackdrop = document.getElementById('detailBackdrop');
+     const detailClose = document.getElementById('detailClose');
+     if (detailBackdrop) detailBackdrop.addEventListener('click', closeProductDetail);
+     if (detailClose) detailClose.addEventListener('click', closeProductDetail);
 
-    // Video close
-    const videoOverlay = document.getElementById('videoOverlay');
-    const videoClose = document.getElementById('videoClose');
-    if (videoOverlay) videoOverlay.addEventListener('click', function (e) { if (e.target === this) closeVideoModal(); });
-    if (videoClose) videoClose.addEventListener('click', closeVideoModal);
+     // Video close
+     const videoOverlay = document.getElementById('videoOverlay');
+     const videoClose = document.getElementById('videoClose');
+     if (videoOverlay) videoOverlay.addEventListener('click', function (e) { if (e.target === this) closeVideoModal(); });
+     if (videoClose) videoClose.addEventListener('click', closeVideoModal);
 
-    // Escape key
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            const videoOverlay = document.getElementById('videoOverlay');
-            if (videoOverlay && videoOverlay.classList.contains('open')) {
-                closeVideoModal();
-            } else {
-                closeProductDetail();
-            }
-        }
-    });
+     // Escape key
+     document.addEventListener('keydown', function (e) {
+         if (e.key === 'Escape') {
+             const videoOverlay = document.getElementById('videoOverlay');
+             if (videoOverlay && videoOverlay.classList.contains('open')) {
+                 closeVideoModal();
+             } else {
+                 closeProductDetail();
+             }
+         }
+     });
 
-    registerServiceWorker();
-});
+     registerServiceWorker();
+ }
+
+ if (document.readyState === 'loading') {
+     document.addEventListener('DOMContentLoaded', setupEventListeners);
+ } else {
+     setupEventListeners();
+ }
 
 /* ========================================
    Language
@@ -702,6 +1493,11 @@ function applyLanguageUI(lang) {
         if (strings[key]) element.textContent = strings[key];
     });
 
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (element) {
+        var key = element.getAttribute('data-i18n-placeholder');
+        if (strings[key]) element.placeholder = strings[key];
+    });
+
     if (window.location.pathname.includes('admin.html')) {
         updateAdminPanelText(strings);
         var activeSection = document.querySelector('.admin-nav-btn.active');
@@ -721,6 +1517,8 @@ function applyLanguageUI(lang) {
     if (_currentDetailItem) {
         openProductDetail(_currentDetailItem);
     }
+
+    if (window.refreshStaffUI) refreshStaffUI();
 }
 
 function updateAdminPanelText(strings) {
@@ -879,7 +1677,12 @@ function renderMenuCardsWithFeatures() {
 
 function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js').catch(function() {});
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
+            registration.update();
+            if (registration.waiting) {
+                registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+        }).catch(function() {});
     }
 }
 

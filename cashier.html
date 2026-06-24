@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sam Dev — Cashier</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--gold:#D4AF37;--bg:#0D0D0D;--surface:#161616;--surface2:#1a1a1a;--border:rgba(212,175,55,0.1);--border2:rgba(255,255,255,0.06);--text:#F5F5F5;--muted:#888;--danger:#C62828;--green:#2E7D32;--yellow:#F57F17;--blue:#0277BD;--orange:#E65100;--radius:12px;--radius-lg:16px}
+        body.light-mode{--bg:#F5F2ED;--surface:#FFF;--surface2:#F8F6F2;--border:rgba(184,145,12,0.15);--border2:rgba(0,0,0,0.06);--text:#2A2520}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+        .cash-header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:100}
+        .cash-header-left{display:flex;align-items:center;gap:10px}
+        .cash-logo{width:32px;height:32px;border-radius:8px;border:1.5px solid rgba(212,175,55,0.2)}
+        .cash-title{font-size:0.82rem;font-weight:700;color:var(--gold)}
+        .cash-stats{display:flex;gap:8px;margin-left:12px}
+        .cash-stat{padding:4px 12px;border-radius:8px;font-size:0.68rem;font-weight:700}
+        .cash-stat.ready{background:rgba(46,125,50,0.1);color:var(--green)}
+        .cash-stat.pending{background:rgba(230,81,0,0.1);color:var(--orange)}
+        .cash-header-right{display:flex;align-items:center;gap:6px}
+        .cash-lang-switcher{display:flex;gap:2px;background:var(--surface2);padding:2px;border-radius:8px;border:1px solid var(--border2)}
+        .cash-lang-btn{padding:4px 10px;font-size:0.65rem;font-weight:700;color:var(--muted);background:transparent;border:none;border-radius:6px;cursor:pointer;font-family:inherit;text-transform:uppercase}
+        .cash-lang-btn:hover{color:var(--text)}.cash-lang-btn.active{background:var(--gold);color:#000}
+        .cash-theme-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .cash-theme-btn:hover{border-color:var(--gold);color:var(--gold)}
+        .cash-logout-btn{padding:5px 10px;font-size:0.7rem;font-weight:600;color:var(--danger);background:transparent;border:1px solid rgba(198,40,40,0.2);border-radius:8px;cursor:pointer;font-family:inherit}
+        .cash-logout-btn:hover{background:rgba(198,40,40,0.08)}
+
+        .cash-main{margin-top:52px;padding:16px;min-height:calc(100vh - 52px)}
+        .cash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+
+        .cash-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);overflow:hidden;transition:all 0.25s}
+        .cash-card:hover{border-color:rgba(212,175,55,0.2);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+        .cash-card-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border2)}
+        .cash-table-info{display:flex;align-items:center;gap:10px}
+        .cash-table-num{font-size:1.1rem;font-weight:800;color:var(--text)}
+        .cash-table-status{padding:3px 10px;border-radius:8px;font-size:0.65rem;font-weight:700}
+        .cash-time{font-size:0.65rem;color:var(--muted)}
+        .cash-items-list{padding:10px 16px}
+        .cash-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border2)}
+        .cash-item:last-child{border-bottom:none}
+        .cash-item-left{display:flex;align-items:center;gap:8px}
+        .cash-item-qty{color:var(--gold);font-weight:700;font-size:0.75rem;min-width:24px}
+        .cash-item-name{font-size:0.8rem;font-weight:500;color:var(--text)}
+        .cash-item-sub{font-size:0.78rem;font-weight:700;color:var(--text)}
+        .cash-notes{margin:0 16px 10px;padding:8px 12px;background:rgba(212,175,55,0.05);border-radius:8px;font-size:0.72rem;color:var(--gold)}
+        .cash-total-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--border2);background:var(--surface2)}
+        .cash-total-label{font-size:0.78rem;font-weight:600;color:var(--muted)}
+        .cash-total-value{font-size:1.1rem;font-weight:800;color:var(--gold)}
+.cash-card-actions{padding:0;display:flex;flex-direction:column;gap:8px}
+.cash-card-body-wrap{display:flex;flex:1}
+.cash-card-info{flex:1}
+.cash-btn{width:100%;height:44px;border:none;border-radius:var(--radius);font-size:0.82rem;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.cash-btn.pay{background:linear-gradient(135deg,#2E7D32,#1B5E20);color:#fff;border:1px solid rgba(46,125,50,0.3)}
+.cash-btn.pay:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(46,125,50,0.4);linear-gradient(135deg,#388E3C,#2E7D32)}
+.cash-btn.pay:active{transform:translateY(0)}
+.cash-btn.print{background:linear-gradient(135deg,#0277BD,#01579B);color:#fff;border:1px solid rgba(2,119,189,0.3)}
+.cash-btn.print:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(2,119,189,0.4);background:linear-gradient(135deg,#0288D1,#0277BD)}
+.cash-btn.print:active{transform:translateY(0)}
+.cash-btn svg{width:18px;height:18px}
+
+        .cash-empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+        .cash-empty-icon{font-size:3rem;margin-bottom:12px;opacity:0.3}
+        .cash-empty p{font-size:0.9rem}
+
+        /* Payment Modal */
+        .cash-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+        .cash-modal-overlay.show{display:flex}
+        .cash-modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:420px;padding:28px;animation:modalIn 0.3s ease}
+        @keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+        .cash-modal h3{font-size:1.1rem;font-weight:700;color:var(--gold);margin-bottom:6px}
+        .cash-modal p{font-size:0.8rem;color:var(--muted);margin-bottom:20px}
+        .cash-field{margin-bottom:14px}
+        .cash-field label{display:block;font-size:0.75rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+        .cash-field input,.cash-field select{width:100%;height:44px;padding:0 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-size:0.85rem;font-family:inherit;transition:all 0.2s}
+        .cash-field input:focus,.cash-field select:focus{outline:none;border-color:var(--gold)}
+        .cash-methods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+        .cash-method-btn{padding:10px 4px;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--muted);font-size:0.65rem;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;text-align:center}
+        .cash-method-btn:hover{border-color:var(--gold);color:var(--gold)}
+        .cash-method-btn.active{background:var(--gold);color:#000;border-color:var(--gold)}
+        .cash-modal-actions{display:flex;gap:10px}
+        .cash-modal-actions button{flex:1;height:44px;border:none;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s}
+        .cash-modal-cancel{background:var(--surface2);color:var(--muted);border:1px solid var(--border2)}
+        .cash-modal-cancel:hover{background:rgba(255,255,255,0.06)}
+        .cash-modal-confirm{background:var(--green);color:#fff}
+        .cash-modal-confirm:hover{background:#1B5E20}
+
+        /* Receipt print */
+        @media print{body{background:#fff!important;color:#000!important}*{color:#000!important}}
+
+        .pos-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--gold);color:#000;padding:10px 22px;border-radius:12px;font-weight:700;font-size:0.8rem;z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none}
+        .pos-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+        @media(max-width:480px){
+            .cash-grid{grid-template-columns:1fr}
+            .cash-stats{display:none}
+            .cash-title{display:none}
+            .cash-methods{grid-template-columns:repeat(2,1fr)}
+        }
+    </style>
+</head>
+<body>
+    <div class="cash-header">
+        <div class="cash-header-left">
+            <img src="images/ali-cafe-logo-circular.png" class="cash-logo" alt="Sam Dev">
+            <span class="cash-title">Sam Dev — Cashier</span>
+            <div class="cash-stats">
+                <span class="cash-stat ready" id="readyCount">0 Ready</span>
+                <span class="cash-stat pending" id="payCount">0 Payment</span>
+            </div>
+        </div>
+        <div class="cash-header-right">
+            <div class="cash-lang-switcher">
+                <button class="cash-lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+                <button class="cash-lang-btn" data-lang="ar" onclick="setLang('ar')">AR</button>
+                <button class="cash-lang-btn" data-lang="ku" onclick="setLang('ku')">KU</button>
+            </div>
+            <button class="cash-theme-btn" id="cashThemeBtn" onclick="toggleTheme()">🌙</button>
+            <button class="cash-logout-btn" onclick="doLogout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="cash-main">
+        <div class="cash-grid" id="cashGrid">
+            <div class="cash-empty"><div class="cash-empty-icon">🧾</div><p>No bills to process</p></div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="cash-modal-overlay" id="payModal">
+        <div class="cash-modal">
+            <h3 id="modalTitle">Payment — Table 5</h3>
+            <p id="modalSub">Complete the payment process</p>
+            <div class="cash-field"><label>Discount (IQD)</label><input type="number" id="discInput" value="0" min="0"></div>
+            <div class="cash-field"><label>Payment Method</label>
+                <div class="cash-methods">
+                    <button class="cash-method-btn active" data-method="cash" onclick="setMethod('cash')">💵 Cash</button>
+                    <button class="cash-method-btn" data-method="visa" onclick="setMethod('visa')">💳 Visa</button>
+                    <button class="cash-method-btn" data-method="fastpay" onclick="setMethod('fastpay')">📱 FastPay</button>
+                    <button class="cash-method-btn" data-method="zaincash" onclick="setMethod('zaincash')">📲 ZainCash</button>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border2);margin-bottom:14px">
+                <span style="font-size:0.85rem;font-weight:600;color:var(--muted)">Total</span>
+                <span style="font-size:1.1rem;font-weight:800;color:var(--gold)" id="modalTotal">0 IQD</span>
+            </div>
+            <div class="cash-modal-actions">
+                <button class="cash-modal-cancel" onclick="closeModal()">Cancel</button>
+                 <button class="cash-modal-confirm" onclick="markPaid()">✓ <span id="confirmBtnText">Confirm Payment</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/modules/auth.js"></script>
+    <script src="js/modules/tables.js"></script>
+    <script src="js/modules/orders.js"></script>
+    <script>
+    (function(){
+        'use strict';
+        var lang=localStorage.getItem('selectedLang')||'ku';
+         var T={
+             en:{ready:'Ready',payment:'Payment Pending',paymentPending:'Payment Pending',noBills:'No bills to process',noItems:'No items',notes:'Notes:',print:'Print Receipt',paid:'Pay Now',discount:'Discount',table:'Table',total:'Total',modalTitle:'Payment - Table',modalSub:'Complete payment',discLabel:'Discount (IQD)',methodLabel:'Payment Method',cash:'Cash',visa:'Visa',fastpay:'FastPay',zaincash:'ZainCash',confirm:'Confirm Payment',cancel:'Cancel',error:'Error:',noItemsYet:'No items yet',send:'Send Order',bill:'Request Bill',start:'Start Preparing',prep:'Preparing',selTable:'Select a table',all:'All',noProds:'No products',sendOrder:'Send Order'},
+             ar:{ready:'جاهز',payment:'في انتظار الدفع',paymentPending:'في انتظار الدفع',noBills:'لا توجد فواتير',noItems:'لا توجد عناصر',notes:'ملاحظات:',print:'طباعة الإيصال',paid:'الدفع الآن',discount:'خصم',table:'طاولة',total:'المجموع',modalTitle:'الدفع - طاولة',modalSub:'إكمال الدفع',discLabel:'الخصم (IQD)',methodLabel:'طريقة الدفع',cash:'نقدي',visa:'فيزا',fastpay:'فاست بي',zaincash:'زين كاش',confirm:'تأكيد الدفع',cancel:'إلغاء',error:'خطأ:',noItemsYet:'لا عناصر بعد',send:'إرسال الطلب',bill:'طلب فاتورة',start:'بدء التحضير',prep:'يتم التحضير',selTable:'اختر طاولة',all:'الكل',noProds:'لا منتجات',sendOrder:'إرسال الطلب'},
+             ku:{ready:'ئامادەیە',payment:'چاوەڕوانی پارە',paymentPending:'چاوەڕوانی پارە',noBills:'فاتوورە نییە',noItems:'هیچ نییە',notes:'تێبینی:',print:'چاپکردن',paid:'پارەدان',discount:'داشکاندن',table:'مێز',total:'کۆی گشتی',modalTitle:'پارەدان - مێز',modalSub:'تکمیل پارەدان',discLabel:'داشکاندن (IQD)',methodLabel:'شێوازی پارەدان',cash:'نەقد',visa:'فیزا',fastpay:'فاستپەی',zaincash:'زین کاش',confirm:'تکمیم کردن',cancel:'لەبردن',error:'هەڵە:',noItemsYet:'هیچ نییە',send:'ناردن',bill:'داواکردنی فاتوورە',start:'دەستپێکردن',prep:'ئامادەکردن',selTable:'مێز هەڵبژێرە',all:'هەموو',noProds:'بەرهەم نییە',sendOrder:'ناردن'}
+         };
+        function _(k){return(T[lang]||T.en)[k]||k}
+         window.setLang=function(l){
+             lang=l;
+             localStorage.setItem('selectedLang',l);
+             document.documentElement.dir=(l==='ar'||l==='ku')?'rtl':'ltr';
+             document.querySelectorAll('.cash-lang-btn').forEach(function(b){
+                 b.classList.toggle('active',b.getAttribute('data-lang')===l);
+             });
+             document.getElementById('modalTitle').textContent=_('modalTitle')+' '+currentTableNum;
+             document.getElementById('confirmBtnText').textContent=_('confirm');
+             if(window.POS_ORDERS) POS_ORDERS.orderCache={};
+             loadBills();
+         };
+        window.doLogout=function(){auth.signOut().then(function(){window.location.href='login.html'})};
+        window.toggleTheme=function(){var isLight=document.body.classList.toggle('light-mode');document.getElementById('cashThemeBtn').textContent=isLight?'☀️':'🌙';localStorage.setItem('theme',isLight?'light':'dark')};
+        if(localStorage.getItem('theme')==='light'){document.body.classList.add('light-mode');document.getElementById('cashThemeBtn').textContent='☀️'}
+
+        document.addEventListener('DOMContentLoaded',function(){
+            var tries=0;
+            var checkAuth=function(){
+                tries++;
+                var ud=POS_AUTH.getUserData();
+                var user=auth.currentUser;
+                if(ud){initCashier();}
+                else if(user&&tries>5){initCashier();}
+                else if(tries<20){setTimeout(checkAuth,300);}
+                else{window.location.href='login.html'}
+            };
+            checkAuth();
+        });
+
+        var currentOrderId=null,currentTableNum=null,currentTotal=0,currentMethod='cash';
+        function initCashier(){loadBills()}
+
+        function loadBills(){
+            if(window._cashUnsub)window._cashUnsub();
+            window._cashUnsub=POS_ORDERS.subscribeCashierOrders(function(orders,err){
+                if(err)return;
+                var ready=0,pending=0;
+                orders.forEach(function(o){if(o.status==='ready')ready++;if(o.status==='payment_pending')pending++});
+                var paymentLabel = window.i18n && window.i18n[lang] ? window.i18n[lang].paymentPending || window.i18n[lang].pending || 'Payment Pending' : T[lang].payment;
+                document.getElementById('readyCount').textContent=ready+' '+_('ready');
+                document.getElementById('payCount').textContent=pending+' '+paymentLabel;
+                renderBills(orders);
+            });
+        }
+
+        function renderBills(orders){
+            var grid=document.getElementById('cashGrid');if(!grid)return;
+            if(!orders.length){grid.innerHTML='<div class="cash-empty"><div class="cash-empty-icon">🧾</div><p>'+_('noBills')+'</p></div>';return}
+            var html='';
+            orders.forEach(function(o){
+                var itemsHtml='';
+                (o.items||[]).forEach(function(item){
+                    var sub=(item.price||0)*(item.quantity||1);
+                    var itemImage=item.image||'';
+                    var imgHtml=itemImage?'<img src="'+itemImage+'" style="width:24px;height:24px;object-fit:cover;border-radius:4px;margin-right:6px;vertical-align:middle;">':'<span style="display:inline-block;width:24px;height:24px;background:linear-gradient(135deg,#666,#444);border-radius:4px;margin-right:6px;vertical-align:middle;font-size:10px;color:#fff;text-align:center;line-height:24px;">☕</span>';
+                    itemsHtml+='<div class="cash-item"><div class="cash-item-left"><span class="cash-item-qty">'+(item.quantity||1)+'x</span><span class="cash-item-name">'+imgHtml+(item['name_'+lang]||item.name_en||item.name||'—')+'</span></div><span class="cash-item-sub">'+sub.toLocaleString()+'</span></div>';
+                });
+                var notesHtml=o.notes?'<div class="cash-notes">📝 '+_('notes')+' '+o.notes+'</div>':'';
+                var statusColor=o.status==='ready'?'var(--green)':'var(--orange)';
+                var statusText=o.status==='ready'?_('ready'):_('payment');
+                var timeStr=o.createdAt?(o.createdAt.toDate?o.createdAt.toDate():new Date(o.createdAt.seconds*1000)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
+                html+='<div class="cash-card"><div class="cash-card-top"><div class="cash-table-info"><span style="font-size:1.1rem;font-weight:800;color:var(--gold)">Table '+o.tableNumber+'</span><span class="cash-table-status" style="background:'+statusColor+';color:#fff">'+statusText+'</span></div><span class="cash-time">'+timeStr+'</span></div><div class="cash-card-body-wrap"><div class="cash-card-info"><div class="cash-items-list">'+itemsHtml+'</div>'+notesHtml+'<div class="cash-total-row"><span class="cash-total-label">Total</span><span class="cash-total-value">'+(o.totalPrice||0).toLocaleString()+' IQD</span></div></div><div class="cash-card-actions"><button class="cash-btn pay" onclick="openPayModal(\''+o.id+'\','+o.tableNumber+','+(o.totalPrice||0)+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'+_('paid')+'</button><button class="cash-btn print" onclick="printReceipt(\''+o.id+'\','+o.tableNumber+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'+_('print')+'</button></div></div></div>';
+            });
+            grid.innerHTML=html;
+        }
+
+         window.openPayModal=function(orderId,tableNum,total){
+             currentOrderId=orderId;currentTableNum=tableNum;currentTotal=total;
+             document.getElementById('modalTitle').textContent=_('modalTitle')+' '+tableNum;
+             document.getElementById('modalSub').textContent=_('modalSub');
+             document.getElementById('modalTotal').textContent=total.toLocaleString()+' IQD';
+             document.getElementById('discInput').value=0;
+             currentMethod='cash';setMethod('cash');
+             document.getElementById('payModal').classList.add('show');
+         };
+        window.closeModal=function(){document.getElementById('payModal').classList.remove('show')};
+        window.setMethod=function(m){
+            currentMethod=m;
+            document.querySelectorAll('.cash-method-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-method')===m)});
+        };
+
+        window.markPaid=function(){
+            var disc=parseFloat(document.getElementById('discInput').value)||0;
+            var finalTotal=currentTotal-disc;if(finalTotal<0)finalTotal=0;
+            var ud=POS_AUTH.getUserData();var btn=document.querySelector('.cash-modal-confirm');
+            btn.disabled=true;btn.textContent='Processing...';
+            POS_ORDERS.completeOrder(currentOrderId,currentMethod,ud?(ud.displayName||ud.email):'',0,disc).then(function(){
+                document.getElementById('payModal').classList.remove('show');
+                showToast('✅ Payment complete! Table '+currentTableNum+' is now free.');
+                 btn.disabled=false;btn.textContent='✓ '+_('confirm');
+             }).catch(function(e){
+                 showToast('Error: '+e.message,true);
+                 btn.disabled=false;btn.textContent='✓ '+_('confirm');
+            });
+        };
+
+window.printReceipt=function(orderId,tableNum){
+            var order=POS_ORDERS.orderCache[orderId];
+            if(!order){showToast('Order not found',true);return}
+            var lang2=lang;var itemsHtml='';var total=0;
+            (order.items||[]).forEach(function(item){var sub=(item.price||0)*(item.quantity||1);total+=sub;itemsHtml+='<tr><td>'+(item['name_'+lang2]||item.name||'—')+'</td><td style="text-align:center">'+(item.quantity||1)+'</td><td style="text-align:right">'+(item.price||0).toLocaleString()+'</td><td style="text-align:right">'+sub.toLocaleString()+'</td></tr>'});
+            var now=new Date();
+            var orderIdShort=orderId?orderId.substring(0,8):'—';
+            var receiptHtml='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt</title><style>@page { margin: 0; size: 80mm auto; }*{margin:0;padding:0;box-sizing:border-box}body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f5f5;color:#000;padding:20px;font-size:14px}.rec{max-width:85mm;margin:0 auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}.rec-header{text-align:center;margin-bottom:20px}.rec-logo{width:50px;height:50px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,#D4AF37,#B8910C);display:flex;align-items:center;justify-content:center;font-size:24px;}.rec h1{font-size:1.3rem;font-weight:800;margin-bottom:4px;color:#1a1a2e}.rec .subtitle{font-size:0.75rem;color:#666;margin-bottom:8px}.rec-divider{height:2px;background:linear-gradient(90deg,transparent,#D4AF37,transparent);margin:16px 0}.rec-info{display:flex;justify-content:space-between;font-size:0.75rem;color:#444;margin-bottom:8px}.rec-info span{font-weight:600;color:#1a1a2e}.rec-items{margin:16px 0}.rec-item{padding:8px 0;border-bottom:1px dashed #e0e0e0}.rec-item-name{font-weight:700;font-size:0.85rem;color:#1a1a2e;margin-bottom:2px}.rec-item-price{text-align:right;font-weight:700;font-size:0.85rem;color:#D4AF37}.rec-total{display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid #D4AF37;border-bottom:2px solid #D4AF37;font-weight:800;font-size:1.1rem;margin-top:16px;color:#1a1a2e}.rec-footer{text-align:center;margin-top:20px;font-size:0.7rem;color:#666}.rec-footer p{margin:4px 0}</style></head><body><div class="rec"><div class="rec-header"><div class="rec-logo">☕</div><h1>Ali Coffee</h1><p class="subtitle">Premium Coffee House</p><p style="font-size:0.75rem;color:#666;">+964 XXX XXX XXXX</p></div><div class="rec-divider"></div><div class="rec-info"><span>Table: '+tableNum+'</span><span>Order #: '+orderIdShort+'</span></div><div class="rec-info"><span>Date: '+now.toLocaleDateString()+'</span><span>Time: '+now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</span></div><div class="rec-divider"></div><table style="width:100%;border-collapse:collapse;"><tbody>'+itemsHtml+'</tbody></table><div class="rec-total"><span>Total</span><span>'+total.toLocaleString()+' IQD</span></div><div class="rec-footer"><p>Thank you for dining with us!</p><p>We hope to see you again soon.</p><p style="margin-top:12px;color:#D4AF37;font-weight:700;">www.alicoffee.com</p></div></div></body></html>';
+            var w=window.open('','_blank','width=400,height=700');
+            w.document.write(receiptHtml);
+            w.document.close();
+            w.focus();
+            w.print();
+            w.close();
+        };
+
+        function showToast(msg,isError){document.querySelectorAll('.pos-toast').forEach(function(t){t.remove()});var toast=document.createElement('div');toast.className='pos-toast'+(isError?' error':'');toast.textContent=msg;document.body.appendChild(toast);setTimeout(function(){toast.classList.add('show')},10);setTimeout(function(){toast.classList.remove('show');setTimeout(function(){toast.remove()},300)},3000)}
+    })();
+    </script>
+</body>
+</html>

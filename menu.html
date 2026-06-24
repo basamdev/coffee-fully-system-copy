@@ -7,6 +7,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
     <link rel="apple-touch-icon" href="images/ali-cafe-logo-circular.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Ali Coffee">
@@ -14,12 +15,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGwcBEjwaCcVggOwTt8bMR8t/vQE8zt8VM+g6EZ2r7O9OI6SjFh5VjaALaJfTS5Rjz+id4Q==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/menu-features.css">
 </head>
 <body class="has-video-bg">
     <!-- Background Video -->
-    <video class="bg-video" autoplay muted loop playsinline>
+    <video class="bg-video" autoplay muted loop playsinline webkit-playsinline>
         <source src="images/menu-bg.mp4" type="video/mp4">
     </video>
     <div class="bg-overlay"></div>
@@ -32,11 +34,53 @@
             </a>
 
             <div class="nav-actions">
-                <div class="lang-switcher">
-                    <button class="lang-btn active" data-lang="ku">KU</button>
-                    <button class="lang-btn" data-lang="ar">AR</button>
-                    <button class="lang-btn" data-lang="en">EN</button>
+                <div class="lang-dropdown">
+                    <button class="lang-dropdown-btn" id="langDropdownBtn">
+                        <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <span class="current-lang">KU</span>
+                        <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="lang-dropdown-menu" id="langDropdownMenu">
+                        <button class="lang-option active" data-lang="ku">کوردی</button>
+                        <button class="lang-option" data-lang="ar">العربية</button>
+                        <button class="lang-option" data-lang="en">English</button>
+                    </div>
                 </div>
+                <button class="nav-action-btn search-btn" id="searchBtn" aria-label="Search">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="M21 21l-4.35-4.35"></path>
+                    </svg>
+                    <span data-i18n="search">گەڕان</span>
+                </button>
+                <button class="nav-action-btn reservation-btn" id="reservationBtn" aria-label="Reservation">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span data-i18n="reservationBtn">حێجز</span>
+                </button>
+                <button class="nav-action-btn evaluation-btn" id="evaluationBtn" aria-label="Evaluation">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    </svg>
+                    <span data-i18n="evaluation">هەڵسەنگاندن</span>
+                </button>
+                <button class="nav-action-btn info-btn" id="infoBtn" aria-label="Info">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span data-i18n="info">زانیاری</span>
+                </button>
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                     <span class="icon-moon">🌙</span>
                     <span class="icon-sun">☀️</span>
@@ -60,6 +104,17 @@
         <div class="category-scroll" id="categoryScroll">
         </div>
     </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar" id="searchBar">
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" placeholder="Search menu..." data-i18n-placeholder="searchPlaceholder">
+            <button class="search-close" id="searchClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
     </div>
 
     <!-- Menu Grid -->
@@ -102,12 +157,361 @@
         </div>
     </div>
 
+    <!-- Reservation Modal -->
+    <div class="modal-overlay" id="reservationModal">
+        <div class="modal-container reservation-modal">
+            <button class="modal-close" id="reservationClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-header">
+                <div class="modal-icon">📅</div>
+                <h2 data-i18n="getTable">Get Table</h2>
+                <p data-i18n="reservationSubtitle">We are sure everything is ready for you</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="resNameCheck">
+                        <span class="checkmark"></span>
+                        <span><i class="fas fa-user"></i> <span data-i18n="yourName">Your Name</span></span>
+                    </label>
+                    <input type="text" id="resName" class="form-input" placeholder="ناوت بنووسە" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="resPhoneCheck">
+                        <span class="checkmark"></span>
+                        <span><i class="fas fa-phone"></i> <span data-i18n="yourPhone">Your Phone</span></span>
+                    </label>
+                    <input type="tel" id="resPhone" class="form-input" placeholder="0750 XXX XXXX" disabled>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-users"></i> <span data-i18n="howMany">How many?</span></label>
+                    <select id="resGuests" class="form-select">
+                        <option value="">هەڵبژێرە</option>
+                        <option value="1">1 کەس</option>
+                        <option value="2">2 کەس</option>
+                        <option value="3">3 کەس</option>
+                        <option value="4">4 کەس</option>
+                        <option value="5">5 کەس</option>
+                        <option value="6">6 کەس</option>
+                        <option value="7">7 کەس</option>
+                        <option value="8">8 کەس</option>
+                        <option value="9">9 کەس</option>
+                        <option value="10">10+ کەس</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> <span data-i18n="date">Date</span></label>
+                        <input type="date" id="resDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> <span data-i18n="time">Time</span></label>
+                        <input type="time" id="resTime" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> <span data-i18n="specialRequest">Special Request</span></label>
+                    <textarea id="resNotes" class="form-textarea" placeholder="ئایە ئاهەنگێکت هەیە یان داواکاریی تایبەت؟"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="reservationCancel" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" id="reservationSubmit" data-i18n="bookTable">
+                    <svg class="submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    <span>ناردن</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Modal -->
+    <div class="modal-overlay" id="evaluationModal">
+        <div class="modal-container evaluation-modal">
+            <button class="modal-close" id="evaluationClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-header">
+                <div class="modal-icon">⭐</div>
+                <h2 data-i18n="evaluationTitle">Your Evaluation is Important</h2>
+                <p data-i18n="evaluationSubtitle">Help us improve our experience</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> <span data-i18n="yourName">Your Name</span></label>
+                    <input type="text" id="evalName" class="form-input" placeholder="ناوت بنووسە">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> <span data-i18n="yourPhone">Your Phone</span></label>
+                    <input type="tel" id="evalPhone" class="form-input" placeholder="0750 XXX XXXX">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-star"></i> <span data-i18n="generalEvaluation">General Evaluation</span></label>
+                    <div class="rating-stars" id="generalRating">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <input type="hidden" id="generalRatingValue" value="0">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                            <line x1="6" y1="1" x2="6" y2="4"></line>
+                            <line x1="10" y1="1" x2="10" y2="4"></line>
+                            <line x1="14" y1="1" x2="14" y2="4"></line>
+                        </svg>
+                        <span data-i18n="foodRating">Food</span>
+                    </label>
+                    <div class="rating-stars" id="foodRating">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <input type="hidden" id="foodRatingValue" value="0">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span data-i18n="serviceRating">Service</span>
+                    </label>
+                    <div class="rating-stars" id="serviceRating">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <input type="hidden" id="serviceRatingValue" value="0">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                            <line x1="6" y1="1" x2="6" y2="4"></line>
+                            <line x1="10" y1="1" x2="10" y2="4"></line>
+                            <line x1="14" y1="1" x2="14" y2="4"></line>
+                        </svg>
+                        <span data-i18n="atmosphereRating">جەوی کافتریا (Coffee Atmosphere)</span>
+                    </label>
+                    <div class="rating-stars" id="atmosphereRating">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <input type="hidden" id="atmosphereRatingValue" value="0">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        <span data-i18n="priceRating">Price</span>
+                    </label>
+                    <div class="rating-stars" id="priceRating">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <input type="hidden" id="priceRatingValue" value="0">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                        <span data-i18n="comment">Comment (Optional)</span>
+                    </label>
+                    <textarea id="evalComment" class="form-textarea" placeholder="ئەزموونەکەت لەگەڵمان هاوبەش بکە..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="evaluationCancel" data-i18n="cancel">Cancel</button>
+                <button class="btn-primary" id="evaluationSubmit" data-i18n="submitEvaluation">
+                    <svg class="submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    <span data-i18n="submitEvaluation">Submit Evaluation</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal-container info-modal">
+            <button class="modal-close" id="infoClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-header">
+                <div class="modal-logo">
+                    <img src="images/ali-cafe-logo-circular.png" alt="Ali Coffee" onerror="this.style.display='none'">
+                </div>
+                <h2 data-i18n="aliCoffee">Ali Coffee</h2>
+                <div class="status-badge" id="cafeStatus">
+                    <span class="status-dot"></span>
+                    <span data-i18n="openNow">Open Now</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="info-section">
+                    <h3 data-i18n="cafeInfo">Cafe Info</h3>
+                    <div class="info-item">
+                        <svg class="info-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="5" height="10"></rect>
+                            <rect x="9" y="5" width="5" height="10"></rect>
+                            <rect x="16" y="5" width="5" height="10"></rect>
+                        </svg>
+                        <span data-i18n="parking">Parking Available</span>
+                    </div>
+                    <div class="info-item">
+                        <svg class="info-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 18.5a9 9 0 1 0-10 0"></path>
+                        </svg>
+                        <span data-i18n="smokingArea">Smoking Area</span>
+                    </div>
+                    <div class="info-item">
+                        <svg class="info-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                            <line x1="6" y1="1" x2="6" y2="4"></line>
+                            <line x1="10" y1="1" x2="10" y2="4"></line>
+                            <line x1="14" y1="1" x2="14" y2="4"></line>
+                        </svg>
+                        <span data-i18n="specialCoffee">Special Coffee</span>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <h3 data-i18n="contact">Contact</h3>
+                    <div class="contact-buttons">
+                        <a href="tel:07506454656" class="contact-btn call-btn">
+                            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                        </a>
+                        <button class="contact-btn share-btn" id="shareBtn">
+                            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                        </button>
+                        <a href="https://maps.app.goo.gl/Ehwk8jofDkWmB5Km7" target="_blank" class="contact-btn location-btn">
+                            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </a>
+                    </div>
+                    <div class="location-address">
+                        <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span>baharka-erbil | شارع 150</span>
+                    </div>
+                </div>
+                <div class="info-section hours-section">
+                    <h3 data-i18n="openingHours">Opening Hours</h3>
+                    <div class="hours-display">
+                        <svg class="hours-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span data-i18n="dailyHours">Daily: 8:00 AM - 2:00 AM</span>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <h3 data-i18n="generalRating">General Rating</h3>
+                    <div class="rating-summary">
+                        <div class="rating-item">
+                            <span data-i18n="food">Food</span>
+                            <div class="rating-bar">
+                                <div class="rating-fill" style="width: 85%"></div>
+                            </div>
+                            <span class="rating-score">4.5</span>
+                        </div>
+                        <div class="rating-item">
+                            <span data-i18n="service">Service</span>
+                            <div class="rating-bar">
+                                <div class="rating-fill" style="width: 90%"></div>
+                            </div>
+                            <span class="rating-score">4.7</span>
+                        </div>
+                        <div class="rating-item">
+                            <span data-i18n="atmosphere">جەوی کافتریا</span>
+                            <div class="rating-bar">
+                                <div class="rating-fill" style="width: 88%"></div>
+                            </div>
+                            <span class="rating-score">4.6</span>
+                        </div>
+                        <div class="rating-item">
+                            <span data-i18n="price">Price</span>
+                            <div class="rating-bar">
+                                <div class="rating-fill" style="width: 80%"></div>
+                            </div>
+                            <span class="rating-score">4.3</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <h3>Follow Us</h3>
+                    <div class="social-buttons">
+                        <a href="https://wa.me/9647506454656" target="_blank" class="social-btn whatsapp-btn">
+                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+                            </svg>
+                        </a>
+                        <a href="https://www.instagram.com/sam_mzury?igsh=MTJidXBkYnd6aGdyNg%3D%3D&utm_source=qr" target="_blank" class="social-btn instagram-btn">
+                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="js/offline-db.js"></script>
     <script src="js/firebase.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/menu-features.js"></script>
     <script>
         function fallbackLogo(img) {
             img.onerror = null;

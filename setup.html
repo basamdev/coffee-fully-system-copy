@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Coffee — System Setup</title>
+    <script>window.location.href = 'index.html';</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0A0A0B; color: #F5F5F5; min-height: 100vh; padding: 40px 20px; }
+        .container { max-width: 700px; margin: 0 auto; }
+        h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; text-align: center; margin-bottom: 4px; }
+        .subtitle { text-align: center; color: #A0A0A0; margin-bottom: 32px; font-size: 0.9rem; }
+        .card { background: #161616; border: 1px solid rgba(212,175,55,0.15); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+        .card h2 { font-size: 1rem; color: #D4AF37; margin-bottom: 12px; }
+        .status { padding: 12px 16px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 12px; }
+        .status.success { background: rgba(46,125,50,0.15); border: 1px solid rgba(46,125,50,0.3); color: #4CAF50; }
+        .status.error { background: rgba(198,40,40,0.15); border: 1px solid rgba(198,40,40,0.3); color: #C62828; }
+        .status.info { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.25); color: #D4AF37; }
+        .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 1rem; margin-top: 12px; font-family: inherit; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-gold { background: linear-gradient(135deg, #D4AF37, #B8910C); color: #000; }
+        .btn-blue { background: linear-gradient(135deg, #0277BD, #01579B); color: #fff; }
+        .btn-green { background: linear-gradient(135deg, #2E7D32, #1B5E20); color: #fff; }
+        .log { background: #111; border-radius: 8px; padding: 14px; margin-top: 12px; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.78rem; line-height: 1.8; }
+        .log .ok { color: #4CAF50; }
+        .log .err { color: #C62828; }
+        .log .info { color: #D4AF37; }
+        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #D4AF37; color: #000; font-weight: 800; font-size: 0.75rem; margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☕ Ali Coffee</h1>
+        <p class="subtitle">Full POS System — Initial Setup</p>
+
+        <div class="card">
+            <h2><span class="step-num">1</span>Initialize Categories</h2>
+            <p style="color:#888;font-size:0.82rem;margin-bottom:8px;">Creates the default menu categories in Firestore.</p>
+            <button class="btn btn-gold" id="btnCats" onclick="seedCategories()">🚀 Create Categories</button>
+            <div id="catsStatus"></div>
+            <div class="log" id="catsLog" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+            <h2><span class="step-num">2</span>Initialize Tables</h2>
+            <p style="color:#888;font-size:0.82rem;margin-bottom:8px;">Creates 25 tables in Firestore.</p>
+            <button class="btn btn-blue" id="btnTables" onclick="seedTables()">🪑 Create 25 Tables</button>
+            <div id="tablesStatus"></div>
+            <div class="log" id="tablesLog" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+            <h2><span class="step-num">3</span>Seed Menu Items</h2>
+            <p style="color:#888;font-size:0.82rem;margin-bottom:8px;">Uploads sample menu items to Firestore.</p>
+            <button class="btn btn-green" id="btnItems" onclick="seedItems()">🍽️ Upload Menu Items</button>
+            <div id="itemsStatus"></div>
+            <div class="log" id="itemsLog" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+            <h2><span class="step-num">4</span>Create Admin User</h2>
+            <p style="color:#888;font-size:0.82rem;margin-bottom:8px;">Create the first admin account.</p>
+            <div style="margin-bottom:12px">
+                <input type="email" id="adminEmail" placeholder="Admin email" style="width:100%;padding:10px 14px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:0.9rem;font-family:inherit;margin-bottom:8px;">
+                <input type="password" id="adminPass" placeholder="Password (min 6 chars)" style="width:100%;padding:10px 14px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:0.9rem;font-family:inherit;">
+            </div>
+            <button class="btn btn-gold" id="btnAdmin" onclick="createAdmin()">👑 Create Admin</button>
+            <div id="adminStatus"></div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+            <p style="color:#888;font-size:0.82rem;">After setup, go to:</p>
+            <a href="login.html" style="color:#D4AF37;font-weight:700;text-decoration:none;">login.html → Staff Login</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="js/firebase.js"></script>
+    <script>
+        function log(elId, msg, type) {
+            var el = document.getElementById(elId);
+            el.style.display = 'block';
+            var cls = type === 'ok' ? 'ok' : type === 'err' ? 'err' : 'info';
+            el.innerHTML += '<div class="' + cls + '">' + msg + '</div>';
+            el.scrollTop = el.scrollHeight;
+        }
+        function setStatus(elId, msg, type) {
+            var el = document.getElementById(elId);
+            el.className = 'status ' + type;
+            el.textContent = msg;
+        }
+
+        var defaultCategories = [
+            { name: 'Coffee', image: 'https://cdn-icons-png.flaticon.com/128/924/924514.png' },
+            { name: 'Tea', image: 'https://cdn-icons-png.flaticon.com/128/1223/1223749.png' },
+            { name: 'Cold Drinks', image: 'https://cdn-icons-png.flaticon.com/128/1113/1113278.png' },
+            { name: 'Dessert', image: 'https://cdn-icons-png.flaticon.com/128/8346/8346809.png' },
+            { name: 'Shisha', image: 'https://cdn-icons-png.flaticon.com/128/10170/10170651.png' },
+            { name: 'Special Drinks', image: 'https://cdn-icons-png.flaticon.com/128/5473/5473500.png' },
+            { name: 'Food', image: 'https://cdn-icons-png.flaticon.com/128/1046/1046857.png' },
+            { name: 'Sweet', image: 'https://cdn-icons-png.flaticon.com/128/3081/3081840.png' },
+        ];
+
+        var defaultItems = [
+            { name_ku: "ئێسپرێسۆ", name_ar: "إسبريسو", name_en: "Espresso", description_ku: "قاوەی ئێسپرێسۆی بەهێز", description_ar: "قهوة إسبريسو قوية", description_en: "Strong black coffee shot", price: 2000, image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=400", category: "Coffee", available: true },
+            { name_ku: "لاتە", name_ar: "لاتيه", name_en: "Latte", description_ku: "قاوەی لاتەی گەرم", description_ar: "لاتيه ساخن", description_en: "Hot latte with steamed milk", price: 2500, image: "https://images.unsplash.com/photo-1561882468-9110e03e0f78?w=400", category: "Coffee", available: true },
+            { name_ku: "کاپوچینۆ", name_ar: "كابوتشينو", name_en: "Cappuccino", description_ku: "قاوەی کاپوچینۆ", description_ar: "كابوتشينو", description_en: "Coffee with steamed milk foam", price: 3000, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400", category: "Coffee", available: true },
+            { name_ku: "موکیاتا", name_ar: "موكاتا", name_en: "Mocha", description_ku: "قاوەی موکیاتا", description_ar: "موكاتا بالشوكولاتة", description_en: "Coffee with chocolate and steamed milk", price: 3500, image: "https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?w=400", category: "Coffee", available: true },
+            { name_ku: "چای ڕەش", name_ar: "شاي أسود", name_en: "Black Tea", description_ku: "چای ڕەشی گەرم", description_ar: "شاي أسود ساخن", description_en: "Hot black tea", price: 1500, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400", category: "Tea", available: true },
+            { name_ku: "چای سەوز", name_ar: "شاي أخضر", name_en: "Green Tea", description_ku: "چای سەوزی گەرم", description_ar: "شاي أخضر ساخن", description_en: "Hot green tea", price: 1800, image: "https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?w=400", category: "Tea", available: true },
+            { name_ku: "چای ماسالا", name_ar: "شاي ماسالا", name_en: "Masala Chai", description_ku: "چای ماسالا لەگەڵ شیر", description_ar: "شاي ماسالا بالحليب", description_en: "Spiced tea with milk", price: 2500, image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=400", category: "Tea", available: true },
+            { name_ku: "کۆکا کۆلا", name_ar: "كوكا كولا", name_en: "Coca-Cola", description_ku: "کۆکا کۆلای سارد", description_ar: "كوكا كولا باردة", description_en: "Cold Coca-Cola", price: 1500, image: "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400", category: "Cold Drinks", available: true },
+            { name_ku: "ئاژنەی پرتەقاڵ", name_ar: "عصير برتقال", name_en: "Orange Juice", description_ku: "ئاژنەی پرتەقاڵی تازە", description_ar: "عصير برتقال طازج", description_en: "Fresh orange juice", price: 2500, image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400", category: "Cold Drinks", available: true },
+            { name_ku: "لیمۆنادا", name_ar: "ليموناضة", name_en: "Lemonade", description_ku: "لیمۆنادای تازە", description_ar: "ليموناضة طازجة", description_en: "Fresh lemonade", price: 2000, image: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=400", category: "Cold Drinks", available: true },
+            { name_ku: "ئاوی مینەرال", name_ar: "ماء معدني", name_en: "Mineral Water", description_ku: "ئاوی مینەرال", description_ar: "ماء معدني", description_en: "Mineral water", price: 500, image: "https://images.unsplash.com/photo-1548839140-29a749e1cf52?w=400", category: "Cold Drinks", available: true },
+            { name_ku: "کەیک شکۆلات", name_ar: "كيك شوكولاتة", name_en: "Chocolate Cake", description_ku: "کەیکی شکۆلات بەتام", description_ar: "كيك شوكولاتة لذيذ", description_en: "Delicious chocolate cake", price: 4000, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", category: "Dessert", available: true },
+            { name_ku: "تیرەمیسو", name_ar: "تيراميسو", name_en: "Tiramisu", description_ku: "تیرەمیسوی ئیتاڵی", description_ar: "تيراميسو إيطالي", description_en: "Italian tiramisu", price: 4500, image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400", category: "Dessert", available: true },
+            { name_ku: "چیز کەیک", name_ar: "تشيز كيك", name_en: "Cheesecake", description_ku: "چیز کەیکی نیویۆرکی", description_ar: "تشيز كيك نيويورك", description_en: "New York cheesecake", price: 4500, image: "https://images.unsplash.com/photo-1567327613485-fbc7bf196198?w=400", category: "Dessert", available: true },
+            { name_ku: "نێرگیلەی تفاح", name_ar: "نرگيلة تفاح", name_en: "Apple Shisha", description_ku: "نێرگیلەی بە تەمی تفاح", description_ar: "نرگيلة بنكهة التفاح", description_en: "Apple-flavored shisha", price: 5000, image: "https://cdn-icons-png.flaticon.com/128/10170/10170651.png", category: "Shisha", available: true },
+            { name_ku: "نێرگیلەی لیمۆ", name_ar: "نرگيلة ليمون", name_en: "Lemon Shisha", description_ku: "نێرگیلەی بە تەمی لیمۆ", description_ar: "نرگيلة بنكهة الليمون", description_en: "Lemon-flavored shisha", price: 5000, image: "https://cdn-icons-png.flaticon.com/128/10170/10170651.png", category: "Shisha", available: true },
+            { name_ku: "نێرگیلەی میوە", name_ar: "نرگيلة فواكه", name_en: "Fruit Shisha", description_ku: "نێرگیلەی بە تەمی میوە", description_ar: "نرگيلة بنكهة الفواكه", description_en: "Mixed fruit shisha", price: 6000, image: "https://cdn-icons-png.flaticon.com/128/10170/10170651.png", category: "Shisha", available: true },
+            { name_ku: "فراپێ", name_ar: "فرابيه", name_en: "Frappe", description_ku: "قاوەی فراپێی سارد", description_ar: "قهوة فرابيه باردة", description_en: "Iced blended coffee", price: 3500, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400", category: "Special Drinks", available: true },
+            { name_ku: "میلک شێیک", name_ar: "ميلك شيك", name_en: "Milkshake", description_ku: "میلک شێیکی ڤانیل", description_ar: "ميلك شيك فانيليا", description_en: "Sweet vanilla milkshake", price: 3000, image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400", category: "Special Drinks", available: true },
+            { name_ku: "ئایس قاوە", name_ar: "آيس كوفي", name_en: "Iced Coffee", description_ku: "قاوەی سارد", description_ar: "قهوة مثلجة", description_en: "Cold brew coffee", price: 3000, image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=400", category: "Special Drinks", available: true },
+            { name_ku: "پانکەیک", name_ar: "بان كيك", name_en: "Pancake", description_ku: "پانکەیک لەگەڵ هەنگوین", description_ar: "بان كيك بالمانجو", description_en: "Pancake with maple syrup", price: 3500, image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400", category: "Sweet", available: true },
+            { name_ku: "وافڵ", name_ar: "وافل", name_en: "Waffle", description_ku: "وافڵ لەگەڵ شەکر", description_ar: "وافل بالسكر", description_en: "Belgian waffle with toppings", price: 3500, image: "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=400", category: "Sweet", available: true },
+            { name_ku: "آیس کریم", name_ar: "آيس كريم", name_en: "Ice Cream", description_ku: "آیس کریمی ڤانیل", description_ar: "آيس كريم فانيليا", description_en: "Vanilla ice cream", price: 3000, image: "https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=400", category: "Sweet", available: true },
+            { name_ku: "برگەر", name_ar: "برغر", name_en: "Burger", description_ku: "برگەری گۆشت بەتام", description_ar: "برغر لحم لذيذ", description_en: "Delicious beef burger", price: 5000, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400", category: "Food", available: true },
+            { name_ku: "پیتزا", name_ar: "بيتزا", name_en: "Pizza", description_ku: "پیتزای ماسڕ و سوسیس", description_ar: "بيتزا بالجبن والنقانق", description_en: "Cheese and sausage pizza", price: 6000, image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400", category: "Food", available: true },
+            { name_ku: "سەلەتە", name_ar: "سلطة", name_en: "Salad", description_ku: "سەلەتەی تازە", description_ar: "سلطة طازجة", description_en: "Fresh garden salad", price: 3000, image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400", category: "Food", available: true },
+            { name_ku: "ساندویچ", name_ar: "ساندويتش", name_en: "Sandwich", description_ku: "ساندویچی ماسڕ و سەوزە", description_ar: "ساندويتش بالجبن والخضار", description_en: "Cheese and veggie sandwich", price: 3500, image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400", category: "Food", available: true },
+        ];
+
+        async function seedCategories() {
+            var btn = document.getElementById('btnCats');
+            btn.disabled = true;
+            document.getElementById('catsLog').innerHTML = '';
+            document.getElementById('catsLog').style.display = 'block';
+            var added = 0, errors = 0;
+            for (var i = 0; i < defaultCategories.length; i++) {
+                var cat = defaultCategories[i];
+                try {
+                    var snap = await db.collection('categories').where('name', '==', cat.name).get();
+                    if (snap.empty) {
+                        await db.collection('categories').add({
+                            name: cat.name,
+                            image: cat.image,
+                            created_at: firebase.firestore.FieldValue.serverTimestamp(),
+                        });
+                        added++;
+                        log('catsLog', '✅ ' + cat.name, 'ok');
+                    } else {
+                        log('catsLog', '⏭️ ' + cat.name + ' (already exists)', 'info');
+                    }
+                } catch (e) {
+                    errors++;
+                    log('catsLog', '❌ ' + cat.name + ': ' + e.message, 'err');
+                }
+            }
+            setStatus('catsStatus', 'Done! Added ' + added + ' categories, ' + errors + ' errors.', errors ? 'error' : 'success');
+            btn.disabled = false;
+        }
+
+        async function seedTables() {
+            var btn = document.getElementById('btnTables');
+            btn.disabled = true;
+            document.getElementById('tablesLog').innerHTML = '';
+            document.getElementById('tablesLog').style.display = 'block';
+            try {
+                var snap = await db.collection('tables').get();
+                if (!snap.empty) {
+                    setStatus('tablesStatus', 'Tables already exist. Skipping.', 'info');
+                    btn.disabled = false;
+                    return;
+                }
+                var batch = db.batch();
+                for (var i = 1; i <= 25; i++) {
+                    var ref = db.collection('tables').doc(String(i));
+                    batch.set(ref, {
+                        number: i,
+                        status: 'empty',
+                        currentOrderId: null,
+                        currentOrderTotal: 0,
+                        orderStartTime: null,
+                        occupiedAt: null,
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp(),
+                    });
+                }
+                await batch.commit();
+                log('tablesLog', '✅ Created 25 tables', 'ok');
+                setStatus('tablesStatus', '25 tables created successfully!', 'success');
+            } catch (e) {
+                log('tablesLog', '❌ ' + e.message, 'err');
+                setStatus('tablesStatus', 'Error: ' + e.message, 'error');
+            }
+            btn.disabled = false;
+        }
+
+        async function seedItems() {
+            var btn = document.getElementById('btnItems');
+            btn.disabled = true;
+            document.getElementById('itemsLog').innerHTML = '';
+            document.getElementById('itemsLog').style.display = 'block';
+            var added = 0, errors = 0;
+            for (var i = 0; i < defaultItems.length; i++) {
+                var item = defaultItems[i];
+                try {
+                    await db.collection('menuItems').add(Object.assign({}, item, {
+                        created_at: firebase.firestore.FieldValue.serverTimestamp(),
+                        updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+                    }));
+                    added++;
+                    log('itemsLog', '✅ [' + item.category + '] ' + item.name_en, 'ok');
+                } catch (e) {
+                    errors++;
+                    log('itemsLog', '❌ ' + item.name_en + ': ' + e.message, 'err');
+                }
+            }
+            setStatus('itemsStatus', 'Done! Added ' + added + ' items, ' + errors + ' errors.', errors ? 'error' : 'success');
+            btn.disabled = false;
+        }
+
+        async function createAdmin() {
+            var email = document.getElementById('adminEmail').value.trim();
+            var pass = document.getElementById('adminPass').value;
+            if (!email || !pass) { setStatus('adminStatus', 'Enter email and password', 'error'); return; }
+            if (pass.length < 6) { setStatus('adminStatus', 'Password must be at least 6 characters', 'error'); return; }
+            var btn = document.getElementById('btnAdmin');
+            btn.disabled = true;
+            try {
+                var cred = await auth.createUserWithEmailAndPassword(email, pass);
+                await db.collection('users').doc(cred.user.uid).set({
+                    email: email,
+                    role: 'admin',
+                    displayName: 'Admin',
+                    active: true,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                });
+                setStatus('adminStatus', 'Admin user created! You can now login.', 'success');
+            } catch (e) {
+                setStatus('adminStatus', 'Error: ' + e.message, 'error');
+            }
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>

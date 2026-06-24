@@ -1,0 +1,928 @@
+/* staff.css — Staff Management Styles */
+/* Matches admin.css design language */
+
+:root {
+    --primary-color: #D4AF37;
+    --primary-gradient: linear-gradient(135deg, #D4AF37, #B8910C);
+    --primary-light: rgba(212, 175, 55, 0.1);
+    --primary-border: rgba(212, 175, 55, 0.3);
+    --bg-dark: #1e1e1e;
+    --bg-darker: #151515;
+    --bg-card: linear-gradient(180deg, #1e1e1e 0%, #151515 100%);
+    --text-primary: #ffffff;
+    --text-secondary: #888888;
+    --border-color: rgba(212, 175, 55, 0.2);
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --bg-primary: #1e1e1e;
+}
+
+/* Staff Tabs */
+.staff-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.staff-tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.staff-tab:hover {
+    color: rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.04);
+}
+
+.staff-tab.active {
+    background: rgba(212,175,55,0.15);
+    color: #D4AF37;
+    box-shadow: 0 2px 12px rgba(212,175,55,0.1);
+}
+
+.tab-icon {
+    font-size: 1rem;
+}
+
+/* Stats Row */
+.staff-stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.staff-stat-card {
+    background: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.25s ease;
+}
+
+.staff-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+.stat-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.stat-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+}
+
+.stat-total .stat-value { color: #D4AF37; }
+.stat-active .stat-value { color: #4CAF50; }
+.stat-leave .stat-value { color: #FF9800; }
+.stat-absent .stat-value { color: #F44336; }
+.stat-salary .stat-value { color: #2196F3; }
+
+/* Toolbar */
+.staff-toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.staff-search {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.staff-search input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.staff-search input:focus {
+    outline: none;
+    border-color: rgba(212,175,55,0.4);
+    background: rgba(255,255,255,0.08);
+}
+
+.staff-search input::placeholder {
+    color: rgba(255,255,255,0.35);
+}
+
+.staff-search .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    opacity: 0.5;
+}
+
+.staff-filter {
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    min-width: 140px;
+}
+
+.staff-filter:focus {
+    outline: none;
+    border-color: rgba(212,175,55,0.4);
+}
+
+.staff-filter option {
+    background: #1e1e1e;
+    color: #fff;
+}
+
+.btn-add {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #D4AF37, #B8910C);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.btn-add:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(212,175,55,0.3);
+}
+
+/* Cards Grid */
+.staff-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.emp-card {
+    background: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 18px;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.emp-card:hover {
+    border-color: rgba(212,175,55,0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.emp-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.emp-photo-wrap {
+    flex-shrink: 0;
+}
+
+.emp-photo {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(212,175,55,0.3);
+}
+
+.emp-photo-fallback {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D4AF37, #C8A02A);
+    color: #000;
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.emp-card-title-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.emp-card-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.emp-card-id {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.4);
+    font-weight: 500;
+}
+
+.emp-status-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.emp-card-body {
+    margin-bottom: 12px;
+}
+
+.emp-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 5px;
+}
+
+.emp-info-icon {
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.emp-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-edit-sm {
+    padding: 6px 12px;
+    background: rgba(33,150,243,0.15);
+    color: #2196F3;
+    border: 1px solid rgba(33,150,243,0.3);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.btn-edit-sm:hover {
+    background: rgba(33,150,243,0.25);
+}
+
+.btn-resign-sm {
+    padding: 6px 12px;
+    background: rgba(244,67,54,0.1);
+    color: #F44336;
+    border: 1px solid rgba(244,67,54,0.25);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.btn-resign-sm:hover {
+    background: rgba(244,67,54,0.2);
+}
+
+/* Shift Badge */
+.shift-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.shift-morning {
+    background: rgba(255,193,7,0.15);
+    color: #FFC107;
+    border: 1px solid rgba(255,193,7,0.3);
+}
+
+.shift-evening {
+    background: rgba(156,39,176,0.15);
+    color: #CE93D8;
+    border: 1px solid rgba(156,39,176,0.3);
+}
+
+.shift-night {
+    background: rgba(33,150,243,0.15);
+    color: #64B5F6;
+    border: 1px solid rgba(33,150,243,0.3);
+}
+
+.shift-custom {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+}
+
+/* Salary Summary */
+.salary-summary {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sal-sum-card {
+    background: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+}
+
+.sal-sum-label {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.sal-sum-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sal-bonus .sal-sum-value { color: #4CAF50; }
+.sal-deduct .sal-sum-value { color: #F44336; }
+.sal-advance .sal-sum-value { color: #FF9800; }
+.sal-final .sal-sum-value { color: #D4AF37; }
+
+/* Detail rows in modal */
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.detail-value {
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* Form Layout */
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+    font-size: 0.82rem;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+}
+
+.form-select option {
+    background: #1e1e1e;
+    color: #fff;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: rgba(212,175,55,0.4);
+    background: rgba(255,255,255,0.08);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: rgba(255,255,255,0.3);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+.checkbox-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+}
+
+.checkbox-label input[type="checkbox"] {
+    accent-color: #D4AF37;
+    width: 16px;
+    height: 16px;
+}
+
+/* Modal */
+.modal-lg {
+    max-width: 600px;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.btn-primary {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #D4AF37, #B8910C);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(212,175,55,0.3);
+}
+
+.btn-secondary {
+    padding: 10px 22px;
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(255,255,255,0.35);
+}
+
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+}
+
+.empty-state p {
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* Staff Section visibility */
+.staff-section {
+    display: none;
+}
+
+.staff-section.active {
+    display: block;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 1024px) {
+    .staff-stats-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .salary-summary,
+    .attendance-summary {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .staff-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .salary-summary,
+    .attendance-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .staff-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .staff-search {
+        min-width: unset;
+    }
+
+    .staff-filter {
+        min-width: unset;
+    }
+
+    .staff-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .staff-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .staff-tab {
+        min-width: 90px;
+        padding: 8px 12px;
+        font-size: 0.78rem;
+        gap: 4px;
+    }
+
+    .tab-icon {
+        font-size: 0.9rem;
+    }
+
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-container {
+        margin: 10px;
+        max-height: 90vh;
+    }
+
+    .modal-header {
+        padding: 20px 16px 14px;
+    }
+
+    .modal-body {
+        padding: 16px;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+    }
+
+    .modal-footer button {
+        width: 100%;
+    }
+
+    .checkbox-group {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-header-actions {
+        gap: 8px;
+    }
+
+    .admin-lang-switcher {
+        gap: 4px;
+    }
+
+    .admin-lang-btn {
+        padding: 4px 10px;
+        font-size: 0.72rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .staff-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .staff-stat-card {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .stat-icon {
+        font-size: 1.2rem;
+    }
+
+    .stat-label {
+        font-size: 0.65rem;
+    }
+
+    .stat-value {
+        font-size: 1.1rem;
+    }
+
+    .salary-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .sal-sum-card {
+        padding: 10px;
+    }
+
+    .sal-sum-value {
+        font-size: 0.95rem;
+    }
+
+    .staff-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .emp-card {
+        padding: 14px;
+    }
+
+    .emp-card-name {
+        font-size: 0.85rem;
+    }
+
+    .emp-info-row {
+        font-size: 0.75rem;
+    }
+
+    .btn-edit-sm,
+    .btn-resign-sm {
+        padding: 5px 10px;
+        font-size: 0.72rem;
+    }
+
+    .btn-add {
+        padding: 8px 16px;
+        font-size: 0.82rem;
+    }
+
+    .staff-filter {
+        font-size: 0.82rem;
+        padding: 8px 12px;
+    }
+
+    .staff-search input {
+        font-size: 0.82rem;
+        padding: 8px 12px 8px 32px;
+    }
+}
+
+/* =============================================
+   LIGHT MODE
+   ============================================= */
+body.light-mode .staff-tab {
+    color: rgba(42,37,32,0.6);
+}
+body.light-mode .staff-tab:hover {
+    color: rgba(42,37,32,0.85);
+    background: rgba(0,0,0,0.04);
+}
+body.light-mode .staff-tab.active {
+    background: rgba(212,175,55,0.15);
+    color: #B8910C;
+}
+
+body.light-mode .staff-stat-card {
+    background: #fff;
+    border-color: rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+body.light-mode .stat-label { color: rgba(42,37,32,0.5); }
+body.light-mode .stat-value { color: #2A2520; }
+body.light-mode .stat-total .stat-value { color: #B8910C; }
+body.light-mode .stat-active .stat-value { color: #388E3C; }
+body.light-mode .stat-leave .stat-value { color: #F57C00; }
+body.light-mode .stat-absent .stat-value { color: #D32F2F; }
+body.light-mode .stat-salary .stat-value { color: #1976D2; }
+
+body.light-mode .staff-search input {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.1);
+    color: #2A2520;
+}
+body.light-mode .staff-search input:focus {
+    border-color: rgba(212,175,55,0.5);
+    background: #fff;
+}
+body.light-mode .staff-search input::placeholder {
+    color: rgba(42,37,32,0.35);
+}
+
+body.light-mode .staff-filter {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.1);
+    color: #2A2520;
+}
+body.light-mode .staff-filter option {
+    background: #fff;
+    color: #2A2520;
+}
+
+body.light-mode .emp-card {
+    background: #fff;
+    border-color: rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+body.light-mode .emp-card:hover {
+    border-color: rgba(212,175,55,0.3);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+body.light-mode .emp-card-name { color: #2A2520; }
+body.light-mode .emp-card-id { color: rgba(42,37,32,0.4); }
+body.light-mode .emp-info-row { color: rgba(42,37,32,0.7); }
+
+body.light-mode .form-group label { color: rgba(42,37,32,0.8); }
+body.light-mode .form-input,
+body.light-mode .form-select,
+body.light-mode .form-textarea {
+    background: rgba(0,0,0,0.03);
+    border-color: rgba(0,0,0,0.1);
+    color: #2A2520;
+}
+body.light-mode .form-input:focus,
+body.light-mode .form-select:focus,
+body.light-mode .form-textarea:focus {
+    border-color: rgba(212,175,55,0.5);
+    background: #fff;
+}
+body.light-mode .form-input::placeholder,
+body.light-mode .form-textarea::placeholder {
+    color: rgba(42,37,32,0.3);
+}
+body.light-mode .form-select option {
+    background: #fff;
+    color: #2A2520;
+}
+
+body.light-mode .btn-secondary {
+    background: rgba(0,0,0,0.04);
+    color: rgba(42,37,32,0.7);
+    border-color: rgba(0,0,0,0.1);
+}
+body.light-mode .btn-secondary:hover {
+    background: rgba(0,0,0,0.08);
+    color: #2A2520;
+}
+
+body.light-mode .emp-photo {
+    border-color: rgba(212,175,55,0.4);
+}
+
+body.light-mode .detail-label { color: rgba(42,37,32,0.5); }
+body.light-mode .detail-value { color: #2A2520; }
+body.light-mode .detail-row { border-bottom-color: rgba(0,0,0,0.06); }
+
+body.light-mode .empty-state { color: rgba(42,37,32,0.35); }
+
+body.light-mode .checkbox-label { color: rgba(42,37,32,0.7); }
+
+body.light-mode .modal-footer {
+    border-top-color: rgba(0,0,0,0.06);
+}
+
+body.light-mode .salary-summary .sal-sum-card {
+    background: #fff;
+    border-color: rgba(0,0,0,0.06);
+}
+body.light-mode .sal-sum-label { color: rgba(42,37,32,0.5); }
+body.light-mode .sal-sum-value { color: #2A2520; }
+
+/* Attendance Summary */
+.attendance-summary {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.att-sum-card {
+    background: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+}
+
+.att-sum-label {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.att-sum-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.att-present .att-sum-value { color: #4CAF50; }
+.att-late .att-sum-value { color: #FF9800; }
+.att-absent .att-sum-value { color: #F44336; }
+.att-leave .att-sum-value { color: #2196F3; }
+.att-hours .att-sum-value { color: #D4AF37; }

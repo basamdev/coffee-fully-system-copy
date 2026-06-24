@@ -49,13 +49,12 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script>
         const firebaseConfig = {
-            apiKey: "AIzaSyAO2FU5CDt5o5EEMI-Hd2d04g4HSX62C8M",
-            authDomain: "ali-cafe-menu.firebaseapp.com",
-            projectId: "ali-cafe-menu",
-            storageBucket: "ali-cafe-menu.appspot.com",
-            messagingSenderId: "50748629603",
-            appId: "1:50748629603:web:74a14f151d617c51b50e56",
-            measurementId: "G-J8W87J7KLW"
+            apiKey: "AIzaSyBUml_p-xzw5m8h4JTbocKgP_HjGIaFyDc",
+            authDomain: "coffee-fully-system.firebaseapp.com",
+            projectId: "coffee-fully-system",
+            storageBucket: "coffee-fully-system.firebasestorage.app",
+            messagingSenderId: "395922969040",
+            appId: "1:395922969040:web:20567a736b876f0f66e9d5"
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
@@ -126,18 +125,38 @@
             lb.scrollTop = lb.scrollHeight;
         }
 
+        const categories = [
+            { name: "Coffee", name_ku: "قاوە", name_ar: "قهوة", name_en: "Coffee", image: "https://cdn-icons-png.flaticon.com/128/924/924514.png" },
+            { name: "Tea", name_ku: "چای", name_ar: "شاي", name_en: "Tea", image: "https://cdn-icons-png.flaticon.com/128/1223/1223749.png" },
+            { name: "Cold Drinks", name_ku: "خواردنەوەی سارد", name_ar: "مشروبات باردة", name_en: "Cold Drinks", image: "https://cdn-icons-png.flaticon.com/128/1113/1113278.png" },
+            { name: "Dessert", name_ku: "شیرینی", name_ar: "حلوى", name_en: "Dessert", image: "https://cdn-icons-png.flaticon.com/128/8346/8346809.png" },
+            { name: "Shisha", name_ku: "نێرگیلە", name_ar: "نرگيلة", name_en: "Shisha", image: "https://cdn-icons-png.flaticon.com/128/10170/10170651.png" },
+            { name: "Special Drinks", name_ku: "خواردنەوەی تایبەت", name_ar: "مشروبات خاصة", name_en: "Special Drinks", image: "https://cdn-icons-png.flaticon.com/128/5473/5473500.png" },
+        ];
+
         async function seedMenu() {
             const btn = document.getElementById('seedBtn');
             const status = document.getElementById('statusBox');
             btn.disabled = true;
             btn.textContent = '⏳ Uploading...';
             status.className = 'status info';
-            status.textContent = 'Uploading menu items to Firebase...';
+            status.textContent = 'Uploading categories and menu items to Firebase...';
             document.getElementById('logBox').innerHTML = '';
             document.getElementById('logBox').style.display = 'block';
 
             let added = 0;
             let errors = 0;
+
+            for (let i = 0; i < categories.length; i++) {
+                const cat = categories[i];
+                try {
+                    await db.collection('categories').add(cat);
+                    log('📂 Category: ' + cat.name_en, 'ok');
+                } catch (err) {
+                    errors++;
+                    log('❌ Category ' + cat.name_en + ': ' + err.message, 'err');
+                }
+            }
 
             for (let i = 0; i < menuItems.length; i++) {
                 const item = menuItems[i];
@@ -154,12 +173,12 @@
 
             if (errors === 0) {
                 status.className = 'status success';
-                status.textContent = '✅ Successfully added ' + added + ' menu items to Firebase!';
+                status.textContent = '✅ Successfully added ' + categories.length + ' categories and ' + added + ' menu items to Firebase!';
                 btn.textContent = '✅ Done!';
                 log('', 'info');
                 log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
-                log('🎉 All ' + added + ' items uploaded successfully!', 'ok');
-                log('📂 Categories: ' + cats.join(', '), 'info');
+                log('🎉 All ' + categories.length + ' categories and ' + added + ' items uploaded successfully!', 'ok');
+                log('📂 Categories: ' + categories.map(c => c.name_en).join(', '), 'info');
             } else {
                 status.className = 'status error';
                 status.textContent = '⚠️ Added ' + added + ' items, ' + errors + ' errors.';

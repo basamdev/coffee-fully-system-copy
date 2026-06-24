@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sam Dev — Captain</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--gold:#D4AF37;--gold-dark:#B8910C;--bg:#0D0D0D;--surface:#161616;--surface2:#1a1a1a;--border:rgba(212,175,55,0.1);--border2:rgba(255,255,255,0.06);--text:#F5F5F5;--muted:#888;--danger:#C62828;--green:#2E7D32;--yellow:#F9A825;--blue:#1565C0;--orange:#FF9800;--brown:#795548}
+        body.light-mode{--bg:#F5F2ED;--surface:#FFF;--surface2:#F8F6F2;--border:rgba(184,145,12,0.15);--border2:rgba(0,0,0,0.06);--text:#2A2520}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+        /* Header */
+        .cap-header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:100}
+        .cap-header-left{display:flex;align-items:center;gap:8px}
+        .cap-logo{width:30px;height:30px;border-radius:8px;border:1.5px solid rgba(212,175,55,0.2)}
+        .cap-title{font-size:0.8rem;font-weight:700;color:var(--gold)}
+        .cap-header-right{display:flex;align-items:center;gap:5px}
+        .cap-lang-switcher{display:flex;gap:2px;background:var(--surface2);padding:2px;border-radius:7px;border:1px solid var(--border2)}
+        .cap-lang-btn{padding:4px 9px;font-size:0.62rem;font-weight:700;color:var(--muted);background:transparent;border:none;border-radius:5px;cursor:pointer;font-family:inherit;text-transform:uppercase}
+        .cap-lang-btn.active{background:var(--gold);color:#000}
+        .cap-theme-btn,.cap-logout-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:0.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .cap-logout-btn{color:var(--danger);font-size:0.7rem;font-weight:600;width:auto;padding:0 8px}
+        .cap-back-btn{display:none;padding:6px 12px;font-size:0.7rem;font-weight:600;color:var(--gold);border:1px solid rgba(212,175,55,0.25);border-radius:7px;background:transparent;cursor:pointer}
+
+        /* Main */
+        .cap-main{margin-top:52px;height:calc(100vh - 52px);overflow:hidden}
+
+        /* Table Dashboard */
+        .table-dashboard{height:100%;padding:24px;overflow-y:auto}
+        .dashboard-title{font-size:1.5rem;font-weight:800;color:var(--gold);margin-bottom:24px;text-align:center}
+        .tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px;max-width:1200px;margin:0 auto}
+        .table-card{background:var(--surface2);border:3px solid var(--border2);border-radius:20px;padding:24px;text-align:center;cursor:pointer;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden}
+        .table-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--gold);opacity:0;transition:opacity 0.3s}
+        .table-card:hover{border-color:rgba(212,175,55,0.4);transform:translateY(-8px);box-shadow:0 12px 32px rgba(0,0,0,0.4)}
+        .table-card.available{border-color:rgba(46,125,50,0.3)}
+        .table-card.occupied{border-color:rgba(198,40,40,0.4)}
+        .table-card.preparing{border-color:rgba(249,168,37,0.4)}
+        .table-card.ready{border-color:rgba(21,101,192,0.6);background:rgba(21,101,192,0.15);animation:ready-pulse 2s infinite}
+        .table-card.bill_requested{border-color:rgba(255,152,0,0.6);background:rgba(255,152,0,0.15);animation:bill-pulse 2s infinite}
+        .table-card.bill_ready{border-color:rgba(121,85,72,0.6);background:rgba(121,85,72,0.15);animation:bill-ready-pulse 2s infinite}
+        @keyframes ready-pulse{0%,100%{box-shadow:0 0 0 0 rgba(21,101,192,0.4)}50%{box-shadow:0 0 0 12px rgba(21,101,192,0)}}
+        @keyframes bill-ready-pulse{0%,100%{box-shadow:0 0 0 0 rgba(121,85,72,0.4)}50%{box-shadow:0 0 0 12px rgba(121,85,72,0)}}
+        @keyframes bill-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,152,0,0.3)}50%{box-shadow:0 0 0 12px rgba(255,152,0,0)}}
+        .table-card-num{font-size:3rem;font-weight:800;color:var(--text);line-height:1;margin-bottom:8px}
+        .table-card.ready .table-card-num{color:#42A5F5}
+        .table-card.bill_requested .table-card-num{color:#FF9800}
+        .table-card.bill_ready .table-card-num{color:#A1887F}
+        .table-card-status{font-size:0.85rem;font-weight:700;padding:6px 12px;border-radius:10px;display:inline-block;margin-bottom:8px}
+        .table-card.available .table-card-status{background:rgba(46,125,50,0.2);color:#66BB6A}
+        .table-card.occupied .table-card-status{background:rgba(198,40,40,0.2);color:#EF5350}
+        .table-card.preparing .table-card-status{background:rgba(249,168,37,0.2);color:#FFCA28}
+        .table-card.ready .table-card-status{background:rgba(21,101,192,0.2);color:#42A5F5}
+        .table-card.bill_requested .table-card-status{background:rgba(255,152,0,0.2);color:#FF9800}
+        .table-card.bill_ready .table-card-status{background:rgba(121,85,72,0.2);color:#A1887F}
+        .table-card-time{font-size:0.75rem;color:var(--muted);font-weight:500}
+        .table-card-total{font-size:0.9rem;font-weight:700;color:var(--gold);margin-top:8px}
+
+        /* Table Session */
+        .table-session{height:100%;display:none;flex-direction:column}
+        .table-session.active{display:flex}
+        .session-header{padding:16px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+        .session-table-info{display:flex;align-items:center;gap:16px}
+        .session-table-num{font-size:1.8rem;font-weight:800;color:var(--gold)}
+        .session-table-status{padding:8px 16px;border-radius:10px;font-size:0.85rem;font-weight:700}
+        .session-body{flex:1;display:flex;overflow:hidden}
+
+        /* Categories Panel */
+        .categories-panel{width:200px;background:var(--surface);border-right:1px solid var(--border);padding:16px;overflow-y:auto}
+        .categories-title{font-size:0.75rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px}
+        .category-list{display:flex;flex-direction:column;gap:8px}
+        .category-btn{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;border:2px solid var(--border2);background:transparent;color:var(--muted);font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.3s;text-align:left}
+        .category-btn:hover{border-color:rgba(212,175,55,0.3);background:var(--surface2)}
+        .category-btn.active{background:linear-gradient(135deg,var(--gold),#F0D78C);color:#000;border-color:var(--gold)}
+        .category-icon{width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--bg)}
+
+        /* Items Panel */
+        .items-panel{flex:1;padding:20px;overflow-y:auto}
+        .items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+        .item-card{background:var(--surface2);border:2px solid var(--border2);border-radius:16px;overflow:hidden;cursor:pointer;transition:all 0.3s cubic-bezier(0.4,0,0.2,1)}
+        .item-card:hover{border-color:rgba(212,175,55,0.4);transform:translateY(-6px);box-shadow:0 12px 24px rgba(0,0,0,0.3)}
+        .item-card-img{width:100%;height:120px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center}
+        .item-card-img img{width:100%;height:100%;object-fit:cover}
+        .item-card-img span{font-size:2.5rem;opacity:0.3}
+        .item-card-name{font-size:0.9rem;font-weight:600;padding:12px 12px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+        .item-card-price{font-size:0.95rem;font-weight:700;color:var(--gold);padding:0 12px 12px}
+        .item-card-add{width:100%;padding:10px;background:var(--gold);color:#000;border:none;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s}
+        .item-card-add:hover{background:var(--gold-dark)}
+
+        /* Cart Panel */
+        .cart-panel{width:380px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column}
+        .cart-header{padding:16px;border-bottom:1px solid var(--border)}
+        .cart-title{font-size:1rem;font-weight:700;color:var(--gold)}
+        .cart-items{flex:1;overflow-y:auto;padding:12px}
+        .cart-item{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:12px;margin-bottom:8px}
+        .cart-item-info{flex:1}
+        .cart-item-name{font-size:0.85rem;font-weight:600;line-height:1.3}
+        .cart-item-price{font-size:0.8rem;color:var(--muted);margin-top:2px}
+        .cart-item-qty{display:flex;align-items:center;gap:8px;background:var(--bg);padding:4px 8px;border-radius:8px}
+        .cart-qty-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--gold);font-size:0.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+        .cart-qty-btn:hover{background:rgba(212,175,55,0.1)}
+        .cart-qty-value{font-size:0.9rem;font-weight:700;min-width:20px;text-align:center}
+        .cart-item-remove{width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-size:0.85rem;cursor:pointer;margin-left:8px}
+        .cart-item-remove:hover{color:var(--danger);background:rgba(198,40,40,0.1)}
+        .cart-empty{text-align:center;padding:24px;color:var(--muted);font-size:0.85rem}
+        .cart-footer{padding:16px;border-top:1px solid var(--border);background:var(--surface2)}
+        .cart-notes{width:100%;padding:12px;background:var(--bg);border:2px solid var(--border2);border-radius:10px;color:var(--text);font-size:0.85rem;font-family:inherit;resize:none;min-height:40px;margin-bottom:12px}
+        .cart-notes:focus{outline:none;border-color:var(--gold)}
+        .cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:8px 0}
+        .cart-total-label{font-size:0.85rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+        .cart-total-value{font-size:1.4rem;font-weight:800;color:#FFD700}
+        .cart-actions{display:flex;flex-direction:column;gap:10px}
+        .cart-send-btn{width:100%;height:48px;font-size:0.95rem;font-weight:700;color:#000;background:linear-gradient(135deg,var(--gold),#F0D78C);border:none;border-radius:12px;cursor:pointer;font-family:inherit;transition:all 0.3s}
+        .cart-send-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(212,175,55,0.4)}
+        .cart-send-btn:disabled{opacity:0.35;cursor:not-allowed}
+        .cart-bill-btn{width:100%;height:46px;font-size:0.9rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#E65100,#F57F17);border:none;border-radius:12px;cursor:pointer;font-family:inherit;transition:all 0.3s}
+        .cart-bill-btn:hover:not(:disabled){background:linear-gradient(135deg,#F57F17,#E65100);transform:translateY(-2px)}
+
+        /* Status Warning Banner */
+        .status-warning-banner{display:none;padding:20px 24px;text-align:center;font-weight:800;font-size:1.1rem;animation:warning-pulse 1.5s infinite;position:sticky;top:0;z-index:50}
+        .status-warning-banner.active{display:block}
+        .status-warning-banner.ready{background:linear-gradient(135deg,#1565C0,#42A5F5);color:#fff;border-bottom:4px solid #0D47A1;box-shadow:0 4px 20px rgba(21,101,192,0.5)}
+        .status-warning-banner.bill_requested{background:linear-gradient(135deg,#E65100,#FF9800);color:#fff;border-bottom:4px solid #BF360C;box-shadow:0 4px 20px rgba(230,81,0,0.5)}
+        .status-warning-banner.bill_ready{background:linear-gradient(135deg,#795548,#A1887F);color:#fff;border-bottom:4px solid #5D4037;box-shadow:0 4px 20px rgba(121,85,72,0.5)}
+        @keyframes warning-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+
+        /* Toast */
+        .pos-toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--gold);color:#000;padding:10px 20px;border-radius:10px;font-weight:700;font-size:0.8rem;z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none}
+        .pos-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        .pos-toast.error{background:var(--danger);color:#fff}
+
+        @media(max-width:1024px){
+            .session-body{flex-direction:column}
+            .categories-panel{width:100%;border-right:none;border-bottom:1px solid var(--border);padding:12px}
+            .category-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+            .category-btn{flex-shrink:0;min-width:auto;padding:10px 16px}
+            .cart-panel{width:100%;border-left:none;border-top:1px solid var(--border);max-height:40%}
+            .cart-send-btn,.cart-bill-btn{height:44px;font-size:0.9rem}
+            .item-card-add{padding:10px;font-size:0.85rem}
+        }
+        @media(max-width:768px){
+            .cap-header{padding:0 8px}
+            .cap-logo{width:28px;height:28px}
+            .cap-title{font-size:0.7rem}
+            .cap-lang-btn{padding:4px 8px;font-size:0.6rem;min-height:32px}
+            .cap-theme-btn,.cap-logout-btn{width:32px;height:32px;min-width:32px}
+            .cap-back-btn{padding:6px 12px;font-size:0.7rem;min-height:32px}
+            .table-dashboard{padding:16px 12px}
+            .dashboard-title{font-size:1.2rem;margin-bottom:16px}
+            .tables-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+            .table-card{padding:16px;min-height:120px}
+            .table-card-num{font-size:2rem}
+            .table-card-status{font-size:0.75rem;padding:4px 10px}
+            .items-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+            .item-card-img{height:90px}
+            .item-card-name{font-size:0.8rem}
+            .item-card-price{font-size:0.85rem}
+            .item-card-add{padding:10px;font-size:0.85rem;min-height:40px}
+            .cart-panel{width:100%;max-height:45%}
+            .cart-item{padding:10px}
+            .cart-item-name{font-size:0.8rem}
+            .cart-qty-btn{width:32px;height:32px;font-size:0.9rem;min-width:32px}
+            .cart-qty-value{font-size:0.9rem;min-width:20px}
+            .cart-item-remove{width:32px;height:32px;font-size:0.85rem;min-width:32px}
+            .cart-total-value{font-size:1.2rem}
+            .cart-send-btn,.cart-bill-btn{height:46px;font-size:0.9rem;min-height:46px}
+            .cart-notes{min-height:44px}
+        }
+        @media(max-width:480px){
+            .cap-header{height:52px;padding:0 6px}
+            .cap-main{margin-top:52px;height:calc(100vh - 52px)}
+            .cap-logo{width:26px;height:26px}
+            .cap-title{font-size:0.65rem}
+            .cap-lang-btn{padding:4px 7px;font-size:0.58rem;min-height:30px}
+            .cap-theme-btn,.cap-logout-btn{width:30px;height:30px;min-width:30px}
+            .cap-back-btn{padding:5px 10px;font-size:0.65rem;min-height:30px}
+            .table-dashboard{padding:12px 6px}
+            .dashboard-title{font-size:1.1rem;margin-bottom:12px}
+            .tables-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+            .table-card{padding:12px;min-height:100px}
+            .table-card-num{font-size:1.8rem}
+            .table-card-status{font-size:0.7rem;padding:4px 8px}
+            .table-card-time{font-size:0.65rem}
+            .table-card-total{font-size:0.8rem}
+            .categories-panel{padding:8px}
+            .category-btn{padding:8px 12px;font-size:0.75rem;min-height:40px}
+            .category-icon{width:28px;height:28px}
+            .items-panel{padding:10px 6px}
+            .items-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+            .item-card-img{height:75px}
+            .item-card-name{font-size:0.75rem;padding:8px 6px 2px}
+            .item-card-price{font-size:0.8rem;padding:0 6px 8px}
+            .item-card-add{padding:8px;font-size:0.8rem;min-height:38px}
+            .cart-panel{max-height:50%}
+            .cart-header{padding:10px}
+            .cart-title{font-size:0.9rem}
+            .cart-items{padding:6px}
+            .cart-item{padding:8px}
+            .cart-item-name{font-size:0.75rem}
+            .cart-item-price{font-size:0.7rem}
+            .cart-qty-btn{width:36px;height:36px;font-size:0.95rem;min-width:36px}
+            .cart-qty-value{font-size:0.95rem;min-width:24px}
+            .cart-item-remove{width:36px;height:36px;font-size:0.85rem;min-width:36px}
+            .cart-footer{padding:10px}
+            .cart-notes{padding:8px;min-height:40px;font-size:0.8rem}
+            .cart-total-label{font-size:0.75rem}
+            .cart-total-value{font-size:1.1rem}
+            .cart-send-btn,.cart-bill-btn{height:48px;font-size:0.85rem;min-height:48px}
+            .status-warning-banner{padding:12px 16px;font-size:0.85rem}
+        }
+    </style>
+</head>
+<body>
+    <div class="cap-header">
+        <div class="cap-header-left">
+            <img src="images/ali-cafe-logo-circular.png" class="cap-logo" alt="Sam Dev">
+            <span class="cap-title">Sam Dev — Captain</span>
+        </div>
+        <div class="cap-header-right">
+            <button class="cap-back-btn" id="backBtn" onclick="goToDashboard()">← Back to Tables</button>
+            <div class="cap-lang-switcher">
+                <button class="cap-lang-btn active" onclick="setLang('en')">EN</button>
+                <button class="cap-lang-btn" onclick="setLang('ar')">AR</button>
+                <button class="cap-lang-btn" onclick="setLang('ku')">KU</button>
+            </div>
+            <button class="cap-theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+            <button class="cap-logout-btn" onclick="doLogout()">Exit</button>
+        </div>
+    </div>
+
+    <div class="cap-main" id="capMain">
+        <!-- Table Dashboard -->
+        <div class="table-dashboard" id="tableDashboard">
+            <h1 class="dashboard-title">Select a Table</h1>
+            <div class="tables-grid" id="tablesGrid"></div>
+        </div>
+
+        <!-- Table Session -->
+        <div class="table-session" id="tableSession">
+            <div class="status-warning-banner" id="statusWarningBanner">
+                <span id="statusWarningText">Food Ready!</span>
+            </div>
+            <div class="session-header">
+                <div class="session-table-info">
+                    <span class="session-table-num" id="sessionTableNum">Table 1</span>
+                    <span class="session-table-status" id="sessionTableStatus">Available</span>
+                </div>
+            </div>
+            <div class="session-body">
+                <div class="categories-panel">
+                    <div class="categories-title">Categories</div>
+                    <div class="category-list" id="categoryList"></div>
+                </div>
+                <div class="items-panel">
+                    <div class="items-grid" id="itemsGrid"></div>
+                </div>
+                <div class="cart-panel">
+                    <div class="cart-header">
+                        <div class="cart-title">Order</div>
+                    </div>
+                    <div class="cart-items" id="cartItems"></div>
+                    <div class="cart-footer">
+                        <textarea class="cart-notes" id="cartNotes" placeholder="Order notes..."></textarea>
+                        <div class="cart-total">
+                            <span class="cart-total-label">Total</span>
+                            <span class="cart-total-value" id="cartTotal">0 IQD</span>
+                        </div>
+                        <div class="cart-actions">
+                            <button class="cart-send-btn" id="sendBtn" disabled onclick="sendOrder()">✅ Send Order</button>
+                            <button class="cart-bill-btn" id="billBtn" onclick="requestBill()">🧾 Request Bill</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/modules/auth.js"></script>
+    <script src="js/modules/tables.js"></script>
+    <script src="js/modules/orders.js"></script>
+    <script src="js/modules/sounds.js"></script>
+    <script>
+    (function(){
+        'use strict';
+        var selTable=null, items=[], prods=[], cat='all', lang=localStorage.getItem('selectedLang')||'ku';
+
+        var T={
+            en:{tables:'Tables',table:'Table',avail:'Available',occ:'Occupied',prep:'Preparing',ready:'Ready',pay:'Payment Pending',bill:'Bill Requested',billReady:'Bill Ready',all:'All',noProds:'No products',noItems:'No items',notes:'Order notes...',send:'Send Order',billBtn:'Request Bill',total:'Total',selFirst:'Select a table first',sent:'Order sent!',billSent:'Bill requested!',err:'Error:',back:'Back to Tables'},
+            ar:{tables:'الطاولات',table:'طاولة',avail:'متاح',occ:'مشغول',prep:'يتم التحضير',ready:'جاهز',pay:'في انتظار الدفع',bill:'طلب الفاتورة',billReady:'الفاتورة جاهزة',all:'الكل',noProds:'لا منتجات',noItems:'لا عناصر',notes:'ملاحظات...',send:'إرسال الطلب',billBtn:'طلب فاتورة',total:'المجموع',selFirst:'اختر طاولة',sent:'تم الإرسال!',billSent:'تم طلب الفاتورة!',err:'خطأ:',back:'عودة للطاولات'},
+            ku:{tables:'مێزەکان',table:'مێز',avail:'بەردەست',occ:'گیرایە',prep:'ئامادەکردن',ready:'ئامادەیە',pay:'چاوەڕوانی پارە',bill:'داواکردنی حساب',billReady:'حساب ئامادەیە',all:'هەموو',noProds:'بەرهەم نییە',noItems:'هیچ نییە',notes:'تێبینی...',send:'ناردن',billBtn:'داواکردنی حساب',total:'کۆی گشتی',selFirst:'مێز هەڵبژێرە',sent:'نێردرا!',billSent:'حساب داواکرایە!',err:'هەڵە:',back:'گەڕانەوە بۆ مێزەکان'}
+        };
+        function _(k){return(T[lang]||T.en)[k]||k}
+
+        window.setLang=function(l){
+            lang=l;
+            localStorage.setItem('selectedLang',l);
+            document.documentElement.dir=(l==='ar'||l==='ku')?'rtl':'ltr';
+            document.querySelectorAll('.cap-lang-btn').forEach(function(b,i){
+                b.classList.toggle('active',(l==='en'&&i===0)||(l==='ar'&&i===1)||(l==='ku'&&i===2));
+            });
+            if(window.POS_TABLES && POS_TABLES.getTables) renderTables(POS_TABLES.getTables());
+        };
+        window.toggleTheme=function(){var lm=document.body.classList.toggle('light-mode');document.getElementById('themeBtn').textContent=lm?'☀️':'🌙';localStorage.setItem('theme',lm?'light':'dark')};
+        window.doLogout=function(){auth.signOut().then(function(){window.location.href='login.html'})};
+        if(localStorage.getItem('theme')==='light'){document.body.classList.add('light-mode');document.getElementById('themeBtn').textContent='☀️'}
+
+        // Auth
+        document.addEventListener('DOMContentLoaded',function(){
+            var tries=0;
+            var checkAuth=function(){
+                tries++;
+                var ud=POS_AUTH.getUserData();
+                var user=auth.currentUser;
+                if(ud){initPage();}
+                else if(user&&tries>5){initPage();}
+                else if(tries<20){setTimeout(checkAuth,300);}
+                else{window.location.href='login.html'}
+            };
+            checkAuth();
+        });
+
+        function initPage(){
+            var ud=POS_AUTH.getUserData()||{};
+            if(ud.role&&ud.role!=='captain'&&ud.role!=='admin'){window.location.href='login.html';return}
+            renderTables();loadProds();
+        }
+
+        // Navigation
+        window.goToDashboard=function(){
+            selTable=null;items=[];
+            document.getElementById('tableDashboard').style.display='block';
+            document.getElementById('tableSession').classList.remove('active');
+            document.getElementById('backBtn').style.display='none';
+            renderTables();
+        };
+
+        window.openTableSession=function(tableNum){
+            selTable=tableNum;items=[];
+            document.getElementById('tableDashboard').style.display='none';
+            document.getElementById('tableSession').classList.add('active');
+            document.getElementById('backBtn').style.display='block';
+            updateSessionHeader();
+            loadTableOrders(); // Load existing orders for editing
+            renderCategories();
+            renderItems();
+            renderCart();
+        };
+
+        // Load existing orders for the selected table to allow editing
+        function loadTableOrders(){
+            db.collection('orders').where('tableNumber','==',selTable).where('status','in',['pending','preparing','ready','payment_pending','bill_requested','bill_ready']).get().then(function(snap){
+                if(snap.empty){
+                    items=[];
+                    return;
+                }
+                var allOrders=snap.docs.map(function(doc){
+                    var o=doc.data();
+                    o.id=doc.id;
+                    return o;
+                });
+                // Load items from all active orders
+                items=[];
+                allOrders.forEach(function(order){
+                    (order.items||[]).forEach(function(item){
+                        var ex=items.find(function(i){return i.productId===item.productId});
+                        if(ex)ex.quantity+=item.quantity;
+                        else items.push({
+                            productId:item.productId,
+                            name:item.name,
+                            name_ku:item.name_ku||item.name,
+                            name_ar:item.name_ar||item.name,
+                            name_en:item.name_en||item.name,
+                            price:item.price||0,
+                            quantity:item.quantity,
+                            image:item.image||'',
+                            notes:'',
+                            orderId:order.id
+                        });
+                    });
+                });
+            }).catch(function(err){
+                console.error('Error loading table orders:',err);
+            });
+        }
+
+        function updateSessionHeader(){
+            var table=POS_TABLES.getTable(selTable);
+            var c=POS_TABLES.getStatusConfig(table?table.status:'available',lang);
+            var st=table&&table.status==='occupied'?_('occ'):table&&table.status==='payment_pending'?_('pay'):table&&table.status==='bill_requested'?_('bill'):table&&table.status==='bill_ready'?_('billReady'):_('avail');
+            document.getElementById('sessionTableNum').textContent=_('table')+' '+selTable;
+            var statusEl=document.getElementById('sessionTableStatus');
+            statusEl.textContent=st;
+            statusEl.style.background=c.bg;
+            statusEl.style.color=c.color;
+
+            // Update status warning banner
+            var banner=document.getElementById('statusWarningBanner');
+            var bannerText=document.getElementById('statusWarningText');
+            banner.className='status-warning-banner';
+            if(table&&table.status==='ready'){
+                banner.classList.add('active','ready');
+                bannerText.textContent='🔵 FOOD IS READY! 🔵 - Pick up order from kitchen';
+            }else if(table&&table.status==='bill_requested'){
+                banner.classList.add('active','bill_requested');
+                bannerText.textContent='🟠 BILL REQUESTED! 🟠 - Admin will process payment';
+            }else if(table&&table.status==='bill_ready'){
+                banner.classList.add('active','bill_ready');
+                bannerText.textContent='🟤 BILL READY! 🟤 - Pick up bill from admin';
+            }else{
+                banner.classList.remove('active');
+            }
+        }
+
+        // Tables
+        function renderTables(){
+            var g=document.getElementById('tablesGrid');
+            if(!g)return;
+            var tables=POS_TABLES.getTables();
+            if(!tables||!tables.length){
+                tables=[];
+                for(var i=1;i<=25;i++){
+                    tables.push({number:i,status:'available',orderStartTime:null});
+                }
+            }
+            var html='';
+            tables.forEach(function(t){
+                var c=POS_TABLES.getStatusConfig(t.status,lang);
+                var n=t.number;
+                var st=t.status==='available'?_('avail'):t.status==='occupied'?_('occ'):t.status==='preparing'?_('prep'):t.status==='ready'?_('ready'):t.status==='bill_requested'?_('bill'):t.status==='bill_ready'?_('billReady'):_('pay');
+                var total=t.currentOrderTotal?t.currentOrderTotal.toLocaleString()+' IQD':'';
+                html+='<div class="table-card '+t.status+'" onclick="openTableSession('+n+')">'+
+                    '<div class="table-card-num">'+n+'</div>'+
+                    '<div class="table-card-status">'+st+'</div>'+
+                    '<div class="table-card-time">'+POS_TABLES.getElapsedTime(t)+'</div>'+
+                    (total?'<div class="table-card-total">'+total+'</div>':'')+
+                '</div>';
+            });
+            g.innerHTML=html;
+        }
+
+        // Categories
+        function renderCategories(){
+            var b=document.getElementById('categoryList');
+            if(!b)return;
+            var html='<button class="category-btn active" onclick="setCat(\'all\')">'+_('all')+'</button>';
+            
+            var defaultIcons={
+                'Coffee':'<img src="https://cdn-icons-png.flaticon.com/128/924/924514.png" class="category-icon" alt="">',
+                'Tea':'<img src="https://cdn-icons-png.flaticon.com/128/3075/3075977.png" class="category-icon" alt="">',
+                'Dessert':'<img src="https://cdn-icons-png.flaticon.com/128/3075/3075981.png" class="category-icon" alt="">',
+                'Cold Drinks':'<img src="https://cdn-icons-png.flaticon.com/128/3075/3075971.png" class="category-icon" alt="">',
+                'Shisha':'<img src="https://cdn-icons-png.flaticon.com/128/3075/3075968.png" class="category-icon" alt="">',
+                'Special Drinks':'<img src="https://cdn-icons-png.flaticon.com/128/3075/3075975.png" class="category-icon" alt="">'
+            };
+            
+            db.collection('categories').get().then(function(snap){
+                if(snap.empty){
+                    var cats={};prods.forEach(function(p){if(p.category)cats[p.category]=true});
+                    var sortedCats=Object.keys(cats).sort();
+                    sortedCats.forEach(function(c){
+                        var icon=defaultIcons[c]||'';
+                        var label=window.i18n && window.i18n[lang] ? (window.i18n[lang][c.toLowerCase().replace(/\s+/g,'')] || c) : c;
+                        html+='<button class="category-btn" onclick="setCat(\''+c+'\')">'+icon+label+'</button>';
+                    });
+                    b.innerHTML=html;
+                    return;
+                }
+                var catsArr=[];
+                snap.forEach(function(doc){catsArr.push(doc.data());});
+                catsArr.sort(function(a,b){
+                    var aName=a['name_'+lang]||a.name_en||a.name||'';
+                    var bName=b['name_'+lang]||b.name_en||b.name||'';
+                    return aName.localeCompare(bName);
+                });
+                catsArr.forEach(function(cat){
+                    var catName=cat['name_'+lang]||cat.name_en||cat.name||'—';
+                    var catKey=cat.name_en||cat.name;
+                    var catImg=cat.image||'';
+                    var iconHtml=catImg?'<img src="'+catImg+'" class="category-icon" alt="">':(defaultIcons[catKey]||'');
+                    html+='<button class="category-btn" onclick="setCat(\''+catKey+'\')">'+iconHtml+catName+'</button>';
+                });
+                b.innerHTML=html;
+            }).catch(function(){
+                var cats={};prods.forEach(function(p){if(p.category)cats[p.category]=true});
+                var sortedCats=Object.keys(cats).sort();
+                sortedCats.forEach(function(c){
+                    var icon=defaultIcons[c]||'';
+                    html+='<button class="category-btn" onclick="setCat(\''+c+'\')">'+icon+c+'</button>';
+                });
+                b.innerHTML=html;
+            });
+        }
+
+        window.setCat=function(c){
+            cat=c;
+            document.querySelectorAll('.category-btn').forEach(function(b){
+                var btnText=b.textContent.trim();
+                b.classList.toggle('active',c==='all'?btnText===_('all'):btnText===c||btnText===(window.i18n&&window.i18n[lang]?(window.i18n[lang][c.toLowerCase().replace(/\s+/g,'')]||c):c));
+            });
+            renderItems();
+        };
+
+        // Products
+        function loadProds(){
+            if(window._cpUnsub)window._cpUnsub();
+            window._cpUnsub=db.collection('menuItems').where('available','==',true).onSnapshot(function(snap){
+                prods=[];snap.forEach(function(doc){var d=doc.data();d.id=doc.id;if(d.category!=='Water')prods.push(d)});
+                renderCategories();renderItems();
+            },function(){db.collection('menuItems').where('available','==',true).get().then(function(snap){prods=[];snap.forEach(function(doc){var d=doc.data();d.id=doc.id;if(d.category!=='Water')prods.push(d)});renderCategories();renderItems()})});
+        }
+
+        function renderItems(){
+            var g=document.getElementById('itemsGrid');
+            if(!g)return;
+            var f=cat==='all'?prods:prods.filter(function(p){return p.category===cat});
+            if(!f.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:#555;font-size:0.95rem">'+_('noProds')+'</div>';return}
+            var html='';
+            f.forEach(function(p){
+                var nm=p['name_'+lang]||p.name_en||'?';
+                var img=p.image||'';
+                html+='<div class="item-card">'+
+                    '<div class="item-card-img">'+(img?'<img src="'+img+'" loading="lazy">':'<span>☕</span>')+'</div>'+
+                    '<div class="item-card-name">'+nm+'</div>'+
+                    '<div class="item-card-price">'+(p.price||0).toLocaleString()+' IQD</div>'+
+                    '<button class="item-card-add" onclick="addItem(\''+p.id+'\',\''+nm.replace(/'/g,"\\'")+'\','+(p.price||0)+',\''+(img||'')+'\')">➕ Add</button>'+
+                '</div>';
+            });
+            g.innerHTML=html;
+        }
+
+        window.addItem=function(id,name,price,image){
+            var ex=items.find(function(i){return i.productId===id});
+            if(ex)ex.quantity++;
+            else items.push({productId:id,name:name,name_ku:name,name_ar:name,name_en:name,price:price||0,quantity:1,image:image||'',notes:''});
+            renderCart();
+        };
+
+        // Cart
+        function renderCart(){
+            var c=document.getElementById('cartItems'),t=document.getElementById('cartTotal'),sb=document.getElementById('sendBtn');
+            if(!c)return;
+            if(!items.length){c.innerHTML='<div class="cart-empty">'+_('noItems')+'</div>';if(t)t.textContent='0 IQD';if(sb)sb.disabled=true;return}
+            var html='',tot=0;
+            items.forEach(function(it,idx){
+                var sub=it.price*it.quantity;
+                tot+=sub;
+                html+='<div class="cart-item">'+
+                    '<div class="cart-item-info">'+
+                        '<div class="cart-item-name">'+it.name+'</div>'+
+                        '<div class="cart-item-price">'+(it.price||0).toLocaleString()+' x '+it.quantity+'</div>'+
+                    '</div>'+
+                    '<div class="cart-item-qty">'+
+                        '<button class="cart-qty-btn" onclick="itQty('+idx+',-1)">−</button>'+
+                        '<span class="cart-qty-value">'+it.quantity+'</span>'+
+                        '<button class="cart-qty-btn" onclick="itQty('+idx+',1)">+</button>'+
+                    '</div>'+
+                    '<button class="cart-item-remove" onclick="itRem('+idx+')">✕</button>'+
+                '</div>';
+            });
+            c.innerHTML=html;
+            if(t)t.textContent=tot.toLocaleString()+' IQD';
+            if(sb)sb.disabled=false;
+        }
+
+        window.itQty=function(idx,d){
+            items[idx].quantity+=d;
+            if(items[idx].quantity<=0){
+                items.splice(idx,1);
+            }
+            renderCart();
+            updateOrderInFirestore();
+        };
+
+        window.itRem=function(idx){
+            items.splice(idx,1);
+            renderCart();
+            updateOrderInFirestore();
+        };
+
+        // Update order in Firestore when captain edits/deletes items
+        function updateOrderInFirestore(){
+            if(!selTable)return;
+
+            db.collection('orders').where('tableNumber','==',selTable).where('status','in',['pending','preparing','ready','payment_pending','bill_requested','bill_ready']).get().then(function(snap){
+                if(snap.empty)return;
+
+                var allOrders=snap.docs;
+                var batch=db.batch();
+
+                // Update each order with the current items
+                allOrders.forEach(function(doc){
+                    var orderData=doc.data();
+                    var orderItems=orderData.items||[];
+
+                    // Rebuild order items based on current cart
+                    var newOrderItems=[];
+                    items.forEach(function(item){
+                        var existingItem=orderItems.find(function(oi){return oi.productId===item.productId});
+                        if(existingItem){
+                            newOrderItems.push({
+                                productId:item.productId,
+                                name:item.name,
+                                name_ku:item.name_ku,
+                                name_ar:item.name_ar,
+                                name_en:item.name_en,
+                                price:item.price,
+                                quantity:item.quantity,
+                                image:item.image
+                            });
+                        }
+                    });
+
+                    // Calculate new total
+                    var newTotal=newOrderItems.reduce(function(sum,i){return sum+((i.price||0)*(i.quantity||1));},0);
+
+                    batch.update(doc.ref,{
+                        items:newOrderItems,
+                        totalPrice:newTotal,
+                        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                });
+
+                return batch.commit();
+            }).then(function(){
+                // Update table total
+                var newTotal=items.reduce(function(sum,i){return sum+((i.price||0)*(i.quantity||1));},0);
+                return db.collection('tables').where('number','==',selTable).get();
+            }).then(function(snap){
+                if(!snap.empty){
+                    var tableDoc=snap.docs[0];
+                    var newTotal=items.reduce(function(sum,i){return sum+((i.price||0)*(i.quantity||1));},0);
+                    tableDoc.ref.update({
+                        currentOrderTotal:newTotal,
+                        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+            }).catch(function(err){
+                console.error('Error updating order:',err);
+            });
+        }
+
+        // Send Order
+        window.sendOrder=function(){
+            if(!selTable||!items.length)return;
+            var notes=document.getElementById('cartNotes')?document.getElementById('cartNotes').value.trim():'';
+            var ud=POS_AUTH.getUserData();
+            var btn=document.getElementById('sendBtn');
+            btn.disabled=true;
+            btn.textContent='...';
+            POS_ORDERS.getActiveOrderAndMerge(selTable,items,notes,ud?ud.uid:null,ud?(ud.displayName||ud.email):'').then(function(result){
+                var tot=0;items.forEach(function(i){tot+=i.price*i.quantity});
+                POS_TABLES.openTable(selTable,result.orderId,tot);
+                // Keep items in cart for editing - don't clear
+                if(document.getElementById('cartNotes'))document.getElementById('cartNotes').value='';
+                renderCart();
+                updateSessionHeader();
+                showToast(_('sent'));
+            }).catch(function(e){
+                showToast(_('err')+' '+e.message,true);
+                btn.disabled=false;
+                btn.textContent=_('send');
+            });
+        };
+
+        // Request Bill
+        window.requestBill=function(){
+            if(!selTable)return;
+            db.collection('orders').where('tableNumber','==',selTable).where('status','in',['pending','preparing','ready','payment_pending']).get().then(function(snap){
+                if(snap.empty){
+                    alert('This table has no active orders.');
+                    return;
+                }
+                var c=POS_TABLES.getStatusConfig('bill_requested',lang);
+                POS_TABLES.setTableStatus(selTable,'bill_requested').then(function(){
+                    if(window.POS_SOUND){window.POS_SOUND.play(window.POS_SOUND.SOUND_TYPES.BILL_REQUEST);}
+                    showToast(_('billSent'));
+                    updateSessionHeader();
+                }).catch(function(e){showToast(_('err')+' '+e.message,true)});
+            }).catch(function(e){showToast(_('err')+' '+e.message,true)});
+        };
+
+        // Toast
+        function showToast(msg,err){
+            document.querySelectorAll('.pos-toast').forEach(function(t){t.remove()});
+            var t=document.createElement('div');
+            t.className='pos-toast'+(err?' error':'');
+            t.textContent=msg;
+            document.body.appendChild(t);
+            setTimeout(function(){t.classList.add('show')},10);
+            setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove()},300)},3000);
+        }
+
+        // Initialize tables
+        if(window.POS_TABLES){
+            POS_TABLES.initTables().then(function(){
+                POS_TABLES.subscribe(function(t){
+                    renderTables();
+                    if(selTable)updateSessionHeader();
+                });
+            }).catch(function(err){
+                console.error('Tables init error:',err);
+                renderTables();
+            });
+        }
+    })();
+    </script>
+</body>
+</html>

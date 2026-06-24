@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Coffee — Kitchen</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
+    <link rel="stylesheet" href="css/kitchen.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--gold:#D4AF37;--bg:#0D0D0D;--surface:#161616;--surface2:#1a1a1a;--border:rgba(212,175,55,0.1);--border2:rgba(255,255,255,0.06);--text:#F5F5F5;--text-secondary:#B0B0B0;--muted:#777;--danger:#C62828;--green:#2E7D32;--yellow:#F57F17;--blue:#0277BD;--orange:#E65100}
+        body.light-mode{--bg:#F5F2ED;--surface:#FFF;--surface2:#F8F6F2;--border:rgba(184,145,12,0.15);--border2:rgba(0,0,0,0.06);--text:#2A2520;--text-secondary:#666;--muted:#999}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+        .kit-header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:100}
+        .kit-header-left{display:flex;align-items:center;gap:10px}
+        .kit-logo{width:32px;height:32px;border-radius:8px;border:1.5px solid rgba(212,175,55,0.2)}
+        .kit-title{font-size:0.82rem;font-weight:700;color:var(--gold)}
+        .kit-stats{display:flex;gap:8px;margin-left:12px}
+        .kit-stat{padding:4px 12px;border-radius:8px;font-size:0.68rem;font-weight:700}
+        .kit-stat.pending{background:rgba(245,127,23,0.1);color:var(--yellow)}
+        .kit-stat.preparing{background:rgba(2,119,189,0.1);color:var(--blue)}
+        .kit-header-right{display:flex;align-items:center;gap:6px}
+        .kit-lang-switcher{display:flex;gap:2px;background:var(--surface2);padding:2px;border-radius:8px;border:1px solid var(--border2)}
+        .kit-lang-btn{padding:4px 10px;font-size:0.65rem;font-weight:700;color:var(--muted);background:transparent;border:none;border-radius:6px;cursor:pointer;transition:all 0.2s;font-family:inherit;text-transform:uppercase}
+        .kit-lang-btn:hover{color:var(--text)}.kit-lang-btn.active{background:var(--gold);color:#000}
+        .kit-theme-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .kit-theme-btn:hover{border-color:var(--gold);color:var(--gold)}
+        .kit-logout-btn{padding:5px 10px;font-size:0.7rem;font-weight:600;color:var(--danger);background:transparent;border:1px solid rgba(198,40,40,0.2);border-radius:8px;cursor:pointer;font-family:inherit}
+        .kit-logout-btn:hover{background:rgba(198,40,40,0.08)}
+
+        .kit-main{margin-top:52px;padding:16px;min-height:calc(100vh - 52px)}
+        .kit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+        .kit-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;overflow:hidden;transition:all 0.25s;animation:cardIn 0.4s ease}
+        @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        .kit-card:hover{border-color:rgba(212,175,55,0.2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+        .kit-card.status-pending{border-left:4px solid var(--yellow)}
+        .kit-card.status-preparing{border-left:4px solid var(--blue)}
+        .kit-card-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:8px}
+        .kit-card-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .kit-table-badge{background:var(--gold);color:#000;font-weight:800;font-size:0.78rem;padding:3px 12px;border-radius:8px;flex-shrink:0}
+        .kit-time{font-size:0.72rem;color:var(--gold);font-weight:600;white-space:nowrap}
+        .kit-order-id{font-size:0.6rem;color:var(--muted);font-family:monospace}
+        .kit-status-badge{display:none;padding:3px 10px;border-radius:8px;font-size:0.65rem;font-weight:700;color:#fff}
+        .kit-items-list{padding:6px 14px 8px}
+        .kit-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border2)}
+        .kit-item:last-child{border-bottom:none}
+        .kit-item-qty{background:rgba(212,175,55,0.12);color:var(--gold);font-weight:800;font-size:0.72rem;padding:2px 8px;border-radius:6px;min-width:30px;text-align:center;flex-shrink:0}
+        .kit-item-img-container{width:52px;height:52px;border-radius:10px;overflow:hidden}
+        .kit-item-img{width:100%;height:100%;border-radius:10px;object-fit:cover;background:var(--surface2);border:1px solid var(--border2);box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+        .kit-item-img-fallback{width:100%;height:100%;display:none;align-items:center;justify-content:center;font-size:1.1rem;opacity:0.4;background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--border2)}
+        .kit-item-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+        .kit-item-name{font-size:0.82rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .kit-item-note{font-size:0.65rem;color:var(--gold);opacity:0.8;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .kit-notes{margin:0 14px 8px;padding:6px 10px;background:rgba(212,175,55,0.05);border-radius:8px;font-size:0.72rem;color:var(--gold)}
+        .kit-card-bottom{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 12px;border-top:1px solid var(--border2)}
+        .kit-order-id{font-size:0.6rem;color:var(--muted);font-family:monospace}
+        .kit-action-btn{padding:7px 18px;border:none;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit}
+        .kit-action-btn.start{background:var(--blue);color:#fff}
+        .kit-action-btn.ready{background:var(--green);color:#fff}
+        .kit-action-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+        .kit-action-btn:active{transform:translateY(0)}
+
+        .kit-empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+        .kit-empty-icon{font-size:3rem;margin-bottom:12px;opacity:0.3}
+        .kit-empty p{font-size:0.9rem}
+
+        .pos-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--gold);color:#000;padding:10px 22px;border-radius:12px;font-weight:700;font-size:0.8rem;z-index:9999;opacity:0;transition:all 0.3s ease;pointer-events:none}
+        .pos-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+        @media(max-width:480px){
+            .kit-grid{grid-template-columns:1fr}
+            .kit-stats{display:none}
+            .kit-title{display:none}
+        }
+        @media(min-width:481px) and (max-width:768px){
+            .kit-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+        }
+        @media(min-width:769px) and (max-width:1024px){
+            .kit-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+        }
+        @media(min-width:1025px){
+            .kit-grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+        }
+    </style>
+</head>
+<body>
+    <div class="kit-header">
+        <div class="kit-header-left">
+            <img src="images/ali-cafe-logo-circular.png" class="kit-logo" alt="Ali Coffee">
+            <span class="kit-title">Ali Coffee — Kitchen</span>
+            <div class="kit-stats">
+                <span class="kit-stat pending" id="pendingCount">0 Pending</span>
+                <span class="kit-stat preparing" id="preparingCount">0 Preparing</span>
+            </div>
+        </div>
+        <div class="kit-header-right">
+            <div class="kit-lang-switcher">
+                <button class="kit-lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+                <button class="kit-lang-btn" data-lang="ar" onclick="setLang('ar')">AR</button>
+                <button class="kit-lang-btn" data-lang="ku" onclick="setLang('ku')">KU</button>
+            </div>
+            <button class="kit-theme-btn" id="kitThemeBtn" onclick="toggleTheme()">🌙</button>
+            <button class="kit-logout-btn" onclick="doLogout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="kit-main">
+        <div class="kit-grid" id="kitGrid">
+            <div class="kit-empty"><div class="kit-empty-icon">👨‍🍳</div><p>No orders waiting</p></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="js/firebase.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/modules/auth.js"></script>
+    <script src="js/modules/tables.js"></script>
+    <script src="js/modules/orders.js"></script>
+    <script src="js/modules/sounds.js"></script>
+    <script>
+    (function(){
+        'use strict';
+        var lang=localStorage.getItem('selectedLang')||'ku';
+        var T={
+            en:{pending:'Pending',preparing:'Preparing',start:'Start Preparing',ready:'Mark Ready',noOrders:'No orders waiting',noItems:'No items',notes:'Notes:',startLabel:'Start Preparing',readyLabel:'Mark Ready',pendingLabel:'Pending'},
+            ar:{pending:'قيد الانتظار',preparing:'يتم التحضير',start:'بدء التحضير',ready:'وضع علامة كجاهز',noOrders:'لا توجد طلبات',noItems:'لا توجد عناصر',notes:'ملاحظات:',startLabel:'بدء التحضير',readyLabel:'وضع علامة كجاهز',pendingLabel:'قيد الانتظار'},
+            ku:{pending:'چاوەڕوان',preparing:'ئامادەکردن',start:'دەستپێکردن',ready:'دیارکردنی ئامادە',noOrders:'داواکاری نییە',noItems:'هیچ نییە',notes:'تێبینی:',startLabel:'دەستپێکردن',readyLabel:'دیارکردنی ئامادە',pendingLabel:'چاوەڕوان'}
+        };
+        function _(k){return(T[lang]||T.en)[k]||k}
+        window.setLang=function(l){
+            lang=l;
+            localStorage.setItem('selectedLang',l);
+            document.documentElement.dir=(l==='ar'||l==='ku')?'rtl':'ltr';
+            document.querySelectorAll('.kit-lang-btn').forEach(function(b){
+                b.classList.toggle('active',b.getAttribute('data-lang')===l);
+            });
+            if(window.POS_ORDERS) POS_ORDERS.orderCache={};
+            loadOrders();
+        };
+        window.doLogout=function(){auth.signOut().then(function(){window.location.href='login.html'})};
+        window.toggleTheme=function(){var isLight=document.body.classList.toggle('light-mode');document.getElementById('kitThemeBtn').textContent=isLight?'☀️':'🌙';localStorage.setItem('theme',isLight?'light':'dark')};
+        if(localStorage.getItem('theme')==='light'){document.body.classList.add('light-mode');document.getElementById('kitThemeBtn').textContent='☀️'}
+
+        document.addEventListener('DOMContentLoaded',function(){
+            document.querySelectorAll('.kit-lang-btn').forEach(function(b){
+                b.classList.toggle('active',b.getAttribute('data-lang')===lang);
+            });
+            var tries=0;
+            var checkAuth=function(){
+                tries++;
+                var ud=POS_AUTH.getUserData();
+                var user=auth.currentUser;
+                if(ud){
+                    console.log('User data found, initializing kitchen');
+                    initKitchen();
+                }
+                else if(user&&tries>5){
+                    console.log('User found but no data after 5 tries, initializing kitchen');
+                    initKitchen();
+                }
+                else if(tries<20){
+                    console.log('Auth check, try '+tries);
+                    setTimeout(checkAuth,300);
+                }
+                else{
+                    console.log('Auth failed, redirecting to login');
+                    window.location.href='login.html'
+                }
+            };
+            checkAuth();
+        });
+        function initKitchen(){
+            console.log('Initializing kitchen...');
+            loadOrders();
+        }
+
+        function loadOrders(){
+            if(!window.POS_ORDERS){
+                console.log('POS_ORDERS not ready, retrying...');
+                setTimeout(loadOrders,500);
+                return;
+            }
+            console.log('Loading kitchen orders...');
+            if(window._kitUnsub)window._kitUnsub();
+            window._kitUnsub=POS_ORDERS.subscribeKitchenOrders(function(orders,err){
+                if(err){
+                    console.error('Kitchen orders error:',err);
+                    var grid=document.getElementById('kitGrid');
+                    if(grid)grid.innerHTML='<div class="kit-empty"><div class="kit-empty-icon">⚠️</div><p>'+_('noOrders')+'</p></div>';
+                    return;
+                }
+                console.log('Kitchen orders loaded:', orders.length);
+                var pending=0,preparing=0;
+                orders.forEach(function(o){if(o.status==='pending')pending++;if(o.status==='preparing')preparing++});
+                var pc=document.getElementById('pendingCount');
+                var prc=document.getElementById('preparingCount');
+                if(pc)pc.textContent=pending+' '+_('pending');
+                if(prc)prc.textContent=preparing+' '+_('preparing');
+                renderOrders(orders);
+            });
+        }
+
+        function renderOrders(orders){
+            var grid=document.getElementById('kitGrid');if(!grid)return;
+            if(!orders.length){grid.innerHTML='<div class="kit-empty"><div class="kit-empty-icon">👨‍🍳</div><p>'+_('noOrders')+'</p></div>';return}
+            var html='';
+            orders.forEach(function(o){
+                var itemsHtml='';
+                (o.items||[]).forEach(function(item){
+                    var itemName=item['name_'+lang]||item.name_en||item.name||'—';
+                    var itemNote=item.notes||'';
+                    var imgUrl=item.image||'';
+                    var imgHtml='';
+                    if(imgUrl){
+                        imgHtml='<div class="kit-item-img-container"><img class="kit-item-img" src="'+imgUrl+'" alt="'+itemName+'" loading="lazy" onerror="this.classList.add(\'error\');this.style.display=\'none\';this.parentNode.querySelector(\'.kit-item-img-fallback\').style.display=\'flex\'"><div class="kit-item-img kit-item-img-fallback">☕</div></div>';
+                    }else{
+                        imgHtml='<div class="kit-item-img-container"><div class="kit-item-img kit-item-img-fallback" style="display:flex">'+itemName.charAt(0)+'</div></div>';
+                    }
+                    itemsHtml+='<div class="kit-item"><span class="kit-item-qty">'+(item.quantity||1)+'x</span>'+imgHtml+'<div class="kit-item-info"><span class="kit-item-name">'+itemName+'</span>'+(itemNote?'<span class="kit-item-note">'+itemNote+'</span>':'')+'</div></div>';
+                });
+                var notesHtml=o.notes?'<div class="kit-notes">📝 '+_('notes')+' '+o.notes+'</div>':'';
+                var timeStr=o.createdAt?(o.createdAt.toDate?o.createdAt.toDate():new Date(o.createdAt.seconds*1000)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
+                var actionBtn=o.status==='pending'?'<button class="kit-action-btn start" onclick="updateStatus(\''+o.id+'\',\'preparing\')">'+_('start')+'</button>':'<button class="kit-action-btn ready" onclick="updateStatus(\''+o.id+'\',\'ready\')">'+_('ready')+'</button>';
+                html+='<div class="kit-card status-'+o.status+'"><div class="kit-card-top"><div class="kit-card-top-left"><span class="kit-table-badge">Table '+o.tableNumber+'</span><span class="kit-order-id">#'+(o.id?o.id.substring(0,6):'')+'</span></div><span class="kit-time">'+timeStr+'</span></div><div class="kit-items-list">'+itemsHtml+'</div>'+notesHtml+'<div class="kit-card-bottom">'+actionBtn+'</div></div>';
+            });
+            grid.innerHTML=html;
+        }
+
+        window.updateStatus=function(orderId,newStatus){
+            console.log('Updating order status:', orderId, newStatus);
+            var ud=POS_AUTH.getUserData();
+            if(!window.POS_ORDERS){
+                alert('Orders module not loaded');
+                return;
+            }
+            POS_ORDERS.updateStatus(orderId,newStatus,ud?ud.uid:null,ud?(ud.displayName||ud.email):'').then(function(){
+                console.log('Status updated successfully');
+                showToast('Status updated to '+newStatus);
+                // If ready, also update table status
+                if(newStatus==='ready'||newStatus==='preparing'){
+                    db.collection('orders').doc(orderId).get().then(function(doc){
+                        if(doc.exists){
+                            var order=doc.data();
+                            if(window.POS_TABLES)POS_TABLES.setTableStatus(order.tableNumber,newStatus);
+                        }
+                    }).catch(function(e){
+                        console.error('Error fetching order for table update:', e);
+                    });
+                }
+            }).catch(function(e){
+                console.error('Error updating status:', e);
+                alert('Error: '+e.message);
+            });
+        };
+
+        function showToast(msg){
+            var toast=document.getElementById('kitToast')||document.createElement('div');
+            toast.id='kitToast';
+            toast.className='pos-toast';
+            toast.textContent=msg;
+            if(!document.body.contains(toast))document.body.appendChild(toast);
+            toast.classList.add('show');
+            setTimeout(function(){toast.classList.remove('show')},2000);
+        }
+    })();
+    </script>
+</body>
+</html>

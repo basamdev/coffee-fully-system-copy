@@ -3,14 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عەلي کافێ | Ali Coffee</title>
+    <title>عەلي کافێ | Sam Dev</title>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
     <link rel="apple-touch-icon" href="images/ali-cafe-logo-circular.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Ali Coffee">
+    <meta name="apple-mobile-web-app-title" content="Sam Dev">
+    <!-- Theme color for supported browsers; include vendor fallbacks where appropriate -->
     <meta name="theme-color" content="#D4AF37">
+    <!-- Windows tile color -->
+    <meta name="msapplication-TileColor" content="#D4AF37">
+    <!-- Opera/older browsers fallback (no harm if unsupported) -->
+    <meta name="mobile-web-app-capable" content="yes">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -19,22 +25,22 @@
 <body class="has-video-bg">
     <!-- Logo Splash Screen -->
     <div class="logo-splash" id="logoSplash">
-        <img src="images/ali-cafe-logo-circular.png" alt="Ali Coffee" onerror="this.onerror=null; this.innerHTML='<span style=\'display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#D4AF37,#C8A02A);color:#000;font-weight:800;font-size:2rem;\'>AC</span>';">
-        <span class="logo-splash-text">Ali Coffee</span>
+        <img src="images/ali-cafe-logo-circular.png" alt="Sam Dev" onerror="this.onerror=null; this.innerHTML='<span style=\'display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#D4AF37,#C8A02A);color:#000;font-weight:800;font-size:2rem;\'>SD</span>';">
+        <span class="logo-splash-text">Sam Dev</span>
         <div class="logo-splash-dots"><span></span><span></span><span></span></div>
     </div>
 
     <!-- Background Video -->
-    <video class="bg-video" autoplay muted loop playsinline>
+    <video class="bg-video" autoplay muted loop playsinline webkit-playsinline>
         <source src="images/menu-bg.mp4" type="video/mp4">
     </video>
     <div class="bg-overlay"></div>
 
     <main class="hero">
         <div class="hero-center">
-            <img src="images/ali-cafe-logo-circular.png" class="logo" alt="Ali Coffee Logo" onerror="this.onerror=null; this.src='assets/logo.svg';">
+            <img src="images/ali-cafe-logo-circular.png" class="logo" alt="Sam Dev Logo" onerror="this.onerror=null; this.src='assets/logo.svg';">
 
-            <h1 class="cafe-name">Ali <span class="gold">Coffee</span></h1>
+            <h1 class="cafe-name">Sam <span class="gold">Dev</span></h1>
 
             <div class="coffee-wrap">
                 <svg class="coffee-cup" viewBox="0 0 64 68" xmlns="http://www.w3.org/2000/svg" aria-label="coffee cup">
@@ -62,16 +68,21 @@
     </main>
 
     <script src="js/app.js"></script>
+
     <script>
         (function() {
             var splash = document.getElementById('logoSplash');
             if (!splash) return;
+            var hidden = false;
             function hideSplash() {
+                if (hidden) return;
+                hidden = true;
                 splash.classList.add('hidden');
                 setTimeout(function() { splash.style.display = 'none'; }, 500);
             }
-            window.addEventListener('load', function() { setTimeout(hideSplash, 800); });
-            setTimeout(hideSplash, 3000);
+            document.addEventListener('DOMContentLoaded', function() { setTimeout(hideSplash, 1500); });
+            window.addEventListener('load', function() { setTimeout(hideSplash, 300); });
+            setTimeout(hideSplash, 4000);
         })();
 
         function fallbackLogo(img) {
@@ -86,7 +97,7 @@
                     span.style.width = img.style.height || '130px';
                     span.style.height = img.style.height || '130px';
                     span.style.fontSize = '2.5rem';
-                    span.textContent = 'AC';
+                    span.textContent = 'SD';
                     wrap.insertBefore(span, wrap.firstChild);
                 }
             }

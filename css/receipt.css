@@ -1,0 +1,149 @@
+/* receipt.css — Thermal Printer Friendly Receipt */
+
+@media print {
+    body { margin: 0; padding: 0; background: #fff; }
+    .receipt-actions { display: none !important; }
+    .receipt {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        margin: 0 auto !important;
+        padding: 10mm !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+    @page { margin: 0; size: auto; }
+}
+
+/* Screen preview */
+body {
+    background: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    font-family: 'Courier New', Courier, monospace;
+    margin: 0;
+}
+
+.receipt {
+    width: 80mm;
+    max-width: 320px;
+    background: #fff;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    border-radius: 4px;
+    color: #000;
+}
+
+.receipt-header {
+    text-align: center;
+    border-bottom: 1px dashed #ccc;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+.receipt-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin-bottom: 6px;
+}
+.receipt-header h1 {
+    font-family: 'Georgia', serif;
+    font-size: 1.2rem;
+    margin: 0;
+    color: #2A1810;
+}
+.receipt-address {
+    font-size: 0.7rem;
+    color: #888;
+    margin: 4px 0 0;
+}
+
+.receipt-info {
+    margin-bottom: 12px;
+}
+.receipt-info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    padding: 2px 0;
+    color: #444;
+}
+
+.receipt-items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    margin-bottom: 10px;
+}
+.receipt-items th {
+    text-align: left;
+    font-size: 0.7rem;
+    color: #888;
+    padding: 4px 2px;
+    border-bottom: 1px solid #ddd;
+}
+.receipt-items td {
+    padding: 4px 2px;
+    border-bottom: 1px dotted #eee;
+    vertical-align: top;
+}
+.receipt-items td:nth-child(2),
+.receipt-items td:nth-child(3),
+.receipt-items td:nth-child(4) {
+    text-align: right;
+}
+
+.receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Georgia', serif;
+}
+
+.receipt-footer {
+    text-align: center;
+    padding: 10px 0;
+}
+.receipt-footer p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #444;
+}
+.receipt-footer-small {
+    font-size: 0.65rem !important;
+    color: #999 !important;
+    margin-top: 4px !important;
+}
+
+.receipt-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #ddd;
+}
+.receipt-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+}
+.receipt-actions .btn-primary {
+    background: #D4AF37;
+    color: #000;
+}
+.receipt-actions .btn-secondary {
+    background: #eee;
+    color: #444;
+}

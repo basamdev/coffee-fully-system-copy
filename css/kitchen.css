@@ -1,0 +1,230 @@
+/* kitchen.css — Kitchen Display Screen */
+
+.kitchen-body {
+    background: #0a0a0a;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.kitchen-header-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(212,175,55,0.1);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 50;
+}
+.kitchen-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #D4AF37;
+    margin: 0;
+}
+.kitchen-stats {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+.kitchen-stat {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.kitchen-stat.pending { background: rgba(245,127,23,0.15); color: #F57F17; }
+.kitchen-stat.preparing { background: rgba(2,119,189,0.15); color: #0277BD; }
+
+.kitchen-sound-toggle {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+.kitchen-sound-toggle:hover { border-color: #D4AF37; }
+
+/* Grid */
+.kitchen-grid {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    min-height: 60vh;
+}
+
+/* Order Cards */
+.kitchen-order-card {
+    background: linear-gradient(180deg, #161616, #1c1c1c);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.25s;
+    animation: kitchenCardIn 0.4s ease;
+}
+@keyframes kitchenCardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.kitchen-order-card:hover {
+    border-color: rgba(212,175,55,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+.kitchen-order-card.status-pending { border-top: 3px solid #F57F17; }
+.kitchen-order-card.status-preparing { border-top: 3px solid #F9A825; }
+.kitchen-order-card.status-ready { border-top: 3px solid #1565C0; }
+
+.kitchen-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 8px;
+}
+.kitchen-table-badge {
+    background: #D4AF37;
+    color: #000;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 14px;
+    border-radius: 10px;
+}
+.kitchen-time { font-size: 0.72rem; color: #D4AF37; font-weight: 600; }
+body.light-mode .kitchen-time { color: #B8910C; }
+.kitchen-order-id { font-size: 0.7rem; color: #666; font-family: monospace; }
+
+.kitchen-items-list {
+    padding: 8px 16px;
+}
+.kitchen-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.kitchen-item:last-child { border-bottom: none; }
+.kitchen-item-qty {
+    background: rgba(212,175,55,0.15);
+    color: #D4AF37;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 8px;
+    min-width: 36px;
+    text-align: center;
+}
+.kit-item-img-container {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.kit-item-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.kit-item-img-fallback {
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    opacity: 0.4;
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    border: 1px solid var(--border2);
+}
+.kit-item-img-container img.error + .kit-item-img-fallback,
+.kit-item-img-container:not(:has(img)) .kit-item-img-fallback {
+    display: flex;
+}
+.kitchen-item-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text, #F5F5F5);
+    flex: 1;
+}
+.kitchen-item-note {
+    font-size: 0.72rem;
+    color: var(--gold);
+    opacity: 0.8;
+    font-style: italic;
+}
+
+.kitchen-notes {
+    margin: 0 16px 10px;
+    padding: 8px 12px;
+    background: rgba(212,175,55,0.06);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #D4AF37;
+}
+
+.kitchen-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 14px;
+}
+.kitchen-status-badge {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+}
+.kitchen-action-btns { display: flex; gap: 8px; }
+.kitchen-action-btn {
+    padding: 8px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+.kitchen-action-btn.start {
+    background: #F57F17;
+    color: #fff;
+}
+.kitchen-action-btn.next {
+    background: #2E7D32;
+    color: #fff;
+}
+.kitchen-action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+/* Empty state */
+.kitchen-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 20px;
+    color: #555;
+}
+.kitchen-empty-icon { font-size: 4rem; margin-bottom: 16px; }
+.kitchen-empty-state p { font-size: 1rem; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .kitchen-grid { grid-template-columns: 1fr; padding: 16px; }
+    .kitchen-header-bar { padding: 12px 16px; }
+}
+
+body.light-mode .kitchen-time { color: #B8910C; }
+body.light-mode .kitchen-item-note { color: #8A6A08; opacity: 0.8; }

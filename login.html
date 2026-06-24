@@ -1,53 +1,927 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ali Coffee - Admin Login</title>
-    <link rel="manifest" href="manifest.json">
+    <title>Sam Dev — Staff Portal</title>
     <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
-    <link rel="apple-touch-icon" href="images/ali-cafe-logo-circular.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Ali Coffee">
-    <meta name="theme-color" content="#D4AF37">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #F0D78C;
+            --gold-dark: #B8910C;
+            --bg: #08080A;
+            --bg-gradient-1: #0D0D12;
+            --bg-gradient-2: #08080A;
+            --card-bg: rgba(20, 20, 25, 0.8);
+            --card-border: rgba(212, 175, 55, 0.08);
+            --card-border-hover: rgba(212, 175, 55, 0.15);
+            --input-bg: rgba(255,255,255,0.03);
+            --input-border: rgba(255,255,255,0.06);
+            --input-border-focus: rgba(212,175,55,0.5);
+            --text: #F0F0F0;
+            --text-secondary: #999;
+            --text-muted: #666;
+            --danger: #FF4757;
+            --danger-bg: rgba(255,71,87,0.06);
+            --danger-border: rgba(255,71,87,0.2);
+            --success: #2ED573;
+            --radius-lg: 28px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+        }
+
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,175,55,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 100%, rgba(139,105,20,0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Noise texture overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.015;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Card */
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 44px 36px 36px;
+            backdrop-filter: blur(60px) saturate(1.4);
+            -webkit-backdrop-filter: blur(60px) saturate(1.4);
+            box-shadow:
+                0 0 0 1px rgba(0,0,0,0.3),
+                0 24px 80px rgba(0,0,0,0.6),
+                0 0 120px rgba(212,175,55,0.02),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+            animation: cardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Logo */
+        .logo-wrap {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 20px rgba(212,175,55,0.15));
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .logo-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 50%, #bbb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .logo-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* Language switcher */
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            justify-content: center;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .lang-btn {
+            padding: 6px 18px;
+            border: none;
+            border-radius: var(--radius-xs);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.25s ease;
+            letter-spacing: 0.04em;
+        }
+
+        .lang-btn:hover { color: var(--text); }
+
+        .lang-btn.active {
+            background: rgba(212,175,55,0.12);
+            color: var(--gold);
+        }
+
+        /* Role selector */
+        .role-section { margin-bottom: 24px; }
+
+        .role-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .role-segment {
+            display: flex;
+            gap: 6px;
+        }
+
+        .role-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 8px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            font-family: inherit;
+        }
+
+        .role-btn:hover {
+            border-color: rgba(212,175,55,0.2);
+            color: var(--text);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .role-btn.active {
+            border-color: var(--gold);
+            background: rgba(212,175,55,0.08);
+            color: var(--gold);
+            box-shadow: 0 0 20px rgba(212,175,55,0.08), inset 0 0 20px rgba(212,175,55,0.03);
+        }
+
+        .role-btn .role-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .role-btn .role-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: grayscale(0.3);
+            transition: filter 0.3s;
+        }
+
+        .role-btn.active .role-icon img {
+            filter: grayscale(0);
+        }
+
+        /* Form */
+        .form-group { margin-bottom: 16px; }
+
+        .form-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.25s;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon svg { width: 18px; height: 18px; }
+
+        .form-input {
+            width: 100%;
+            height: 50px;
+            padding: 0 14px 0 44px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.15);
+            font-weight: 400;
+        }
+
+        .form-input:focus {
+            border-color: var(--input-border-focus);
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.08);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .form-input:focus ~ .input-icon,
+        .input-wrap:hover .input-icon { color: var(--gold); }
+
+        /* Password toggle */
+        .pw-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+            border-radius: 6px;
+        }
+
+        .pw-toggle:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .pw-toggle svg { width: 18px; height: 18px; }
+
+        /* Options row */
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            margin-top: 18px;
+        }
+
+        .remember-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-wrap input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid var(--input-border);
+            border-radius: 5px;
+            background: var(--input-bg);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .remember-wrap input[type="checkbox"]:checked {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .remember-wrap input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 5px;
+            height: 9px;
+            border: solid #000;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .remember-wrap span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .forgot-link {
+            font-size: 0.78rem;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover { color: var(--gold-light); }
+
+        /* Submit button */
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #000;
+            font-size: 0.88rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.02em;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 32px rgba(212,175,55,0.25);
+        }
+
+        .submit-btn:hover::before { opacity: 1; }
+
+        .submit-btn:active { transform: translateY(0) scale(0.98); }
+
+        .submit-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-btn span { position: relative; z-index: 1; }
+
+        .submit-btn .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(0,0,0,0.15);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+
+        .submit-btn.loading .btn-text { display: none; }
+        .submit-btn.loading .spinner { display: block; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Error / Success alert */
+        .alert {
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-left: 3px solid var(--danger);
+            border-radius: var(--radius-xs);
+            margin-bottom: 16px;
+            animation: alertIn 0.3s ease;
+        }
+
+        .alert.show { display: flex; }
+
+        .alert.success {
+            background: rgba(46,213,115,0.06);
+            border-color: rgba(46,213,115,0.2);
+            border-left-color: var(--success);
+        }
+
+        .alert.success .alert-text { color: #7bed9f; }
+        .alert.success .alert-icon { color: var(--success); }
+
+        @keyframes alertIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            color: var(--danger);
+            margin-top: 1px;
+        }
+
+        .alert-text {
+            font-size: 0.78rem;
+            color: #FCA5A5;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .login-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .footer-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-xs);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.25s;
+        }
+
+        .footer-btn:hover {
+            border-color: rgba(212,175,55,0.2);
+            color: var(--text);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .footer-btn svg { width: 15px; height: 15px; }
+
+        /* Version */
+        .version {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.1);
+            letter-spacing: 0.06em;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .login-card { padding: 32px 20px 28px; border-radius: 20px; }
+            .logo-icon { width: 64px; height: 64px; }
+            .logo-title { font-size: 1.4rem; }
+            .role-segment { gap: 4px; }
+            .role-btn { padding: 12px 6px; font-size: 0.65rem; }
+            .role-btn .role-icon { width: 24px; height: 24px; }
+            .form-input { height: 46px; font-size: 0.85rem; }
+            .submit-btn { height: 48px; }
+            .form-options { flex-wrap: wrap; gap: 10px; }
+            .login-footer { gap: 8px; }
+            .footer-btn { padding: 6px 12px; font-size: 0.7rem; }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .login-card { padding: 40px 28px 32px; }
+        }
+    </style>
 </head>
 <body>
-    <div class="login-container">
-        <div class="login-box">
-            <h2>Admin Login</h2>
-            <form id="loginForm">
-                <div class="input-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" required>
-                </div>
-                <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" required>
-                </div>
-                <button type="submit" class="login-btn">Login</button>
-                <div id="loginError" class="error-message"></div>
-            </form>
+    <div class="login-card">
+        <!-- Logo -->
+        <div class="logo-wrap">
+            <div class="logo-icon">
+                <img src="images/ali-cafe-logo-circular.png" alt="Sam Dev">
+            </div>
+            <h1 class="logo-title">Sam Dev</h1>
+            <p class="logo-sub" id="logoSub">Staff Portal</p>
         </div>
+
+        <!-- Language switcher -->
+        <div class="lang-switcher">
+            <button class="lang-btn active" onclick="setLang('ku')">KU</button>
+            <button class="lang-btn" onclick="setLang('ar')">AR</button>
+            <button class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+
+        <!-- Role selector -->
+        <div class="role-section">
+            <div class="role-label" id="roleLabel" data-i18n="roleLabel">Select your role</div>
+            <div class="role-segment">
+                <button class="role-btn active" data-role="admin" onclick="switchRole('admin')">
+                    <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/17003/17003310.png" alt="Admin"></span>
+                    <span id="roleAdmin" data-i18n="roleAdmin">Admin</span>
+                </button>
+                <button class="role-btn" data-role="captain" onclick="switchRole('captain')">
+                    <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/18096/18096954.png" alt="Captain"></span>
+                    <span id="roleCaptain" data-i18n="roleCaptain">Captain</span>
+                </button>
+                <button class="role-btn" data-role="kitchen" onclick="switchRole('kitchen')">
+                    <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/1830/1830839.png" alt="Kitchen"></span>
+                    <span id="roleKitchen" data-i18n="roleKitchen">Chef</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alert -->
+        <div class="alert" id="loginAlert">
+            <svg class="alert-icon" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            <span class="alert-text" id="alertText"></span>
+        </div>
+
+        <!-- Form -->
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label class="form-label" for="email" id="emailLabel" data-i18n="emailLabel">Email</label>
+                <div class="input-wrap">
+                    <input class="form-input" type="email" id="email" required autocomplete="email" dir="ltr" autofocus>
+                    <span class="input-icon">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                    </span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password" id="passwordLabel" data-i18n="passwordLabel">Password</label>
+                <div class="input-wrap">
+                    <input class="form-input" type="password" id="password" required minlength="6" autocomplete="current-password" dir="ltr">
+                    <span class="input-icon">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                    </span>
+                    <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePassword()" aria-label="Toggle password">
+                        <svg id="pwEye" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+                        <svg id="pwEyeOff" viewBox="0 0 20 20" fill="currentColor" style="display:none"><path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="form-options">
+                <label class="remember-wrap">
+                    <input type="checkbox" id="remember">
+                    <span id="rememberLabel" data-i18n="rememberLabel">Remember me</span>
+                </label>
+                <a href="#" class="forgot-link" onclick="showForgot(); return false;" id="forgotLink" data-i18n="forgotLink">Forgot password?</a>
+            </div>
+            <button type="submit" class="submit-btn" id="loginBtn">
+                <span class="btn-text" id="loginBtnText" data-i18n="loginBtnText">Sign In</span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+
+<!-- Footer -->
+        <div class="login-footer">
+            <a href="index.html" class="footer-btn" id="backToMenuLink">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+                <span data-i18n="backToMenu">Back</span>
+            </a>
+            <a href="create-account.html" class="footer-btn" id="createAccountLink">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                <span data-i18n="createAccount">Create Account</span>
+            </a>
+        </div>
+
+        <div class="version">v2.0 · Sam Dev System</div>
     </div>
-    
-    <!-- Firebase SDKs - Load these BEFORE firebase.js -->
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    
-    <!-- Local Firebase Config -->
     <script src="js/firebase.js"></script>
-    
-    <!-- App.js for theme handling -->
     <script src="js/app.js"></script>
-    
-    <!-- Login Script -->
-    <script src="js/login.js"></script>
+    <script src="js/modules/auth.js"></script>
+    <script>
+        var loginRedirect = false;
+        var selectedRole = 'admin';
+        var currentLang = localStorage.getItem('selectedLang') || 'ku';
+
+        var translations = {
+            en: {
+                logoSub: 'Staff Portal', roleLabel: 'Select your role',
+                roleAdmin: 'Admin', roleCaptain: 'Captain', roleKitchen: 'Chef',
+                emailLabel: 'Email', passwordLabel: 'Password',
+                rememberLabel: 'Remember me', forgotLink: 'Forgot password?',
+                loginBtnText: 'Sign In', backToMenu: 'Back', createAccount: 'Create Account',
+                errorFillFields: 'Please fill in all fields.',
+                errorWrongRoleEmail: 'This email is not authorized for {role} access. Please use the correct {role} email.',
+                errorLoginFailed: 'Login failed.',
+                errorUserNotFound: 'No account found with this email.',
+                errorWrongPassword: 'Incorrect password.',
+                errorInvalidEmail: 'Invalid email format.',
+                errorTooManyRequests: 'Too many attempts. Try again later.',
+                errorNetwork: 'Network error. Check your connection.',
+                passwordResetSent: 'Password reset email sent to ',
+                adminRequired: 'Admin access requires admin credentials.',
+                captainRequired: 'Captain access requires captain credentials.',
+                kitchenRequired: 'Kitchen access requires kitchen credentials.'
+            },
+            ar: {
+                logoSub: 'بوابة الموظفين', roleLabel: 'اختر دورك',
+                roleAdmin: 'مدير', roleCaptain: 'كابتن', roleKitchen: 'شيف',
+                emailLabel: 'البريد الإلكتروني', passwordLabel: 'كلمة المرور',
+                rememberLabel: 'تذكرني', forgotLink: 'نسيت كلمة المرور؟',
+                loginBtnText: 'تسجيل الدخول', backToMenu: 'رجوع', createAccount: 'إنشاء حساب',
+                errorFillFields: 'يرجى ملء جميع الحقول.',
+                errorWrongRoleEmail: 'هذا البريد غير مصرح له بوصول {role}. يرجى استخدام البريد الصحيح.',
+                errorLoginFailed: 'فشل تسجيل الدخول.',
+                errorUserNotFound: 'لم يتم العثور على حساب بهذا البريد.',
+                errorWrongPassword: 'كلمة المرور غير صحيحة.',
+                errorInvalidEmail: 'تنسيق البريد غير صحيح.',
+                errorTooManyRequests: 'محاولات كثيرة جداً. حاول لاحقاً.',
+                errorNetwork: 'خطأ في الشبكة.',
+                passwordResetSent: 'تم إرسال بريد إعادة التعيين إلى ',
+                adminRequired: 'يتطلب وصول المدير بيانات اعتماد المدير.',
+                captainRequired: 'يتطلب وصول الكابتن بيانات اعتماد الكابتن.',
+                kitchenRequired: 'يتطلب وصول المطبخ بيانات اعتماد المطبخ.'
+            },
+            ku: {
+                logoSub: 'دەرگای کارمەندان', roleLabel: 'ڕۆڵ هەڵبژێرە',
+                roleAdmin: 'بەڕێوەبەر', roleCaptain: 'کاپتن', roleKitchen: 'شێف',
+                emailLabel: 'ئیمەیڵ', passwordLabel: 'تێپەڕەوشە',
+                rememberLabel: 'منت لەبیربێت', forgotLink: 'تێپەڕەوشەت لەبیرچووە؟',
+                loginBtnText: 'چوونەژوورەوە', backToMenu: 'گەڕانەوە', createAccount: 'دروستکردنی حساب',
+                errorFillFields: 'تکایە هەموو خانەکان پڕبکەرەوە.',
+                errorWrongRoleEmail: 'ئەم ئیمەیڵە مۆڕەتی دەستگەیشتنی {role} نییە.',
+                errorLoginFailed: 'چوونەژوورەوە سەرکەوتوو نەبوو.',
+                errorUserNotFound: 'هەژمارێک بەم ئیمەیڵەوە نەدۆزرایەوە.',
+                errorWrongPassword: 'تێپەڕەوشە هەڵەیە.',
+                errorInvalidEmail: 'فۆرماتی ئیمەیڵ هەڵەیە.',
+                errorTooManyRequests: 'زۆر هەوڵ داوە. دواتر هەوڵبدەرەوە.',
+                errorNetwork: 'هەڵەی تۆڕ.',
+                passwordResetSent: 'ئیمەیڵی ڕێستکردن نێردرا بۆ ',
+                adminRequired: 'دەستگەیشتنی بەڕێوەبەر پێویستی بە بڕوانامەی بەڕێوەبەرە.',
+                captainRequired: 'دەستگەیشتنی کاپتن پێویستی بە بڕوانامەی کاپتنە.',
+                kitchenRequired: 'دەستگەیشتنی چێشتخانە پێویستی بە بڕوانامەی چێشتخانەیە.'
+            }
+        };
+
+        function setLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('selectedLang', lang);
+            document.documentElement.dir = (lang === 'ar' || lang === 'ku') ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+            document.querySelectorAll('.lang-btn').forEach(function(btn) {
+                btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+            });
+            var t = translations[lang] || translations.en;
+            document.getElementById('logoSub').textContent = t.logoSub;
+            document.getElementById('roleLabel').textContent = t.roleLabel;
+            document.getElementById('roleAdmin').textContent = t.roleAdmin;
+            document.getElementById('roleCaptain').textContent = t.roleCaptain;
+            document.getElementById('roleKitchen').textContent = t.roleKitchen;
+            document.getElementById('emailLabel').textContent = t.emailLabel;
+            document.getElementById('passwordLabel').textContent = t.passwordLabel;
+            document.getElementById('rememberLabel').textContent = t.rememberLabel;
+            document.getElementById('forgotLink').textContent = t.forgotLink;
+            document.getElementById('loginBtnText').textContent = t.loginBtnText;
+            document.querySelectorAll('[data-i18n]').forEach(function(el) {
+                var key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+        }
+
+        function switchRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-btn').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-role') === role);
+            });
+        }
+
+        // Load saved email
+        function loadSavedEmail() {
+            var saved = localStorage.getItem('savedEmail');
+            if (saved) {
+                document.getElementById('email').value = saved;
+                document.getElementById('remember').checked = true;
+            }
+        }
+
+        // Go back one step
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setLang(currentLang);
+            loadSavedEmail();
+        });
+
+        function togglePassword() {
+            var input = document.getElementById('password');
+            var eye = document.getElementById('pwEye');
+            var eyeOff = document.getElementById('pwEyeOff');
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.style.display = 'none';
+                eyeOff.style.display = 'block';
+            } else {
+                input.type = 'password';
+                eye.style.display = 'block';
+                eyeOff.style.display = 'none';
+            }
+        }
+
+        function showForgot() {
+            var email = document.getElementById('email').value.trim();
+            var t = translations[currentLang] || translations.en;
+            if (!email) { showAlert(t.errorFillFields); return; }
+            auth.sendPasswordResetEmail(email).then(function() {
+                showAlert((t.passwordResetSent || 'Password reset email sent to ') + email, true);
+            }).catch(function(err) {
+                showAlert(err.message);
+            });
+        }
+
+        function showAlert(msg, isSuccess) {
+            var alert = document.getElementById('loginAlert');
+            document.getElementById('alertText').textContent = msg;
+            alert.classList.remove('success');
+            if (isSuccess) alert.classList.add('success');
+            alert.classList.add('show');
+        }
+
+        function hideAlert() {
+            document.getElementById('loginAlert').classList.remove('show');
+        }
+
+        // Validate email matches selected role
+        function validateRoleEmail(email, role) {
+            var t = translations[currentLang] || translations.en;
+            var roleKey = role === 'admin' ? 'adminRequired' : (role === 'captain' ? 'captainRequired' : 'kitchenRequired');
+            var roleName = role === 'admin' ? t.roleAdmin : (role === 'captain' ? t.roleCaptain : t.roleKitchen);
+
+            // Check Firestore for user role match
+            return db.collection('users').where('email', '==', email).get().then(function(snap) {
+                if (snap.empty) {
+                    // No user doc found — allow login (first-time or admin default)
+                    return { valid: true };
+                }
+                var userData = snap.docs[0].data();
+                if (userData.role !== role) {
+                    return { valid: false, message: t.errorWrongRoleEmail.replace(/\{role\}/g, roleName) + ' (' + t[roleKey] + ')' };
+                }
+                return { valid: true };
+            }).catch(function() {
+                return { valid: true }; // On error, allow login attempt
+            });
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideAlert();
+            var email = document.getElementById('email').value.trim().toLowerCase();
+            var password = document.getElementById('password').value;
+            var btn = document.getElementById('loginBtn');
+            var t = translations[currentLang] || translations.en;
+
+            if (!email || !password) { showAlert(t.errorFillFields); return; }
+
+            // Save email if remember me checked
+            if (document.getElementById('remember').checked) {
+                localStorage.setItem('savedEmail', email);
+            } else {
+                localStorage.removeItem('savedEmail');
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+            loginRedirect = true;
+
+            // Validate role-email match first
+            validateRoleEmail(email, selectedRole).then(function(validation) {
+                if (!validation.valid) {
+                    loginRedirect = false;
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    showAlert(validation.message);
+                    return;
+                }
+
+                // Proceed with login
+                auth.signInWithEmailAndPassword(email, password).then(function() {
+                    var done = false;
+                    var poll = setInterval(function() {
+                        if (done) { clearInterval(poll); return; }
+                        var ud = POS_AUTH.getUserData();
+                        if (ud && ud.role) {
+                            done = true;
+                            clearInterval(poll);
+                            var r = selectedRole || ud.role;
+                            window.location.replace(r === 'admin' ? 'admin.html' : (r === 'captain' ? 'captain.html' : 'kitchen.html'));
+                        }
+                    }, 200);
+                    setTimeout(function() {
+                        if (!done) {
+                            done = true;
+                            clearInterval(poll);
+                            window.location.replace(selectedRole === 'admin' ? 'admin.html' : (selectedRole === 'captain' ? 'captain.html' : 'kitchen.html'));
+                        }
+                    }, 10000);
+                }).catch(function(err) {
+                    loginRedirect = false;
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    var msg = t.errorLoginFailed;
+                    if (err.code === 'auth/user-not-found') msg = t.errorUserNotFound;
+                    else if (err.code === 'auth/wrong-password') msg = t.errorWrongPassword;
+                    else if (err.code === 'auth/invalid-email') msg = t.errorInvalidEmail;
+                    else if (err.code === 'auth/too-many-requests') msg = t.errorTooManyRequests;
+                    else if (err.code === 'auth/network-request-failed') msg = t.errorNetwork;
+                    else if (err.message) msg = err.message;
+                    showAlert(msg);
+                });
+            });
+        });
+
+        POS_AUTH.onAuthChange(function(user, userData) {
+            if (loginRedirect) return;
+            if (user && userData && userData.role) {
+                var r = selectedRole || userData.role;
+                window.location.replace(r === 'admin' ? 'admin.html' : (r === 'captain' ? 'captain.html' : 'kitchen.html'));
+            }
+        });
+    </script>
 </body>
 </html>

@@ -266,19 +266,25 @@ body.light-mode.has-video-bg:not(.category-selected) .bg-overlay {
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 1000;
-    padding: 10px 0;
-    background: rgba(8,8,10,0.75);
-    backdrop-filter: blur(20px) saturate(1.4);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    border-bottom: 1px solid rgba(212,175,55,0.08);
+    padding: 8px 0;
+    background: rgba(6,6,8,0.85);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.4);
     transition: transform var(--duration-slow) var(--ease-out-expo),
                 opacity var(--duration-slow) var(--ease-out-expo),
                 background-color var(--duration-slow) var(--ease-out-expo),
                 border-color var(--duration-normal) var(--ease-out-expo);
 }
 
+/* When search is open, lower nav z-index so search close button is clickable */
+body.search-open .nav {
+    z-index: 998;
+}
+
 body.light-mode .nav {
-    background: rgba(250,248,245,0.75);
+    background: rgba(250,248,245,0.88);
+    border-bottom-color: rgba(0,0,0,0.06);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
 }
 
 .nav-hidden {
@@ -294,6 +300,7 @@ body.light-mode .nav {
     max-width: 1400px;
     margin: 0 auto;
     padding: 0 var(--space-lg);
+    gap: var(--space-md);
 }
 
 .logo {
@@ -339,7 +346,18 @@ body.light-mode .logo img, body.light-mode img.logo {
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 3px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+body.light-mode .nav-actions {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.08);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6);
 }
 
 /* Language Switcher */
@@ -404,31 +422,35 @@ body.light-mode .lang-btn.active {
     border-color: #B8910C;
 }
 
-/* Theme Toggle */
+/* Theme Toggle — matches nav-action-btn style */
 .theme-toggle {
-    width: 40px; height: 40px;
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-gold);
-    font-size: 1.15rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(255,255,255,0.85);
+    font-size: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--color-border);
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: all var(--duration-normal) var(--ease-out-expo);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
 }
 
 .theme-toggle:hover {
-    background: var(--color-surface-2);
-    border-color: var(--color-gold);
-    box-shadow: 0 0 20px var(--color-gold-glow);
-    transform: scale(1.05);
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.1);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
 }
 
-.theme-toggle:active { transform: scale(0.95); }
+.theme-toggle:active {
+    transform: scale(0.96);
+    background: rgba(255,255,255,0.05);
+}
 
 .theme-toggle .icon-sun,
 .theme-toggle .icon-moon {
@@ -445,6 +467,17 @@ body.light-mode .lang-btn.active {
 .theme-toggle .icon-moon {
     transform: rotate(0deg) scale(1);
     opacity: 1;
+}
+
+body.light-mode .theme-toggle {
+    color: rgba(42,37,32,0.8);
+}
+
+body.light-mode .theme-toggle:hover {
+    background: rgba(0,0,0,0.06);
+    border-color: rgba(0,0,0,0.1);
+    color: #000;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 
 body.light-mode .theme-toggle .icon-sun {
@@ -1003,6 +1036,28 @@ body.light-mode .category-btn.active .cat-icon {
     letter-spacing: 0.08em;
     z-index: 3;
     transition: background var(--duration-normal);
+}
+
+/* Rating Display */
+.menu-card-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: #D4AF37;
+}
+
+.rating-count {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.no-rating {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.5;
 }
 
 body.light-mode .menu-card {
@@ -1611,7 +1666,7 @@ body.light-mode .detail-backdrop {
 
 @media (max-width: 768px) {
     .nav-inner {
-        padding: 0 14px;
+        padding: 0 12px;
     }
 
     .menu-grid {
@@ -1649,7 +1704,7 @@ body.light-mode .detail-backdrop {
     }
 
     .menu-sticky-wrapper {
-        top: 50px;
+        top: 78px;
         padding-bottom: 0;
         background-color: transparent !important;
         background: transparent !important;
@@ -1748,33 +1803,92 @@ body.light-mode .detail-backdrop {
         padding: 5px 10px;
         font-size: 0.7rem;
     }
+
+    /* Modal responsive */
+    .modal-container {
+        max-height: 95vh;
+        margin: 10px;
+    }
+
+    .modal-header {
+        padding: 30px 20px 20px;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .checkbox-group {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+    }
+
+    .modal-footer button {
+        width: 100%;
+    }
 }
 
 @media (max-width: 480px) {
     .nav-inner {
-        padding: 0 12px;
+        padding: 0 10px;
     }
 
     .nav-actions {
-        gap: 6px;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 10px;
+    }
+
+    .nav-action-btn {
+        min-width: 30px;
+        height: 32px;
+        padding: 0 5px;
+        border-radius: 7px;
+        gap: 3px;
+    }
+
+    .nav-action-btn svg,
+    .nav-action-btn .nav-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .nav-action-btn span {
+        font-size: 0.65rem;
+    }
+
+    .lang-dropdown-btn {
+        padding: 4px 7px;
+        font-size: 0.7rem;
+        border-radius: 7px;
+        gap: 3px;
+    }
+
+    .lang-dropdown-btn .globe-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .theme-toggle {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        font-size: 0.85rem;
     }
 
     .logo img, img.logo {
         height: 34px;
-    }
-
-    .lang-btn {
-        height: 34px;
-        min-width: 38px;
-        font-size: 0.7rem;
-        padding: 0 8px;
-        border-radius: 8px;
-    }
-
-    .theme-toggle {
-        width: 34px;
-        height: 34px;
-        font-size: 1rem;
     }
 
     .btn-nav-admin {
@@ -1835,7 +1949,7 @@ body.light-mode .detail-backdrop {
     }
 
     .menu-sticky-wrapper {
-        top: 46px;
+        top: 65px;
         padding-bottom: 0;
         background: transparent;
         backdrop-filter: none;

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sam Dev — Create Account</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0A0A0B; color: #F5F5F5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card { background: #161616; border: 1px solid rgba(212,175,55,0.2); border-radius: 18px; padding: 36px; width: 100%; max-width: 420px; }
+        .logo-wrap { text-align: center; margin-bottom: 28px; }
+        .logo-wrap img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(212,175,55,0.3); margin-bottom: 12px; }
+        .logo-wrap h1 { font-size: 1.3rem; color: #D4AF37; }
+        .logo-wrap p { font-size: 0.82rem; color: #888; margin-top: 4px; }
+        label { display: block; font-size: 0.82rem; font-weight: 600; color: #B8B8B8; margin-bottom: 6px; }
+        input, select { width: 100%; padding: 12px 16px; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; font-size: 0.9rem; font-family: inherit; margin-bottom: 16px; transition: border-color 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #D4AF37; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+        .btn-gold { background: linear-gradient(135deg, #D4AF37, #B8910C); color: #000; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,175,55,0.3); }
+        .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .msg { padding: 12px 16px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 16px; display: none; }
+        .msg.show { display: block; }
+        .msg.success { background: rgba(46,125,50,0.15); border: 1px solid rgba(46,125,50,0.3); color: #4CAF50; }
+        .msg.error { background: rgba(198,40,40,0.15); border: 1px solid rgba(198,40,40,0.3); color: #C62828; }
+        .msg.info { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.25); color: #D4AF37; }
+        .links { text-align: center; margin-top: 20px; }
+        .links a { color: #D4AF37; font-size: 0.82rem; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo-wrap">
+            <img src="images/ali-cafe-logo-circular.png" alt="Sam Dev">
+            <h1>Sam Dev</h1>
+            <p>Create Staff Account</p>
+        </div>
+
+        <div class="msg" id="msgBox"></div>
+
+        <form id="createForm">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter email address" required autocomplete="email">
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password">
+
+            <label>Display Name</label>
+            <input type="text" id="name" placeholder="e.g. Admin, Captain, Chef">
+
+            <label>Role</label>
+            <select id="role">
+                <option value="admin">👑 Admin — Full access</option>
+                <option value="captain">🍽️ Captain — Take orders</option>
+                <option value="kitchen">👨‍🍳 Kitchen — View orders</option>
+            </select>
+
+            <button type="submit" class="btn btn-gold" id="submitBtn">Create Account</button>
+        </form>
+
+        <div class="links">
+            <a href="login.html">← Back to Login</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="js/firebase.js"></script>
+    <script>
+        function showMsg(text, type) {
+            var box = document.getElementById('msgBox');
+            box.className = 'msg show ' + type;
+            box.textContent = text;
+        }
+
+        document.getElementById('createForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var email = document.getElementById('email').value.trim();
+            var password = document.getElementById('password').value;
+            var name = document.getElementById('name').value.trim();
+            var role = document.getElementById('role').value;
+            var btn = document.getElementById('submitBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+            showMsg('Creating account...', 'info');
+
+            // Step 1: Create Firebase Auth user
+            auth.createUserWithEmailAndPassword(email, password).then(function (cred) {
+                // Step 2: Create user document in Firestore
+                return db.collection('users').doc(cred.user.uid).set({
+                    email: email,
+                    role: role,
+                    displayName: name || email.split('@')[0],
+                    active: true,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                });
+            }).then(function () {
+                showMsg('✅ Account created successfully! Redirecting to login...', 'success');
+                // Redirect to login after 2 seconds
+                setTimeout(function () {
+                    window.location.href = 'login.html';
+                }, 2000);
+            }).catch(function (err) {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+                var msg = 'Error: ' + err.message;
+                if (err.code === 'auth/email-already-in-use') msg = 'This email is already registered. Go to login page.';
+                else if (err.code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
+                else if (err.code === 'auth/invalid-email') msg = 'Invalid email format.';
+                else if (err.code === 'auth/network-request-failed') msg = 'Network error. Check your connection.';
+                showMsg(msg, 'error');
+            });
+        });
+    </script>
+</body>
+</html>
