@@ -69,16 +69,16 @@
             var snap = result.snap;
             var tableStatus = result.tableStatus;
             var docs = snap.docs;
-            if (docs.length === 0) {
-                alert('No active orders found for this table.');
-                return;
+            
+            // Allow adding items to available tables
+            var allOrders = [];
+            if (docs.length > 0) {
+                allOrders = docs.map(function(doc) {
+                    var o = doc.data();
+                    o.id = doc.id;
+                    return o;
+                });
             }
-
-            var allOrders = docs.map(function(doc) {
-                var o = doc.data();
-                o.id = doc.id;
-                return o;
-            });
 
             // Combine all items across orders
             var allItems = {};
@@ -197,9 +197,10 @@
                                     '<strong style="color:#D4AF37;font-size:1.2rem;font-weight:800;">' + grandTotal.toLocaleString() + ' IQD</strong>' +
                                 '</div>' +
                                 '<div class="table-orders-actions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;">' +
-                                    '<button class="btn-primary" onclick="printTableBill(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#D4AF37,#B8910C);color:#000;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(212,175,55,0.35);">🖨️ Print</button>' +
-                                    '<button class="btn-primary" onclick="openServiceModal(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#6366F1,#4F46E5);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(99,102,241,0.35);">🍵 Service</button>' +
-                                    '<button class="btn-success" onclick="payAndCloseTable(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#2E7D32,#1B5E20);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(46,125,50,0.35);">💰 Pay</button>' +
+                                    '<button class="btn-primary" onclick="openAddItemsModal(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(16,185,129,0.35);">➕ Add Items</button>' +
+                                    (allOrders.length > 0 ? '<button class="btn-primary" onclick="printTableBill(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#D4AF37,#B8910C);color:#000;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(212,175,55,0.35);">🖨️ Print</button>' : '') +
+                                    (allOrders.length > 0 ? '<button class="btn-primary" onclick="openServiceModal(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#6366F1,#4F46E5);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(99,102,241,0.35);">🍵 Service</button>' : '') +
+                                    (allOrders.length > 0 ? '<button class="btn-success" onclick="payAndCloseTable(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#2E7D32,#1B5E20);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(46,125,50,0.35);">💰 Pay</button>' : '') +
                                     (tableStatus === 'bill_ready' ? '<button class="btn-danger" onclick="resetTable(' + tableNum + ')" style="padding:16px 20px;background:linear-gradient(135deg,#C62828,#B71C1C);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.85rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(198,40,40,0.35);">🔄 Reset</button>' : '') +
                                 '</div>' +
                             '</div>' +
@@ -633,9 +634,10 @@
         var adminContent = document.getElementById('adminContent');
         if (!adminContent) return;
         
+        var _ol = lang === 'ku' ? 'چاودێری داواکارییە زیندووەکان' : (lang === 'ar' ? 'مراقبة الطلبات المباشرة' : 'Live Orders Monitor');
         adminContent.innerHTML =
             '<div class="card">' +
-                '<h2>📋 Live Orders Monitor</h2>' +
+                '<h2>📋 ' + _ol + '</h2>' +
                 '<div class="orders-filter-bar">' +
                     '<button class="orders-filter-btn active" data-filter="all">' + S.all + '</button>' +
                     '<button class="orders-filter-btn" data-filter="pending">' + S.pending + '</button>' +
@@ -1182,11 +1184,11 @@
                  totalPrice: grandTotal,
                  totalItems: totalItems,
                  completedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                 completedDate: new Date().toISOString().split('T')[0],
-                 completedTime: new Date().toLocaleTimeString(),
-                 completedMonth: new Date().toLocaleString('default', { month: 'long' }),
-                 completedYear: new Date().getFullYear(),
-                 paymentCompletionTime: new Date().toISOString()
+                 completedDate: now.toISOString().split('T')[0],
+                 completedTime: now.toLocaleTimeString(),
+                 completedMonth: now.getMonth(),
+                 completedYear: now.getFullYear(),
+                 paymentCompletionTime: now.toISOString()
              };
 
              return db.collection('completedOrders').add(completedOrderData).then(function() {
@@ -1237,4 +1239,321 @@
 
     // Alias for openTableDetail (used by admin-upgrade.js)
     window.openTableDetail = viewTableOrders;
+
+    // Open Add Items Modal - allows adding menu items to table order
+    window.openAddItemsModal = function(tableNum) {
+        var lang = localStorage.getItem('selectedLang') || 'ku';
+        
+        // Fetch menu items from Firestore
+        db.collection('menuItems').where('available', '==', true).get().then(function(snap) {
+            if (snap.empty) {
+                alert('No menu items available. Please add items in the Items section first.');
+                return;
+            }
+
+            var items = snap.docs.map(function(doc) {
+                var d = doc.data();
+                d.id = doc.id;
+                return d;
+            });
+
+            // Group items by category
+            var categories = {};
+            items.forEach(function(item) {
+                var cat = item.category || 'Other';
+                if (!categories[cat]) {
+                    categories[cat] = [];
+                }
+                categories[cat].push(item);
+            });
+
+            // Build category tabs and item grid
+            var categoryTabs = '';
+            var categoryContent = '';
+            var firstCategory = true;
+
+            Object.keys(categories).forEach(function(catName, index) {
+                var isActive = firstCategory ? 'active' : '';
+                categoryTabs += '<button class="category-tab ' + isActive + '" data-category="' + catName + '" onclick="switchAddItemsCategory(\'' + catName + '\')" style="padding:10px 16px;background:' + (firstCategory ? 'linear-gradient(135deg,#D4AF37,#B8910C)' : 'rgba(255,255,255,0.05)') + ';color:' + (firstCategory ? '#000' : '#fff') + ';border:1px solid rgba(212,175,55,0.3);border-radius:8px;cursor:pointer;font-weight:600;font-size:0.85rem;transition:all 0.2s;flex-shrink:0;">' + catName + '</button>';
+                
+                var itemsHtml = '';
+                categories[catName].forEach(function(item) {
+                    var itemName = item['name_' + lang] || item['name_ku'] || item['name_ar'] || item['name_en'] || item.name || '—';
+                    var itemImage = item.image || '';
+                    var imageHtml = itemImage 
+                        ? '<img src="' + itemImage + '" alt="' + itemName + '" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:2px solid rgba(212,175,55,0.25);">' 
+                        : '<div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,rgba(212,175,55,0.15),rgba(212,175,55,0.05));display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:2px solid rgba(212,175,55,0.25);">☕</div>';
+                    
+                    itemsHtml += '<div class="menu-item-card" data-item-id="' + item.id + '" data-item-name="' + itemName.replace(/'/g, "\\'") + '" data-item-price="' + (item.price || 0) + '" data-item-image="' + (itemImage || '') + '" style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.15);border-radius:10px;transition:all 0.2s;">' +
+                        imageHtml +
+                        '<div style="flex:1;">' +
+                            '<div style="font-weight:700;color:#fff;font-size:0.9rem;margin-bottom:2px;">' + itemName + '</div>' +
+                            '<div style="color:#D4AF37;font-weight:600;font-size:0.85rem;">' + (item.price || 0).toLocaleString() + ' IQD</div>' +
+                        '</div>' +
+                        '<div class="quantity-selector" style="display:flex;align-items:center;gap:4px;background:rgba(0,0,0,0.3);padding:4px;border-radius:8px;border:1px solid rgba(212,175,55,0.2);">' +
+                            '<button class="qty-btn qty-minus" onclick="changeItemQuantity(\'' + item.id + '\', -1, event)" style="width:28px;height:28px;background:rgba(198,40,40,0.8);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;">−</button>' +
+                            '<input type="number" id="qty-input-' + item.id + '" value="0" min="0" max="99" onchange="setItemQuantity(\'' + item.id + '\', this.value, event)" onclick="event.stopPropagation()" style="width:40px;height:28px;background:rgba(0,0,0,0.5);border:1px solid rgba(212,175,55,0.3);color:#fff;border-radius:6px;padding:0;text-align:center;font-weight:700;font-size:0.9rem;" onclick="event.stopPropagation()">' +
+                            '<button class="qty-btn qty-plus" onclick="changeItemQuantity(\'' + item.id + '\', 1, event)" style="width:28px;height:28px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;">+</button>' +
+                        '</div>' +
+                    '</div>';
+                });
+
+                categoryContent += '<div class="category-content ' + isActive + '" data-category="' + catName + '" style="display:' + (firstCategory ? 'block' : 'none') + ';">' +
+                    '<div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding-right:8px;">' +
+                        itemsHtml +
+                    '</div>' +
+                '</div>';
+
+                firstCategory = false;
+            });
+
+            var modalHtml = 
+                '<div class="modal-overlay active" id="addItemsModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:10000;padding:20px;">' +
+                    '<div class="modal" style="background:linear-gradient(180deg,#1e1e1e 0%,#151515 100%);border:2px solid rgba(212,175,55,0.3);border-radius:16px;max-width:600px;width:100%;max-height:85vh;overflow:hidden;position:relative;box-shadow:0 25px 70px rgba(0,0,0,0.5),0 0 0 1px rgba(212,175,55,0.15);">' +
+                        '<div class="modal-content" style="padding:0;display:flex;flex-direction:column;height:100%;max-height:85vh;">' +
+                            '<div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(135deg,rgba(212,175,55,0.1),rgba(212,175,55,0.03);border-bottom:2px solid rgba(212,175,55,0.2);flex-shrink:0;">' +
+                                '<h3 style="margin:0;font-size:1.2rem;color:#fff;font-weight:800;">➕ Add Items to Table ' + tableNum + '</h3>' +
+                                '<button onclick="closeAddItemsModal()" style="background:rgba(198,40,40,0.8);border:none;color:#fff;font-size:1.1rem;cursor:pointer;padding:8px;border-radius:6px;transition:all 0.2s;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">✕</button>' +
+                            '</div>' +
+                            '<div style="padding:16px 20px;flex-shrink:0;">' +
+                                '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;" id="addItemsCategoryTabs">' +
+                                    categoryTabs +
+                                '</div>' +
+                            '</div>' +
+                            '<div style="flex:1;overflow-y:auto;padding:0 20px 16px 20px;" id="addItemsCategoryContent">' +
+                                categoryContent +
+                            '</div>' +
+                            '<div class="modal-footer" style="padding:20px;background:linear-gradient(180deg,rgba(212,175,55,0.06),transparent);border-top:2px solid rgba(212,175,55,0.2);flex-shrink:0;">' +
+                                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:12px;background:rgba(212,175,55,0.1);border-radius:10px;border:1px solid rgba(212,175,55,0.25);">' +
+                                    '<span style="color:rgba(255,255,255,0.8);font-size:0.9rem;font-weight:600;">Selected: <span id="selectedItemsCount">0</span> items</span>' +
+                                    '<span style="color:#D4AF37;font-weight:800;font-size:1rem;" id="selectedItemsTotal">0 IQD</span>' +
+                                '</div>' +
+                                '<div style="display:flex;gap:12px;">' +
+                                    '<button onclick="closeAddItemsModal()" style="flex:1;padding:14px 20px;background:rgba(255,255,255,0.05);color:#fff;border:1px solid rgba(212,175,55,0.3);border-radius:10px;cursor:pointer;font-weight:700;font-size:0.9rem;transition:all 0.2s;">Cancel</button>' +
+                                    '<button onclick="addSelectedItemsToTable(' + tableNum + ')" style="flex:1;padding:14px 20px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.9rem;transition:all 0.3s;box-shadow:0 4px 14px rgba(16,185,129,0.35);">Add to Order</button>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+
+            // Remove existing modal if any
+            var existingModal = document.getElementById('addItemsModal');
+            if (existingModal) existingModal.remove();
+
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            // Initialize selected items tracking with quantities
+            window.selectedMenuItems = {};
+        }).catch(function(err) {
+            alert('Error loading menu items: ' + err.message);
+        });
+    };
+
+    window.closeAddItemsModal = function() {
+        var modal = document.getElementById('addItemsModal');
+        if (modal) modal.remove();
+        window.selectedMenuItems = {};
+    };
+
+    window.changeItemQuantity = function(itemId, delta, event) {
+        if (event) event.stopPropagation();
+        var input = document.getElementById('qty-input-' + itemId);
+        if (!input) return;
+        
+        var currentQty = parseInt(input.value) || 0;
+        var newQty = currentQty + delta;
+        
+        if (newQty < 0) newQty = 0;
+        if (newQty > 99) newQty = 99;
+        
+        input.value = newQty;
+        updateSelectedItem(itemId, newQty);
+    };
+
+    window.setItemQuantity = function(itemId, value, event) {
+        if (event) event.stopPropagation();
+        var input = document.getElementById('qty-input-' + itemId);
+        if (!input) return;
+        
+        var newQty = parseInt(value) || 0;
+        if (newQty < 0) newQty = 0;
+        if (newQty > 99) newQty = 99;
+        
+        input.value = newQty;
+        updateSelectedItem(itemId, newQty);
+    };
+
+    window.updateSelectedItem = function(itemId, quantity) {
+        // Find the item card to get item details
+        var itemCard = document.querySelector('.menu-item-card[data-item-id="' + itemId + '"]');
+        if (!itemCard) return;
+        
+        var itemName = itemCard.getAttribute('data-item-name');
+        var itemPrice = parseFloat(itemCard.getAttribute('data-item-price'));
+        var itemImage = itemCard.getAttribute('data-item-image');
+        
+        if (quantity > 0) {
+            window.selectedMenuItems[itemId] = {
+                id: itemId,
+                name: itemName,
+                price: itemPrice,
+                image: itemImage,
+                quantity: quantity
+            };
+            // Highlight the card
+            itemCard.style.background = 'rgba(16,185,129,0.15)';
+            itemCard.style.borderColor = 'rgba(16,185,129,0.5)';
+        } else {
+            delete window.selectedMenuItems[itemId];
+            // Remove highlight
+            itemCard.style.background = 'rgba(255,255,255,0.03)';
+            itemCard.style.borderColor = 'rgba(212,175,55,0.15)';
+        }
+        
+        updateSelectedItemsTotal();
+    };
+
+    window.switchAddItemsCategory = function(categoryName) {
+        // Update tabs
+        document.querySelectorAll('#addItemsCategoryTabs .category-tab').forEach(function(tab) {
+            tab.classList.remove('active');
+            tab.style.background = 'rgba(255,255,255,0.05)';
+            tab.style.color = '#fff';
+            if (tab.getAttribute('data-category') === categoryName) {
+                tab.classList.add('active');
+                tab.style.background = 'linear-gradient(135deg,#D4AF37,#B8910C)';
+                tab.style.color = '#000';
+            }
+        });
+
+        // Update content
+        document.querySelectorAll('#addItemsCategoryContent .category-content').forEach(function(content) {
+            content.style.display = 'none';
+            if (content.getAttribute('data-category') === categoryName) {
+                content.style.display = 'block';
+            }
+        });
+    };
+
+    window.updateSelectedItemsTotal = function() {
+        var items = Object.values(window.selectedMenuItems);
+        var count = items.length;
+        var total = items.reduce(function(sum, item) {
+            return sum + (item.price * item.quantity);
+        }, 0);
+
+        var countEl = document.getElementById('selectedItemsCount');
+        var totalEl = document.getElementById('selectedItemsTotal');
+        
+        if (countEl) countEl.textContent = count;
+        if (totalEl) totalEl.textContent = total.toLocaleString() + ' IQD';
+    };
+
+    window.addSelectedItemsToTable = function(tableNum) {
+        var items = Object.values(window.selectedMenuItems);
+        if (items.length === 0) {
+            alert('Please select at least one item to add.');
+            return;
+        }
+
+        // Get or create active order for this table
+        db.collection('orders').where('tableNumber', '==', Number(tableNum)).where('status', 'in', ['pending', 'preparing', 'ready', 'payment_pending', 'bill_requested', 'bill_ready']).get().then(function(snap) {
+            var order;
+            var orderId;
+
+            if (snap.empty) {
+                // Create new order
+                var lang = localStorage.getItem('selectedLang') || 'ku';
+                var newOrderData = {
+                    tableNumber: Number(tableNum),
+                    status: 'pending',
+                    items: items.map(function(item) {
+                        return {
+                            id: item.id,
+                            name: item.name,
+                            name_ku: item.name,
+                            name_ar: item.name,
+                            name_en: item.name,
+                            price: item.price,
+                            quantity: item.quantity,
+                            image: item.image
+                        };
+                    }),
+                    extras: [],
+                    totalPrice: items.reduce(function(sum, item) {
+                        return sum + (item.price * item.quantity);
+                    }, 0),
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                return db.collection('orders').add(newOrderData).then(function(docRef) {
+                    orderId = docRef.id;
+                    // Update table status to occupied
+                    return db.collection('tables').where('number', '==', Number(tableNum)).get().then(function(tableSnap) {
+                        if (!tableSnap.empty) {
+                            return tableSnap.docs[0].ref.update({
+                                status: 'occupied',
+                                currentOrderId: orderId,
+                                currentOrderTotal: newOrderData.totalPrice,
+                                orderStartTime: firebase.firestore.FieldValue.serverTimestamp(),
+                                lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        }
+                    });
+                });
+            } else {
+                // Add to existing order
+                order = snap.docs[0].data();
+                orderId = snap.docs[0].id;
+                
+                var existingItems = order.items || [];
+                var newItems = items.map(function(item) {
+                    return {
+                        id: item.id,
+                        name: item.name,
+                        name_ku: item.name,
+                        name_ar: item.name,
+                        name_en: item.name,
+                        price: item.price,
+                        quantity: item.quantity,
+                        image: item.image
+                    };
+                });
+
+                var updatedItems = existingItems.concat(newItems);
+                var itemsTotal = updatedItems.reduce(function(sum, i) {
+                    return sum + ((i.price || 0) * (i.quantity || 1));
+                }, 0);
+                var extrasTotal = (order.extras || []).reduce(function(sum, e) {
+                    return sum + ((e.price || 0) * (e.quantity || 1));
+                }, 0);
+                var newTotal = itemsTotal + extrasTotal;
+
+                return db.collection('orders').doc(orderId).update({
+                    items: updatedItems,
+                    totalPrice: newTotal,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(function() {
+                    // Update table total
+                    return db.collection('tables').where('number', '==', Number(tableNum)).get().then(function(tableSnap) {
+                        if (!tableSnap.empty) {
+                            return tableSnap.docs[0].ref.update({
+                                currentOrderTotal: newTotal,
+                                lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        }
+                    });
+                });
+            }
+        }).then(function() {
+            closeAddItemsModal();
+            viewTableOrders(tableNum); // Refresh the table orders modal
+            alert('Items added successfully to Table ' + tableNum);
+        }).catch(function(err) {
+            alert('Error adding items: ' + err.message);
+        });
+    };
 })();

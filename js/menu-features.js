@@ -140,6 +140,9 @@
         }
     };
 
+    // Latest cafe settings pulled from Firestore (settings/cafe)
+    var _cafeSettings = {};
+
     // Initialize when DOM is ready
     function init() {
         setupNavigationButtons();
@@ -149,11 +152,92 @@
         setupInfoModal();
         updateLanguage();
         setupOnlineIndicator();
+        setupCafeSettingsSync();
+    }
+
+    // Live-sync cafe contact/hours/socials from Firestore -> info panel
+    function setupCafeSettingsSync() {
+        if (window.OfflineDB && OfflineDB.get) {
+            OfflineDB.get('settings', 'cafe').then(function (cached) {
+                if (cached) applyCafeSettings(cached);
+            }).catch(function () {});
+        }
+
+        if (typeof firebase === 'undefined' || !firebase.firestore) return;
+        var db = firebase.firestore();
+        try {
+            db.collection('settings').doc('cafe').onSnapshot(function (doc) {
+                if (!doc.exists) return;
+                var data = doc.data() || {};
+                applyCafeSettings(data);
+                if (window.OfflineDB) {
+                    var toCache = { id: 'cafe' };
+                    (window.CAFE_SETTING_KEYS || []).forEach(function (k) { toCache[k] = data[k]; });
+                    OfflineDB.save('settings', toCache);
+                }
+            }, function (err) {
+                console.warn('[cafe settings] sync error:', err && err.message);
+            });
+        } catch (e) {
+            console.warn('[cafe settings] listener failed:', e && e.message);
+        }
+    }
+
+    function setBtnLink(id, url) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (url) {
+            el.href = url;
+            el.style.display = '';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+
+    function applyCafeSettings(data) {
+        data = data || {};
+        _cafeSettings = data;
+        var lang = getCurrentLang();
+
+        if (data.cafeName) {
+            var nameEl = document.getElementById('cafeNameDisplay');
+            if (nameEl) nameEl.textContent = data.cafeName;
+        }
+
+        var phone = window.normalizeWhatsAppPhone ? window.normalizeWhatsAppPhone(data.whatsappPhone) : (data.whatsappPhone || '');
+        if (phone) {
+            var callEl = document.getElementById('cafeCallBtn');
+            if (callEl) callEl.href = 'tel:+' + phone;
+            var waEl = document.getElementById('cafeWhatsappBtn');
+            if (waEl) waEl.href = 'https://wa.me/' + phone;
+            var phoneRow = document.getElementById('cafePhoneRow');
+            var phoneDisp = document.getElementById('cafePhoneDisplay');
+            if (phoneDisp) phoneDisp.textContent = '+' + phone;
+            if (phoneRow) phoneRow.style.display = '';
+        }
+
+        if (data.cafeLocationUrl) {
+            var locEl = document.getElementById('cafeLocationBtn');
+            if (locEl) locEl.href = data.cafeLocationUrl;
+        }
+        if (data.cafeLocationLabel) {
+            var locLabel = document.getElementById('cafeLocationLabel');
+            if (locLabel) locLabel.textContent = data.cafeLocationLabel;
+        }
+
+        if ((data.cafeOpenTime || data.cafeCloseTime) && window.formatCafeHoursRange) {
+            var hoursEl = document.getElementById('cafeHoursText');
+            if (hoursEl) hoursEl.textContent = window.formatCafeHoursRange(data.cafeOpenTime, data.cafeCloseTime, lang);
+        }
+
+        setBtnLink('cafeInstagramBtn', data.cafeInstagram);
+        setBtnLink('cafeTiktokBtn', data.cafeTiktok);
+        setBtnLink('cafeSnapchatBtn', data.cafeSnapchat);
     }
 
     function setupOnlineIndicator() {
-        if (window.SyncManager) {
-            SyncManager.init();
+        if (window.SyncManager && typeof window.SyncManager.init === 'function') {
+            window.SyncManager.init();
         }
         var indicator = document.getElementById('offlineIndicator');
         if (!indicator) {
@@ -334,6 +418,7 @@
             }
         });
 
+        applyCafeSettings(_cafeSettings);
         closeLangDropdown();
     }
 
@@ -841,6 +926,8 @@
                 el.placeholder = translations[key];
             }
         });
+
+        applyCafeSettings(_cafeSettings);
     }
 
     function getCurrentLang() {

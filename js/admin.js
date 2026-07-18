@@ -6,6 +6,8 @@ let activeItemModal = null;
 // Offline-first database wrapper
 function offlineDB(collection, operation, data) {
     return new Promise(function(resolve, reject) {
+        var db = firebase.firestore();
+        
         if (window.OfflineDB && !window.OfflineDB.isOnline()) {
             // Use local IndexedDB when offline
             if (operation === 'get') {
@@ -28,7 +30,6 @@ function offlineDB(collection, operation, data) {
             }
         } else {
             // Use Firebase when online
-            var db = firebase.firestore();
             if (operation === 'get') {
                 db.collection(collection).get().then(function(snap) {
                     var results = [];
@@ -40,7 +41,9 @@ function offlineDB(collection, operation, data) {
                     resolve(results);
                 }).catch(reject);
             } else if (operation === 'add') {
-                db.collection(collection).add(data).then(resolve).catch(reject);
+                db.collection(collection).add(data).then(function(docRef) {
+                    resolve(docRef.id);
+                }).catch(reject);
             } else if (operation === 'update') {
                 db.collection(collection).doc(data.id).update(data).then(resolve).catch(reject);
             } else if (operation === 'delete') {
@@ -107,26 +110,33 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+function applyAdminLanguage(lang) {
+    localStorage.setItem('selectedLang', lang);
+    document.documentElement.dir = (lang === 'ar' || lang === 'ku') ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.admin-lang-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    });
+    if (typeof setActiveLanguage === 'function') setActiveLanguage(lang);
+    if (typeof applyLanguageUI === 'function') {
+        applyLanguageUI(lang);
+    }
+}
+
 function wireAdminLangButtons() {
     var lang = localStorage.getItem('selectedLang') || 'ku';
     document.documentElement.dir = (lang === 'ar' || lang === 'ku') ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
     document.querySelectorAll('.admin-lang-btn').forEach(function (btn) {
-        btn.classList.add('disabled');
-        btn.classList.remove('active');
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        btn.style.pointerEvents = 'auto';
+        btn.style.opacity = '1';
+        if (btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', function () {
+            applyAdminLanguage(this.getAttribute('data-lang'));
+        });
     });
-    var kuBtn = document.querySelector('.admin-lang-btn[data-lang="ku"]');
-    if (kuBtn) kuBtn.classList.add('active');
-    document.documentElement.dir = 'rtl';
-    document.documentElement.lang = 'ku';
-    document.querySelectorAll('.admin-lang-btn').forEach(function (btn) {
-        btn.style.pointerEvents = 'none';
-        btn.style.opacity = '0.6';
-    });
-    if (kuBtn) {
-        kuBtn.style.pointerEvents = 'auto';
-        kuBtn.style.opacity = '1';
-    }
 }
 
 function initSidebar() {
@@ -335,6 +345,7 @@ function loadAdminSection(section) {
         else if (section === 'items') { loadManageItems(); }
         else if (section === 'categories') { loadManageCategories(); }
         else if (section === 'cashier') { loadCashier(); }
+        else if (section === 'expenses') { loadExpenses(); }
         else if (section === 'reservations') { loadReservations(); }
         else if (section === 'feedback') { loadFeedback(); }
         else if (section === 'inventory') { loadInventory(); }
@@ -379,6 +390,7 @@ function loadDashboard() {
     for (var m = 0; m < 12; m++) {
         monthsHtml += '<option value="' + m + '"' + (m === currentMonth ? ' selected' : '') + '>' + (m + 1) + ' — ' + S[mNames[m]] + ' ' + now.getFullYear() + '</option>';
     }
+    var E = expensesT();
     adminContent.innerHTML =
         '<div class="month-selector"><label>' + S.selectMonth + '</label><select id="dashboardMonthSelect">' + monthsHtml + '</select></div>' +
         '<div class="admin-stats">' +
@@ -393,10 +405,19 @@ function loadDashboard() {
             '<div class="stat-card"><h3>' + S.pendingOrders + '</h3><div class="stat-value" id="pendingOrders">0</div></div>' +
             '<div class="stat-card"><h3>' + S.completedToday + '</h3><div class="stat-value" id="completedToday">0</div></div>' +
         '</div>' +
+        '<div class="admin-stats" style="margin-top:16px;">' +
+            '<div class="stat-card stat-card--expense" id="dashExpensesCard" style="cursor:pointer;" title="' + E.expenses + '"><h3>📉 ' + E.monthlyExpenses + '</h3><div class="stat-value" id="dashMonthlyExpenses">0 IQD</div></div>' +
+            '<div class="stat-card stat-card--net"><h3>💵 ' + E.netProfit + '</h3><div class="stat-value" id="dashNetProfit">0 IQD</div></div>' +
+        '</div>' +
         '<div class="card"><h2>' + S.dailySales + ' — <span id="dailySalesMonthLabel"></span></h2><div id="dailySalesContainer"><div class="loading">Loading...</div></div></div>' +
         '<div class="card" style="margin-top:20px;"><h2>' + S.recentSales + '</h2><div id="recentSalesContainer"><div class="loading">Loading...</div></div></div>';
     var monthSelect = document.getElementById('dashboardMonthSelect');
     if (monthSelect) monthSelect.addEventListener('change', function () { loadDashboardStats(parseInt(this.value, 10)); });
+    var dashExpCard = document.getElementById('dashExpensesCard');
+    if (dashExpCard) dashExpCard.addEventListener('click', function () {
+        var btn = document.querySelector('.admin-nav-btn[data-section="expenses"]');
+        if (btn) btn.click();
+    });
     loadDashboardStats(currentMonth);
     loadRecentSales();
 }
@@ -424,7 +445,8 @@ function loadDashboardStats(month) {
 
     document.getElementById('dailySalesMonthLabel').textContent = (month+1)+' — '+(S[['january','february','march','april','may','june','july','august','september','october','november','december'][month]]||month+1)+' '+year;
 
-    // Today's sales from completedOrders and income (using offline-first wrapper)
+    // Today's sales from completedOrders (single source of truth: cashier + table sales
+    // are both recorded in completedOrders, so income is NOT added here to avoid double-counting).
     var todayTotal=0,todayCount=0,todayTables={};
     offlineDB('completedOrders', 'get').then(function(orders){
         orders.forEach(function(d){
@@ -434,18 +456,9 @@ function loadDashboardStats(month) {
                 if(d.tableNumber)todayTables[d.tableNumber]=true;
             }
         });
-        return offlineDB('income', 'get');
-    }).then(function(incomeRecords){
-        incomeRecords.forEach(function(d){
-            var date = d.createdAt ? new Date(d.createdAt) : new Date();
-            if (date >= today && date < tomorrow) {
-                todayTotal+=(d.amount||0);
-                todayCount++;
-            }
-        });
         var el=document.getElementById('todaySales');if(el)el.textContent=todayTotal.toLocaleString()+' IQD';
         var el2=document.getElementById('totalOrders');if(el2)el2.textContent=todayCount.toString();
-        var el3=document.getElementById('tablesServed');if(el3)el3.textContent=Object.keys(tables).length.toString();
+        var el3=document.getElementById('tablesServed');if(el3)el3.textContent=Object.keys(todayTables).length.toString();
         var el4=document.getElementById('avgOrder');if(el4)el4.textContent=todayCount>0?Math.round(todayTotal/todayCount).toLocaleString()+' IQD':'0 IQD';
     }).catch(function(){});
 
@@ -468,9 +481,8 @@ function loadDashboardStats(month) {
     // Monthly stats from completedOrders and income (using offline-first wrapper)
     var monthlyTotal=0,orderCount=0,dayTotals={},itemCounts={};
     offlineDB('completedOrders', 'get').then(function(orders){
-        var monthName = S[['january','february','march','april','may','june','july','august','september','october','november','december'][month]]||month+1;
         orders.forEach(function(d){
-            if (d.completedYear === year && d.completedMonth === monthName) {
+            if (d.completedYear === year && d.completedMonth === month) {
                 monthlyTotal+=(d.totalPrice||0);orderCount++;
                 var dayKey = parseInt(d.completedDate.split('-')[2]) || 1;
                 dayTotals[dayKey]=(dayTotals[dayKey]||0)+(d.totalPrice||0);
@@ -484,24 +496,10 @@ function loadDashboardStats(month) {
                 });}
             }
         });
-        // Also query income collection for cashier sales
-        return offlineDB('income', 'get');
-    }).then(function(incomeRecords){
-        incomeRecords.forEach(function(d){
-            var date = d.createdAt ? new Date(d.createdAt) : new Date();
-            if (date >= mStart && date < mEnd) {
-                monthlyTotal+=(d.amount||0);orderCount++;
-                var dayKey = date.getDate() || 1;
-                dayTotals[dayKey]=(dayTotals[dayKey]||0)+(d.amount||0);
-                if(d.items){d.items.forEach(function(it){
-                    var itemName=it.name||it['name_'+(localStorage.getItem('selectedLang')||'ku')]||it.name_en||'—';
-                    var qty=it.quantity||1;
-                    if(!itemCounts[itemName])itemCounts[itemName]=0;
-                    itemCounts[itemName]+=qty;
-                });}
-            }
-        });
+        // completedOrders is the single source of truth (cashier + table sales are both
+        // recorded there), so income is NOT summed here to avoid double-counting.
         var elM=document.getElementById('monthlySales');if(elM)elM.textContent=monthlyTotal.toLocaleString()+' IQD';
+        if (typeof updateDashboardExpenses === 'function') updateDashboardExpenses(month, year, monthlyTotal);
         var bestName='-';var bestQty=0;
         Object.keys(itemCounts).forEach(function(name){if(itemCounts[name]>bestQty){bestQty=itemCounts[name];bestName=name;}});
         var elB=document.getElementById('bestSelling');
@@ -653,7 +651,7 @@ function loadInventory() {
     function loadStaff() {
         var adminContent = document.getElementById('adminContent');
         if (!adminContent) return;
-        var S = window.i18n ? (window.i18n.ku || window.i18n.en || {}) : {};
+        var S = window.i18n ? (window.i18n[localStorage.getItem('selectedLang') || 'ku'] || window.i18n.en || {}) : {};
         adminContent.innerHTML = '<div class="loading">' + (S.loadingStaff || 'Loading Staff Management...') + '</div>';
     if (window._staffLoaded) {
         renderStaffInline(adminContent);
@@ -666,7 +664,7 @@ function loadInventory() {
         renderStaffInline(adminContent);
     };
     script.onerror = function() {
-        var S = window.i18n ? (window.i18n.ku || window.i18n.en || {}) : {};
+        var S = window.i18n ? (window.i18n[localStorage.getItem('selectedLang') || 'ku'] || window.i18n.en || {}) : {};
         adminContent.innerHTML = '<p style="color:#C62828;padding:20px;">' + (S.errorLoadingStaff || 'Error loading staff module') + '</p>';
     };
     document.head.appendChild(script);
@@ -692,8 +690,8 @@ function renderStaffInline(container) {
                 modals.forEach(function(m) { container.appendChild(m.cloneNode(true)); });
                 if (typeof switchStaffTab === 'function') switchStaffTab('employees');
                 else if (typeof window.switchStaffTab === 'function') window.switchStaffTab('employees');
-                if (window.i18n && window.i18n.ku) {
-                    var strings = window.i18n.ku;
+                if (window.i18n) {
+                    var strings = window.i18n[localStorage.getItem('selectedLang') || 'ku'] || window.i18n.en;
                     document.querySelectorAll('[data-i18n]').forEach(function (element) {
                         var key = element.getAttribute('data-i18n');
                         if (strings[key]) element.textContent = strings[key];
@@ -705,7 +703,7 @@ function renderStaffInline(container) {
                 }
                 if (typeof window.loadAll === 'function') window.loadAll();
             } else {
-                var S2 = window.i18n ? (window.i18n.ku || window.i18n.en || {}) : {};
+                var S2 = window.i18n ? (window.i18n[localStorage.getItem('selectedLang') || 'ku'] || window.i18n.en || {}) : {};
                 container.innerHTML = '<p style="color:#C62828;padding:20px;">' + (S2.errorStaffContent || 'Error: staff content not found') + '</p>';
             }
             renderStaffInline._inProgress = false;
@@ -868,7 +866,10 @@ function renderItemsList(items) {
         'Shisha': S.shisha || 'Shisha',
         'Special Drinks': S.specialDrinks || 'Special Drinks'
     };
-    var html = '<div class="table-responsive"><table class="admin-table"><thead><tr><th>Image</th><th>Name</th><th>' + S.category + '</th><th>' + S.price + '</th><th>' + S.available + '</th><th>Actions</th></tr></thead><tbody>';
+    var thImg = lang === 'ku' ? 'وێنە' : (lang === 'ar' ? 'صورة' : 'Image');
+    var thName = lang === 'ku' ? 'ناو' : (lang === 'ar' ? 'الاسم' : 'Name');
+    var thAct = lang === 'ku' ? 'کردارەکان' : (lang === 'ar' ? 'إجراءات' : 'Actions');
+    var html = '<div class="table-responsive"><table class="admin-table"><thead><tr><th>' + thImg + '</th><th>' + thName + '</th><th>' + (S.category || 'Category') + '</th><th>' + (S.price || 'Price') + '</th><th>' + (S.available || 'Available') + '</th><th>' + thAct + '</th></tr></thead><tbody>';
     items.forEach(function (doc) {
         var item = doc.data();
         var name = item['name_' + lang] || item.name_en || S.unnamed || '—';
@@ -1122,7 +1123,9 @@ function loadCategoriesList() {
             list.innerHTML = '<p style="color:var(--text-muted);padding:16px;">' + S.noCategoriesFound + '</p>';
             return;
         }
-        var html = '<div class="table-responsive"><table class="admin-table"><thead><tr><th>' + S.categoryName + '</th><th>' + S.categoryImageURL + '</th><th>Actions</th></tr></thead><tbody>';
+        var _cl = localStorage.getItem('selectedLang') || 'ku';
+        var _thAct = _cl === 'ku' ? 'کردارەکان' : (_cl === 'ar' ? 'إجراءات' : 'Actions');
+        var html = '<div class="table-responsive"><table class="admin-table"><thead><tr><th>' + S.categoryName + '</th><th>' + S.categoryImageURL + '</th><th>' + _thAct + '</th></tr></thead><tbody>';
         snap.forEach(function (doc) {
             var cat = doc.data();
             var imgHtml = cat.image ? '<img src="' + cat.image + '" alt="' + cat.name + '" width="48" height="48" style="border-radius:8px;object-fit:cover;">' : '<span style="color:var(--text-muted);">—</span>';
@@ -1411,7 +1414,9 @@ function loadReportsStats(month) {
         }
 
         var daysInM = new Date(year, month + 1, 0).getDate();
-        var html = '<table class="daily-sales-table"><thead><tr><th>Day</th><th>' + S.total + ' (IQD)</th></tr></thead><tbody>';
+        var _dl = localStorage.getItem('selectedLang') || 'ku';
+        var _thDay = _dl === 'ku' ? 'ڕۆژ' : (_dl === 'ar' ? 'اليوم' : 'Day');
+        var html = '<table class="daily-sales-table"><thead><tr><th>' + _thDay + '</th><th>' + S.total + ' (IQD)</th></tr></thead><tbody>';
         for (var d = 1; d <= daysInM; d++) {
             var dTotal = dayTotals[d] || 0;
             var cls = dTotal > 0 ? 'day-sales' : 'day-sales zero';
@@ -1448,11 +1453,7 @@ function loadCashier() {
     var orderCountBadge = '<span class="cashier-order-count" id="cashierOrderCount">0</span>';
     adminContent.innerHTML =
         '<div class="cashier-layout">' +
-            '<div class="cashier-products">' +
-                '<div class="cashier-category-bar" id="cashierCatBar"></div>' +
-                '<div class="cashier-grid" id="cashierGrid"><div class="loading">Loading...</div></div>' +
-            '</div>' +
-            '<div class="cashier-order" id="cashierOrderPanel">' +
+            '<aside class="cashier-order" id="cashierOrderPanel">' +
                 '<div class="cashier-order-header">' +
                     '<h3>' + S.currentOrder + orderCountBadge + '</h3>' +
                     '<div class="cashier-order-header-actions">' +
@@ -1465,12 +1466,16 @@ function loadCashier() {
                 '</div>' +
                 '<div class="cashier-order-footer">' +
                     '<div class="cashier-total-row"><span>' + S.total + '</span><span class="cashier-total-amount" id="cashierTotal">0 IQD</span></div>' +
-                    '<div class="cashier-buttons">' +
-                        '<button class="btn-print" id="printCashierBtn">' + S.print + '</button>' +
+                    '<div class="cashier-actions">' +
+                        '<button class="btn-print" id="printBtn">🖨️ ' + (S.printReceipt || S.print || 'Print') + '</button>' +
                         '<button class="btn-pay" id="payBtn">' + S.payNow + '</button>' +
                     '</div>' +
                 '</div>' +
-            '</div>' +
+            '</aside>' +
+            '<section class="cashier-products">' +
+                '<div class="cashier-categories" id="cashierCatBar"></div>' +
+                '<div class="cashier-grid" id="cashierGrid"><div class="loading">Loading...</div></div>' +
+            '</section>' +
         '</div>';
 
     loadCashierItems();
@@ -1488,11 +1493,6 @@ function wireCashierOrderToggle() {
         panel.classList.toggle('collapsed', collapsed);
         toggle.textContent = collapsed ? '▼' : '▲';
     });
-    if (window.innerWidth <= 768) {
-        collapsed = true;
-        panel.classList.add('collapsed');
-        toggle.textContent = '▼';
-    }
 }
 
 function loadCashierItems() {
@@ -1603,36 +1603,39 @@ function wireCashierEvents() {
             if (orderItems.length === 0) { alert(S.addFirst); return; }
             var total = orderItems.reduce(function (s, i) { return s + i.price * i.quantity; }, 0);
             
-            // Save to income collection for dashboard stats
-            db.collection('income').add({
-                tableNumber: 'cashier',
-                amount: total,
-                items: orderItems.map(function (i) { return { name: i.name, price: i.price, quantity: i.quantity }; }),
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                createdBy: (window.auth && auth.currentUser) ? auth.currentUser.email : 'admin'
-            }).then(function() {
-                // Also save to completedOrders for order history
-                var now = new Date();
-                return db.collection('completedOrders').add({
-                    tableNumber: 0,
-                    orderId: null,
-                    orders: [{
-                        id: 'cashier-' + Date.now(),
-                        items: orderItems.map(function (i) { return { name: i.name, price: i.price, quantity: i.quantity }; }),
-                        extras: [],
-                        status: 'completed',
-                        createdAt: now.toISOString(),
-                        notes: 'Cashier sale'
-                    }],
-                    totalPrice: total,
-                    totalItems: orderItems.reduce(function (s, i) { return s + i.quantity; }, 0),
-                    completedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    completedDate: new Date().toISOString().split('T')[0],
-                    completedTime: new Date().toLocaleTimeString(),
-                    completedMonth: new Date().toLocaleString('default', { month: 'long' }),
-                    completedYear: new Date().getFullYear(),
-                    paymentCompletionTime: new Date().toISOString()
-                });
+            var now = new Date();
+            var completedOrderData = {
+                tableNumber: 0,
+                orderId: null,
+                orders: [{
+                    id: 'cashier-' + Date.now(),
+                    items: orderItems.map(function (i) { return { name: i.name, price: i.price, quantity: i.quantity }; }),
+                    extras: [],
+                    status: 'completed',
+                    createdAt: now.toISOString(),
+                    notes: 'Cashier sale'
+                }],
+                totalPrice: total,
+                totalItems: orderItems.reduce(function (s, i) { return s + i.quantity; }, 0),
+                completedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                completedDate: now.toISOString().split('T')[0],
+                completedTime: now.toLocaleTimeString(),
+                completedMonth: now.getMonth(),
+                completedYear: now.getFullYear(),
+                paymentCompletionTime: now.toISOString()
+            };
+
+            // Save to completedOrders using offlineDB wrapper for consistency
+            offlineDB('completedOrders', 'add', completedOrderData).then(function() {
+                // Also save to income collection for dashboard stats
+                var incomeData = {
+                    tableNumber: 'cashier',
+                    amount: total,
+                    items: orderItems.map(function (i) { return { name: i.name, price: i.price, quantity: i.quantity }; }),
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdBy: (window.auth && auth.currentUser) ? auth.currentUser.email : 'admin'
+                };
+                return offlineDB('income', 'add', incomeData);
             }).then(function () {
                 alert(S.paymentSuccess + total.toLocaleString() + ' IQD');
                 orderItems.length = 0;
@@ -1641,7 +1644,7 @@ function wireCashierEvents() {
         });
     }
 
-    var printBtn = document.getElementById('printCashierBtn');
+    var printBtn = document.getElementById('printBtn');
     if (printBtn) {
         printBtn.addEventListener('click', function () {
             if (orderItems.length === 0) { alert(S.addFirst); return; }
@@ -1781,25 +1784,575 @@ function updateOrderDisplay() {
     });
 }
 
+/* ============ EXPENSES ============ */
+
+var _expensesCache = [];
+
+function expensesT() {
+    var lang = localStorage.getItem('selectedLang') || 'ku';
+    var D = {
+        ku: {
+            expenses: 'خەرجیەکان', addExpense: 'زیادکردنی خەرجی', editExpense: 'دەستکاری خەرجی',
+            todayExpenses: 'خەرجی ئەمڕۆ', monthlyExpenses: 'خەرجی ئەم مانگە', total: 'کۆی گشتی',
+            totalExpenses: 'کۆی خەرجی', expenseName: 'ناوی خەرجی', expensePrice: 'نرخ (IQD)',
+            expenseDate: 'بەروار', expenseTime: 'کات', save: 'پاشەکەوتکردن', cancel: 'پاشگەزبوونەوە',
+            noExpenses: 'هیچ خەرجیەک نییە', fillAll: 'تکایە هەموو خانەکان پڕبکەرەوە',
+            deleteConfirm: 'دڵنیایت لە سڕینەوەی ئەم خەرجیە؟', saved: 'خەرجی پاشەکەوت کرا!',
+            deleted: 'خەرجی سڕایەوە!', edit: 'دەستکاری', netProfit: 'قازانجی ڕوت', errorPrefix: 'هەڵە: ',
+            water: 'ئاو', milk: 'شیر', coffee: 'قاوە', electric: 'کارەبا', gas: 'غاز',
+            rent: 'کرێ', salary: 'مووچە', other: 'هیتر',
+            months: ['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەمووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم']
+        },
+        ar: {
+            expenses: 'المصروفات', addExpense: 'إضافة مصروف', editExpense: 'تعديل المصروف',
+            todayExpenses: 'مصروف اليوم', monthlyExpenses: 'مصروف الشهر', total: 'الإجمالي',
+            totalExpenses: 'إجمالي المصروفات', expenseName: 'اسم المصروف', expensePrice: 'السعر (IQD)',
+            expenseDate: 'التاريخ', expenseTime: 'الوقت', save: 'حفظ', cancel: 'إلغاء',
+            noExpenses: 'لا توجد مصروفات', fillAll: 'يرجى ملء جميع الحقول',
+            deleteConfirm: 'هل أنت متأكد من حذف هذا المصروف؟', saved: 'تم حفظ المصروف!',
+            deleted: 'تم حذف المصروف!', edit: 'تعديل', netProfit: 'صافي الربح', errorPrefix: 'خطأ: ',
+            water: 'ماء', milk: 'حليب', coffee: 'قهوة', electric: 'كهرباء', gas: 'غاز',
+            rent: 'إيجار', salary: 'راتب', other: 'أخرى',
+            months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+        },
+        en: {
+            expenses: 'Expenses', addExpense: 'Add Expense', editExpense: 'Edit Expense',
+            todayExpenses: 'Today Expenses', monthlyExpenses: 'Monthly Expenses', total: 'Total',
+            totalExpenses: 'Total Expenses', expenseName: 'Expense Name', expensePrice: 'Price (IQD)',
+            expenseDate: 'Date', expenseTime: 'Time', save: 'Save', cancel: 'Cancel',
+            noExpenses: 'No expenses yet', fillAll: 'Please fill in all fields',
+            deleteConfirm: 'Are you sure you want to delete this expense?', saved: 'Expense saved!',
+            deleted: 'Expense deleted!', edit: 'Edit', netProfit: 'Net Profit', errorPrefix: 'Error: ',
+            water: 'Water', milk: 'Milk', coffee: 'Coffee', electric: 'Electricity', gas: 'Gas',
+            rent: 'Rent', salary: 'Salary', other: 'Other',
+            months: ['January','February','March','April','May','June','July','August','September','October','November','December']
+        }
+    };
+    return D[lang] || D.en;
+}
+
+function _expDateKey(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function expenseMs(e) {
+    if (!e) return 0;
+    if (e.timestamp && typeof e.timestamp.toDate === 'function') return e.timestamp.toDate().getTime();
+    if (e.timestampSeconds) return e.timestampSeconds * 1000;
+    if (e.date) { var t = new Date(e.date + 'T' + (e.time || '00:00')); if (!isNaN(t.getTime())) return t.getTime(); }
+    return 0;
+}
+
+function fetchExpenses(cb) {
+    if (!window.db) { cb(_expensesCache); return; }
+    db.collection('expenses').get().then(function (snap) {
+        _expensesCache = [];
+        snap.forEach(function (doc) { var d = doc.data(); d.id = doc.id; _expensesCache.push(d); });
+        cb(_expensesCache);
+    }).catch(function (err) { console.error('Expenses fetch error:', err); cb(_expensesCache); });
+}
+
+function loadExpenses() {
+    var E = expensesT();
+    var adminContent = document.getElementById('adminContent');
+    if (!adminContent) return;
+    var now = new Date();
+    var currentMonth = now.getMonth();
+    var monthsHtml = '';
+    for (var m = 0; m < 12; m++) {
+        monthsHtml += '<option value="' + m + '"' + (m === currentMonth ? ' selected' : '') + '>' + (m + 1) + ' — ' + E.months[m] + ' ' + now.getFullYear() + '</option>';
+    }
+    adminContent.innerHTML =
+        '<div class="expenses-page">' +
+            '<div class="expenses-header">' +
+                '<div class="expenses-header-title"><h2>📉 ' + E.expenses + '</h2></div>' +
+                '<div class="expenses-header-actions">' +
+                    '<div class="month-selector"><select id="expensesMonthSelect">' + monthsHtml + '</select></div>' +
+                    '<button class="btn-primary" id="addExpenseBtn">+ ' + E.addExpense + '</button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="expenses-stats">' +
+                '<div class="expense-stat-card expense-stat--today"><div class="expense-stat-icon">📅</div><div class="expense-stat-info"><span class="expense-stat-label">' + E.todayExpenses + '</span><span class="expense-stat-value" id="expTodayTotal">0 IQD</span></div></div>' +
+                '<div class="expense-stat-card expense-stat--month"><div class="expense-stat-icon">📊</div><div class="expense-stat-info"><span class="expense-stat-label">' + E.monthlyExpenses + '</span><span class="expense-stat-value" id="expMonthTotal">0 IQD</span></div></div>' +
+                '<div class="expense-stat-card expense-stat--count"><div class="expense-stat-icon">📋</div><div class="expense-stat-info"><span class="expense-stat-label">' + E.total + '</span><span class="expense-stat-value" id="expCount">0</span></div></div>' +
+            '</div>' +
+            '<div class="expenses-table-container"><div id="expensesList"></div></div>' +
+        '</div>' +
+        '<div id="expenseModal" class="modal-overlay">' +
+            '<div class="modal expense-modal">' +
+                '<div class="modal-content">' +
+                    '<span class="modal-close" id="expenseModalClose">&times;</span>' +
+                    '<h2 id="expenseModalTitle">' + E.addExpense + '</h2>' +
+                    '<form id="expenseForm" novalidate>' +
+                        '<div class="form-group">' +
+                            '<label>' + E.expenseName + '</label>' +
+                            '<input type="text" id="expenseName" list="expenseSuggestions" autocomplete="off">' +
+                            '<datalist id="expenseSuggestions">' +
+                                '<option value="' + E.water + '"><option value="' + E.milk + '"><option value="' + E.coffee + '"><option value="' + E.electric + '"><option value="' + E.gas + '"><option value="' + E.rent + '"><option value="' + E.salary + '"><option value="' + E.other + '">' +
+                            '</datalist>' +
+                        '</div>' +
+                        '<div class="form-row">' +
+                            '<div class="form-group"><label>' + E.expensePrice + '</label><input type="text" inputmode="decimal" id="expensePrice" min="0" autocomplete="off"></div>' +
+                            '<div class="form-group"><label>' + E.expenseDate + '</label><input type="date" id="expenseDate"></div>' +
+                        '</div>' +
+                        '<div class="form-group"><label>' + E.expenseTime + '</label><input type="time" id="expenseTime"></div>' +
+                        '<button type="button" class="btn-primary" id="saveExpenseBtn">' + E.save + '</button>' +
+                        '<button type="button" class="btn-secondary" id="cancelExpenseBtn" style="margin-left:8px;">' + E.cancel + '</button>' +
+                        '<input type="hidden" id="expenseId" value="">' +
+                    '</form>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+
+    var monthSelect = document.getElementById('expensesMonthSelect');
+    if (monthSelect) monthSelect.addEventListener('change', function () { renderExpensesUI(parseInt(this.value, 10)); });
+
+    var addBtn = document.getElementById('addExpenseBtn');
+    if (addBtn) addBtn.addEventListener('click', function () {
+        document.getElementById('expenseModalTitle').textContent = E.addExpense;
+        document.getElementById('expenseForm').reset();
+        document.getElementById('expenseId').value = '';
+        document.getElementById('expenseDate').value = _expDateKey(new Date());
+        document.getElementById('expenseTime').value = new Date().toTimeString().slice(0, 5);
+        document.getElementById('expenseModal').classList.add('active');
+    });
+
+    var closeBtn = document.getElementById('expenseModalClose');
+    if (closeBtn) closeBtn.addEventListener('click', function () { document.getElementById('expenseModal').classList.remove('active'); });
+    var cancelBtn = document.getElementById('cancelExpenseBtn');
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { document.getElementById('expenseModal').classList.remove('active'); });
+
+    function triggerSaveExpense() {
+        try { saveExpense(); } catch (err) { console.error('saveExpense error:', err); alert(E.errorPrefix + (err && err.message ? err.message : '')); }
+    }
+    var form = document.getElementById('expenseForm');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); triggerSaveExpense(); });
+    var saveExpenseBtn = document.getElementById('saveExpenseBtn');
+    if (saveExpenseBtn) saveExpenseBtn.addEventListener('click', function (e) { e.preventDefault(); triggerSaveExpense(); });
+
+    fetchExpenses(function () { renderExpensesUI(currentMonth); });
+}
+
+function renderExpensesUI(month) {
+    if (month === undefined || month === null) month = new Date().getMonth();
+    var year = new Date().getFullYear();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var tomorrowMs = today.getTime() + 86400000;
+    var todayTotal = 0, monthTotal = 0, monthItems = [];
+    _expensesCache.forEach(function (e) {
+        var ms = expenseMs(e); if (!ms) return;
+        var d = new Date(ms);
+        if (ms >= today.getTime() && ms < tomorrowMs) todayTotal += e.price || 0;
+        if (d.getMonth() === month && d.getFullYear() === year) { monthTotal += e.price || 0; monthItems.push(e); }
+    });
+    var el = document.getElementById('expTodayTotal'); if (el) el.textContent = todayTotal.toLocaleString() + ' IQD';
+    var elM = document.getElementById('expMonthTotal'); if (elM) elM.textContent = monthTotal.toLocaleString() + ' IQD';
+    var elC = document.getElementById('expCount'); if (elC) elC.textContent = monthItems.length.toString();
+    monthItems.sort(function (a, b) { return expenseMs(b) - expenseMs(a); });
+    renderExpensesList(month, monthItems);
+}
+
+function renderExpensesList(month, items) {
+    var list = document.getElementById('expensesList');
+    if (!list) return;
+    var E = expensesT();
+    if (!items || items.length === 0) {
+        list.innerHTML = '<div class="expenses-empty"><div class="expenses-empty-icon">📭</div><p>' + E.noExpenses + '</p></div>';
+        return;
+    }
+    var now = new Date();
+    var isCurrentMonth = month === now.getMonth() && now.getFullYear() === new Date().getFullYear();
+    var todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    var todayStartMs = todayStart.getTime();
+    var tomorrowMs = todayStartMs + 86400000;
+    var todayItems = isCurrentMonth ? items.filter(function (e) { var ms = expenseMs(e); return ms >= todayStartMs && ms < tomorrowMs; }) : [];
+    var todayIds = {};
+    todayItems.forEach(function (e) { todayIds[e.id] = true; });
+    var monthRest = isCurrentMonth ? items.filter(function (e) { return !todayIds[e.id]; }) : items;
+
+    function buildRows(listItems) {
+        var total = 0, rows = '';
+        listItems.forEach(function (item) {
+            total += (item.price || 0);
+            var ms = expenseMs(item);
+            var dateObj = ms ? new Date(ms) : null;
+            var dateStr = dateObj ? dateObj.toLocaleDateString() : (item.date || '—');
+            var timeStr = dateObj ? dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (item.time || '');
+            rows += '<tr class="expense-row">' +
+                '<td class="expense-cell expense-cell--name"><span class="expense-name">' + (item.name || '—') + '</span></td>' +
+                '<td class="expense-cell expense-cell--price"><span class="expense-price">' + (item.price || 0).toLocaleString() + ' IQD</span></td>' +
+                '<td class="expense-cell expense-cell--date"><span class="expense-date">' + dateStr + '</span><span class="expense-time">' + timeStr + '</span></td>' +
+                '<td class="expense-cell expense-cell--actions">' +
+                    '<button type="button" class="btn-primary btn-sm edit-expense" data-id="' + item.id + '" title="' + E.edit + '">✎</button> ' +
+                    '<button type="button" class="btn-danger btn-sm delete-expense" data-id="' + item.id + '">✕</button>' +
+                '</td>' +
+            '</tr>';
+        });
+        return { rows: rows, total: total };
+    }
+    function buildTable(title, listItems) {
+        if (!listItems.length) return '';
+        var built = buildRows(listItems);
+        return (title ? '<h3 class="expenses-day-heading">' + title + '</h3>' : '') +
+            '<div class="expenses-table-wrapper"><table class="expenses-table">' +
+                '<thead><tr><th>' + E.expenseName + '</th><th>' + E.expensePrice + '</th><th>' + E.expenseDate + '</th><th></th></tr></thead>' +
+                '<tbody>' + built.rows + '</tbody>' +
+                '<tfoot><tr><td colspan="4" class="expense-total-cell"><span class="expense-total-label">' + E.totalExpenses + ':</span><span class="expense-total-value">' + built.total.toLocaleString() + ' IQD</span></td></tr></tfoot>' +
+            '</table></div>';
+    }
+    var html = '';
+    if (todayItems.length) html += buildTable(E.todayExpenses, todayItems);
+    if (monthRest.length) html += buildTable(todayItems.length ? E.monthlyExpenses : '', monthRest);
+    if (!html) {
+        list.innerHTML = '<div class="expenses-empty"><div class="expenses-empty-icon">📭</div><p>' + E.noExpenses + '</p></div>';
+        return;
+    }
+    list.innerHTML = html;
+    list.querySelectorAll('.edit-expense').forEach(function (btn) { btn.addEventListener('click', function () { editExpense(this.getAttribute('data-id')); }); });
+    list.querySelectorAll('.delete-expense').forEach(function (btn) { btn.addEventListener('click', function () { deleteExpense(this.getAttribute('data-id')); }); });
+}
+
+function saveExpense() {
+    var E = expensesT();
+    var name = document.getElementById('expenseName').value.trim();
+    var price = document.getElementById('expensePrice').value.trim();
+    var date = document.getElementById('expenseDate').value;
+    var time = document.getElementById('expenseTime').value;
+    if (!name || !price || !date || !time) { alert(E.fillAll); return; }
+    var dateTime = new Date(date + 'T' + time);
+    if (isNaN(dateTime.getTime())) { alert(E.fillAll); return; }
+    var expenseId = document.getElementById('expenseId').value;
+    var expenseMonth = dateTime.getMonth();
+    var monthSelect = document.getElementById('expensesMonthSelect');
+    if (monthSelect) monthSelect.value = String(expenseMonth);
+    var base = { name: name, price: parseFloat(price) || 0, date: date, time: time, timestampSeconds: Math.floor(dateTime.getTime() / 1000) };
+    var modal = document.getElementById('expenseModal');
+
+    if (!window.db) {
+        if (expenseId) {
+            for (var i = 0; i < _expensesCache.length; i++) { if (_expensesCache[i].id === expenseId) { _expensesCache[i] = Object.assign({}, _expensesCache[i], base); } }
+        } else { _expensesCache.push(Object.assign({ id: 'local-' + Date.now() }, base)); }
+        if (modal) modal.classList.remove('active');
+        renderExpensesUI(expenseMonth);
+        refreshDashboardExpenses();
+        alert(E.saved);
+        return;
+    }
+
+    var fsData = Object.assign({}, base, {
+        timestamp: firebase.firestore.Timestamp.fromDate(dateTime),
+        updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    var isServerUpdate = expenseId && String(expenseId).indexOf('local-') !== 0;
+    var promise;
+    if (isServerUpdate) { promise = db.collection('expenses').doc(expenseId).update(fsData); }
+    else { fsData.created_at = firebase.firestore.FieldValue.serverTimestamp(); promise = db.collection('expenses').add(fsData); }
+    promise.then(function () {
+        if (modal) modal.classList.remove('active');
+        alert(E.saved);
+        fetchExpenses(function () { renderExpensesUI(expenseMonth); refreshDashboardExpenses(); });
+    }).catch(function (err) { console.error('Expense save error:', err); alert(E.errorPrefix + err.message); });
+}
+
+function editExpense(expenseId) {
+    var E = expensesT();
+    var expense = null;
+    for (var i = 0; i < _expensesCache.length; i++) { if (_expensesCache[i].id === expenseId) { expense = _expensesCache[i]; break; } }
+    if (!expense) return;
+    document.getElementById('expenseModalTitle').textContent = E.editExpense;
+    document.getElementById('expenseId').value = expense.id;
+    document.getElementById('expenseName').value = expense.name || '';
+    document.getElementById('expensePrice').value = expense.price != null ? expense.price : '';
+    var dateVal = expense.date || '', timeVal = expense.time || '';
+    if (!dateVal || !timeVal) {
+        var ms = expenseMs(expense);
+        if (ms) { var d = new Date(ms); dateVal = _expDateKey(d); timeVal = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    }
+    document.getElementById('expenseDate').value = dateVal;
+    document.getElementById('expenseTime').value = timeVal;
+    document.getElementById('expenseModal').classList.add('active');
+}
+
+function deleteExpense(expenseId) {
+    var E = expensesT();
+    if (!confirm(E.deleteConfirm)) return;
+    var monthSelect = document.getElementById('expensesMonthSelect');
+    var month = monthSelect ? parseInt(monthSelect.value, 10) : new Date().getMonth();
+    if (!window.db || String(expenseId).indexOf('local-') === 0) {
+        _expensesCache = _expensesCache.filter(function (e) { return e.id !== expenseId; });
+        renderExpensesUI(month); refreshDashboardExpenses(); alert(E.deleted); return;
+    }
+    db.collection('expenses').doc(expenseId).delete().then(function () {
+        _expensesCache = _expensesCache.filter(function (e) { return e.id !== expenseId; });
+        renderExpensesUI(month); refreshDashboardExpenses(); alert(E.deleted);
+    }).catch(function (err) { console.error('Expense delete error:', err); alert(E.errorPrefix + err.message); });
+}
+
+function updateDashboardExpenses(month, year, monthlySales) {
+    var expEl = document.getElementById('dashMonthlyExpenses');
+    var netEl = document.getElementById('dashNetProfit');
+    if (!expEl && !netEl) return;
+    window._dashMonthlySales = monthlySales || 0;
+    var apply = function (list) {
+        var totalExp = 0;
+        list.forEach(function (e) { var ms = expenseMs(e); if (!ms) return; var d = new Date(ms); if (d.getMonth() === month && d.getFullYear() === year) totalExp += e.price || 0; });
+        if (expEl) expEl.textContent = totalExp.toLocaleString() + ' IQD';
+        if (netEl) netEl.textContent = ((window._dashMonthlySales || 0) - totalExp).toLocaleString() + ' IQD';
+    };
+    if (_expensesCache.length) apply(_expensesCache);
+    fetchExpenses(apply);
+}
+
+function refreshDashboardExpenses() {
+    if (!document.getElementById('dashMonthlyExpenses')) return;
+    var sel = document.getElementById('dashboardMonthSelect');
+    var month = sel ? parseInt(sel.value, 10) : new Date().getMonth();
+    updateDashboardExpenses(month, new Date().getFullYear(), window._dashMonthlySales || 0);
+}
+
 /* ============ SETTINGS ============ */
+
+// Current in-progress cafe hours (canonical 24h "HH:MM")
+var _cafeTimeValues = { cafeOpenTime: '08:00', cafeCloseTime: '02:00' };
+var _cafeSaveTimer = null;
+
+function adminLang() {
+    return localStorage.getItem('selectedLang') || 'ku';
+}
+
+function buildCafeTimePickerHtml(key) {
+    return '' +
+    '<div class="cafe-time-field" data-time-key="' + key + '" style="position:relative;">' +
+        '<button type="button" id="' + key + 'Btn" class="cafe-time-btn" style="width:100%;text-align:start;background:var(--bg-dark,#1e1e1e);border:1px solid var(--border-color,rgba(212,175,55,0.2));color:var(--text-primary,#fff);padding:10px 12px;border-radius:8px;cursor:pointer;font-size:1rem;">--:-- --</button>' +
+        '<div id="' + key + 'Dropdown" class="cafe-time-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;background:#1e1e1e;border:1px solid rgba(212,175,55,0.35);border-radius:10px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,0.55);">' +
+            '<div style="display:flex;gap:8px;">' +
+                '<select id="' + key + 'Hour" style="flex:1;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:8px;"></select>' +
+                '<select id="' + key + 'Minute" style="flex:1;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:8px;"></select>' +
+                '<select id="' + key + 'Period" style="flex:1;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:8px;"></select>' +
+            '</div>' +
+            '<button type="button" id="' + key + 'Apply" style="margin-top:10px;width:100%;background:linear-gradient(135deg,#D4AF37,#B8910C);color:#000;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">جێبەجێکردن</button>' +
+        '</div>' +
+    '</div>';
+}
+
+function populateCafeTimeSelects(key) {
+    var lang = adminLang();
+    var S = (window.i18n && window.i18n[lang]) ? window.i18n[lang] : (window.i18n ? window.i18n.en : { timeAm: 'AM', timePm: 'PM' });
+    var toDigits = window.toLocaleDigits || function (v) { return String(v); };
+
+    var hourSel = document.getElementById(key + 'Hour');
+    var minSel = document.getElementById(key + 'Minute');
+    var perSel = document.getElementById(key + 'Period');
+    if (!hourSel || !minSel || !perSel) return;
+
+    var hourHtml = '';
+    for (var h = 1; h <= 12; h++) {
+        hourHtml += '<option value="' + h + '">' + toDigits(h, lang) + '</option>';
+    }
+    hourSel.innerHTML = hourHtml;
+
+    var minHtml = '';
+    for (var m = 0; m < 60; m += 5) {
+        var mm = String(m).padStart(2, '0');
+        minHtml += '<option value="' + mm + '">' + toDigits(mm, lang) + '</option>';
+    }
+    minSel.innerHTML = minHtml;
+
+    perSel.innerHTML =
+        '<option value="am">' + (S.timeAm || 'AM') + '</option>' +
+        '<option value="pm">' + (S.timePm || 'PM') + '</option>';
+}
+
+function syncCafeTimeSelects(key) {
+    var normalized = window.normalizeCafeTimeValue ? window.normalizeCafeTimeValue(_cafeTimeValues[key], '08:00') : _cafeTimeValues[key];
+    var parts = normalized.split(':');
+    var hour24 = parseInt(parts[0], 10);
+    var minute = parseInt(parts[1], 10);
+    var isPm = hour24 >= 12;
+    var hour12 = hour24 % 12 || 12;
+    var roundedMin = String(Math.round(minute / 5) * 5 % 60).padStart(2, '0');
+
+    var hourSel = document.getElementById(key + 'Hour');
+    var minSel = document.getElementById(key + 'Minute');
+    var perSel = document.getElementById(key + 'Period');
+    if (hourSel) hourSel.value = String(hour12);
+    if (minSel) minSel.value = roundedMin;
+    if (perSel) perSel.value = isPm ? 'pm' : 'am';
+}
+
+function renderCafeTimeButton(key) {
+    var btn = document.getElementById(key + 'Btn');
+    if (!btn) return;
+    var lang = adminLang();
+    btn.textContent = window.formatCafeTimeForDisplay ? window.formatCafeTimeForDisplay(_cafeTimeValues[key], lang) : _cafeTimeValues[key];
+}
+
+function wireCafeTimePicker(key) {
+    var btn = document.getElementById(key + 'Btn');
+    var dropdown = document.getElementById(key + 'Dropdown');
+    var applyBtn = document.getElementById(key + 'Apply');
+    if (!btn || !dropdown || !applyBtn) return;
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = dropdown.style.display !== 'none';
+        document.querySelectorAll('.cafe-time-dropdown').forEach(function (d) { d.style.display = 'none'; });
+        if (!isOpen) {
+            syncCafeTimeSelects(key);
+            dropdown.style.display = 'block';
+        }
+    });
+
+    dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    applyBtn.addEventListener('click', function () {
+        var hour12 = parseInt(document.getElementById(key + 'Hour').value, 10);
+        var minute = parseInt(document.getElementById(key + 'Minute').value, 10);
+        var period = document.getElementById(key + 'Period').value;
+        var hour24 = hour12 % 12;
+        if (period === 'pm') hour24 += 12;
+        _cafeTimeValues[key] = String(hour24).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+        renderCafeTimeButton(key);
+        dropdown.style.display = 'none';
+        queueCafeSettingsSave();
+    });
+}
+
+function closeAllCafeTimeDropdowns() {
+    document.querySelectorAll('.cafe-time-dropdown').forEach(function (d) { d.style.display = 'none'; });
+}
+
+function initCafeSettingsForm() {
+    var db = firebase.firestore();
+    _cafeTimeValues = { cafeOpenTime: '08:00', cafeCloseTime: '02:00' };
+
+    ['cafeOpenTime', 'cafeCloseTime'].forEach(function (key) {
+        populateCafeTimeSelects(key);
+        wireCafeTimePicker(key);
+        renderCafeTimeButton(key);
+    });
+
+    if (!initCafeSettingsForm._outsideHandler) {
+        initCafeSettingsForm._outsideHandler = true;
+        document.addEventListener('click', closeAllCafeTimeDropdowns);
+    }
+
+    db.collection('settings').doc('cafe').get().then(function (doc) {
+        var data = doc.exists ? (doc.data() || {}) : {};
+        setCafeInput('cafeName', data.cafeName);
+        setCafeInput('cafeWhatsappInput', data.whatsappPhone);
+        setCafeInput('cafeLocationUrlInput', data.cafeLocationUrl);
+        setCafeInput('cafeLocationLabelInput', data.cafeLocationLabel);
+        setCafeInput('cafeInstagramInput', data.cafeInstagram);
+        setCafeInput('cafeTiktokInput', data.cafeTiktok);
+        setCafeInput('cafeSnapchatInput', data.cafeSnapchat);
+        if (data.cafeOpenTime) _cafeTimeValues.cafeOpenTime = window.normalizeCafeTimeValue(data.cafeOpenTime, '08:00');
+        if (data.cafeCloseTime) _cafeTimeValues.cafeCloseTime = window.normalizeCafeTimeValue(data.cafeCloseTime, '02:00');
+        renderCafeTimeButton('cafeOpenTime');
+        renderCafeTimeButton('cafeCloseTime');
+    }).catch(function (err) {
+        console.warn('Error loading cafe settings:', err && err.message);
+    });
+
+    ['cafeName', 'cafeWhatsappInput', 'cafeLocationUrlInput', 'cafeLocationLabelInput', 'cafeInstagramInput', 'cafeTiktokInput', 'cafeSnapchatInput'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', queueCafeSettingsSave);
+    });
+}
+
+function setCafeInput(id, val) {
+    var el = document.getElementById(id);
+    if (el && val != null) el.value = val;
+}
+
+function getCafeInputVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+}
+
+function queueCafeSettingsSave() {
+    var statusEl = document.getElementById('cafeSettingsSaveStatus');
+    if (statusEl) { statusEl.style.color = '#888'; statusEl.textContent = '…'; }
+    if (_cafeSaveTimer) clearTimeout(_cafeSaveTimer);
+    _cafeSaveTimer = setTimeout(saveCafeSettings, 500);
+}
+
+function saveCafeSettings() {
+    var db = firebase.firestore();
+    var payload = {
+        cafeName: getCafeInputVal('cafeName'),
+        whatsappPhone: getCafeInputVal('cafeWhatsappInput'),
+        cafeLocationUrl: getCafeInputVal('cafeLocationUrlInput'),
+        cafeLocationLabel: getCafeInputVal('cafeLocationLabelInput'),
+        cafeOpenTime: _cafeTimeValues.cafeOpenTime,
+        cafeCloseTime: _cafeTimeValues.cafeCloseTime,
+        cafeInstagram: getCafeInputVal('cafeInstagramInput'),
+        cafeTiktok: getCafeInputVal('cafeTiktokInput'),
+        cafeSnapchat: getCafeInputVal('cafeSnapchatInput'),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    var statusEl = document.getElementById('cafeSettingsSaveStatus');
+    db.collection('settings').doc('cafe').set(payload, { merge: true }).then(function () {
+        if (statusEl) { statusEl.style.color = '#4CAF50'; statusEl.textContent = '✓ Saved'; }
+    }).catch(function (err) {
+        if (statusEl) { statusEl.style.color = '#F44336'; statusEl.textContent = '✕ ' + (err && err.message ? err.message : 'Save failed'); }
+    });
+}
 
 function loadSettings() {
     var S = window.i18n ? (window.i18n[localStorage.getItem('selectedLang') || 'ku'] || window.i18n.en) : { loading: 'Loading', sectionNotFound: 'Section not found', errorLoadingSection: 'Error loading section: ' };
     var adminContent = document.getElementById('adminContent');
+    var _sLang = localStorage.getItem('selectedLang') || 'ku';
+    var _settingsT = {
+        ku: {
+            settings: 'ڕێکخستنەکان', cafeName: 'ناوی کافێ', contactNumber: 'ژمارەی پەیوەندی / واتساپ',
+            locationUrl: 'لینکی شوێن (گووگڵ ماپس)', locationLabel: 'ناونیشانی شوێن', currency: 'دراو',
+            hours: 'کاتەکانی کردنەوە و داخستن', openTime: 'کردنەوە', closeTime: 'داخستن',
+            socialLinks: 'لینکی سۆشیاڵ میدیا', socialHint: 'تەنها ئەگەر لینک دابنرێت لە مێنوو دەردەکەوێت.',
+            instagram: 'لینکی ئینستاگرام', tiktok: 'لینکی تیک تۆک', snapchat: 'لینکی سنابچات',
+            cafeStatus: 'دۆخی کافێ', cafeStatusHint: 'کردنەوە/داخستنی کافێ بگۆڕە. ئەمە دوگمەی زانیاری لە مێنوو نوێ دەکاتەوە.',
+            cafeIsOpen: 'کافێ کراوەیە', cafeIsClosed: 'کافێ داخراوە', statusUpdated: 'دۆخی کافێ نوێکرایەوە! لە مێنوو دەردەکەوێت.', statusError: 'هەڵە لە نوێکردنەوەی دۆخ: ', themeColor: 'ڕەنگی ڕووکار', themeHint: 'ڕەنگێک هەڵبژێرە بۆ گۆڕینی ڕووکاری داشبۆرد',
+            resetSystem: 'ڕێستکردنەوەی سیستەم', resetHint: 'هەموو داواکاری و داهات و فرۆشتنەکان بسڕەوە بۆ دەستپێکردنەوە. ئایتم و بەشەکان دەمێننەوە.',
+            resetAllData: 'سڕینەوەی هەموو داتاکان', saveSettings: 'پاشەکەوتکردن'
+        },
+        ar: {
+            settings: 'الإعدادات', cafeName: 'اسم المقهى', contactNumber: 'رقم الاتصال / واتساب',
+            locationUrl: 'رابط الموقع (خرائط جوجل)', locationLabel: 'عنوان الموقع', currency: 'العملة',
+            hours: 'ساعات الفتح والإغلاق', openTime: 'الفتح', closeTime: 'الإغلاق',
+            socialLinks: 'روابط التواصل الاجتماعي', socialHint: 'تظهر في المنيو فقط عند إضافة رابط.',
+            instagram: 'رابط انستغرام', tiktok: 'رابط تيك توك', snapchat: 'رابط سناب شات',
+            cafeStatus: 'حالة المقهى', cafeStatusHint: 'تبديل حالة فتح/إغلاق المقهى. سيحدّث زر المعلومات في المنيو.',
+            cafeIsOpen: 'المقهى مفتوح', cafeIsClosed: 'المقهى مغلق', statusUpdated: 'تم تحديث حالة المقهى! ستظهر في المنيو.', statusError: 'خطأ في تحديث الحالة: ', themeColor: 'لون الواجهة', themeHint: 'اختر لوناً لتغيير مظهر لوحة التحكم بالكامل',
+            resetSystem: 'إعادة تعيين النظام', resetHint: 'امسح كل الطلبات والدخل والمبيعات للبدء من جديد. تبقى العناصر والفئات.',
+            resetAllData: 'حذف كل البيانات', saveSettings: 'حفظ الإعدادات'
+        },
+        en: {
+            settings: 'Settings', cafeName: 'Cafe Name', contactNumber: 'Call / WhatsApp Number',
+            locationUrl: 'Location (Google Maps URL)', locationLabel: 'Location Label', currency: 'Currency',
+            hours: 'Opening & Closing Hours', openTime: 'Open', closeTime: 'Close',
+            socialLinks: 'Social Links', socialHint: 'Shown on the menu info panel only when a link is set.',
+            instagram: 'Instagram URL', tiktok: 'TikTok URL', snapchat: 'Snapchat URL',
+            cafeStatus: 'Cafe Status', cafeStatusHint: 'Toggle cafe open/closed status. This updates the info button in the menu.',
+            cafeIsOpen: 'Cafe is Open', cafeIsClosed: 'Cafe is Closed', statusUpdated: 'Cafe status updated successfully! This will reflect in the menu.', statusError: 'Error updating cafe status: ', themeColor: 'Theme Color', themeHint: 'Choose a theme to customize the entire admin panel appearance',
+            resetSystem: 'Reset System', resetHint: 'Clear all orders, income, and sales data to start fresh. Items and categories will be kept.',
+            resetAllData: 'Reset All Data', saveSettings: 'Save Settings'
+        }
+    };
+    var ST = _settingsT[_sLang] || _settingsT.en;
     
-    var currentTheme = localStorage.getItem('adminTheme') || 'gold';
+    var currentTheme = localStorage.getItem('adminTheme') || 'indigo';
     
     var themes = [
-        { id: 'gold', name: 'Gold Luxury', primary: '#D4AF37', secondary: '#B8910C', bg: '#1e1e1e' },
+        { id: 'indigo', name: 'Deep Indigo', primary: '#5C6BC0', secondary: '#3949AB', bg: '#0e1030' },
+        { id: 'gold', name: 'Gold Luxury', primary: '#D4AF37', secondary: '#B8910C', bg: '#1a1712' },
         { id: 'blue', name: 'Ocean Blue', primary: '#2196F3', secondary: '#1976D2', bg: '#0d1b2a' },
-        { id: 'purple', name: 'Royal Purple', primary: '#9C27B0', secondary: '#7B1FA2', bg: '#1a0b2e' },
+        { id: 'purple', name: 'Royal Purple', primary: '#9C27B0', secondary: '#7B1FA2', bg: '#160a26' },
         { id: 'green', name: 'Emerald Green', primary: '#4CAF50', secondary: '#388E3C', bg: '#0b1f0f' },
         { id: 'red', name: 'Ruby Red', primary: '#F44336', secondary: '#D32F2F', bg: '#1f0b0b' },
         { id: 'orange', name: 'Sunset Orange', primary: '#FF9800', secondary: '#F57C00', bg: '#1f150b' },
         { id: 'pink', name: 'Rose Pink', primary: '#E91E63', secondary: '#C2185B', bg: '#1f0b14' },
         { id: 'teal', name: 'Teal Ocean', primary: '#009688', secondary: '#00796B', bg: '#0b1f1a' },
-        { id: 'cyan', name: 'Cyber Cyan', primary: '#00BCD4', secondary: '#0097A7', bg: '#0b1f1f' },
-        { id: 'indigo', name: 'Deep Indigo', primary: '#3F51B5', secondary: '#303F9F', bg: '#0b0b1f' }
+        { id: 'cyan', name: 'Cyber Cyan', primary: '#00BCD4', secondary: '#0097A7', bg: '#0b1f1f' }
     ];
     
     var themesHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:16px;">';
@@ -1820,27 +2373,80 @@ function loadSettings() {
     });
     themesHtml += '</div>';
     
+    var settingsDesignStyle =
+        '<style>' +
+        '.settings-field{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}' +
+        '.settings-badge{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;flex-shrink:0;margin-top:24px;box-shadow:0 4px 12px rgba(0,0,0,0.25);}' +
+        '.settings-badge--cafe{background:linear-gradient(135deg,#6F4E37,#9B6135);}' +
+        '.settings-badge--contact{background:linear-gradient(135deg,#128c7e,#25d366);}' +
+        '.settings-badge--maps{background:linear-gradient(135deg,#4285f4,#34a853);}' +
+        '.settings-badge--pin{background:linear-gradient(135deg,#ea4335,#fbbc04);}' +
+        '.settings-badge--currency{background:linear-gradient(135deg,#1b5e20,#43a047);}' +
+        '.settings-badge--hours{background:linear-gradient(135deg,#5c6bc0,#3949ab);}' +
+        '.settings-badge--instagram{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);}' +
+        '.settings-badge--tiktok{background:linear-gradient(135deg,#010101,#25f4ee,#fe2c55);}' +
+        '.settings-badge--snapchat{background:#fffc00;color:#000;}' +
+        '.settings-field-body{flex:1;min-width:0;}' +
+        '.settings-field-body>label{display:block;margin-bottom:6px;font-size:0.85rem;font-weight:600;color:var(--text-secondary,#888);}' +
+        '.settings-input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--border-color,rgba(212,175,55,0.25));background:var(--bg-dark,#1e1e1e);color:var(--text-primary,#fff);font-size:0.92rem;font-family:inherit;outline:none;transition:border-color .2s ease,box-shadow .2s ease;}' +
+        '.settings-input:focus{border-color:var(--primary-color,#D4AF37);box-shadow:0 0 0 3px rgba(212,175,55,0.18);}' +
+        '.settings-section-label{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:800;color:var(--primary-color,#D4AF37);margin:24px 0 4px;}' +
+        '.settings-section-hint{font-size:0.82rem;color:var(--text-secondary,#888);margin-bottom:14px;}' +
+        '.settings-hours-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}' +
+        '@media(max-width:640px){.settings-hours-row{grid-template-columns:1fr;}}' +
+        '</style>';
+
+    function sField(badgeClass, iconHtml, labelText, inputHtml) {
+        return '<div class="settings-field">' +
+            '<span class="settings-badge ' + badgeClass + '">' + iconHtml + '</span>' +
+            '<div class="settings-field-body"><label>' + labelText + '</label>' + inputHtml + '</div>' +
+        '</div>';
+    }
+
+    var subLabelStyle = 'display:block;margin-bottom:6px;font-size:0.78rem;color:var(--text-secondary,#888);';
+
+    var cafeContactFields =
+        sField('settings-badge--cafe', '☕', ST.cafeName, '<input type="text" id="cafeName" class="settings-input" placeholder="Ali Coffee">') +
+        sField('settings-badge--contact', '📞', ST.contactNumber, '<input type="tel" id="cafeWhatsappInput" class="settings-input" dir="ltr" placeholder="0750 XXX XXXX">') +
+        sField('settings-badge--maps', '🗺️', ST.locationUrl, '<input type="url" id="cafeLocationUrlInput" class="settings-input" dir="ltr" placeholder="https://maps.google.com/...">') +
+        sField('settings-badge--pin', '📍', ST.locationLabel, '<input type="text" id="cafeLocationLabelInput" class="settings-input" placeholder="baharka-erbil | شارع 150">') +
+        sField('settings-badge--currency', '<img src="assets/currency-icon.png" alt="" width="24" height="24" style="object-fit:contain;display:block;" onerror="this.replaceWith(document.createTextNode(\'💵\'))">', ST.currency, '<input type="text" class="settings-input" value="IQD" readonly>') +
+        sField('settings-badge--hours', '🕐', ST.hours,
+            '<div class="settings-hours-row">' +
+                '<div><label style="' + subLabelStyle + '">' + ST.openTime + '</label>' + buildCafeTimePickerHtml('cafeOpenTime') + '</div>' +
+                '<div><label style="' + subLabelStyle + '">' + ST.closeTime + '</label>' + buildCafeTimePickerHtml('cafeCloseTime') + '</div>' +
+            '</div>');
+
+    var cafeSocialFields =
+        '<div class="settings-section-label">🔗 ' + ST.socialLinks + '</div>' +
+        '<div class="settings-section-hint">' + ST.socialHint + '</div>' +
+        sField('settings-badge--instagram', '📷', ST.instagram, '<input type="url" id="cafeInstagramInput" class="settings-input" dir="ltr" placeholder="https://instagram.com/...">') +
+        sField('settings-badge--tiktok', '🎵', ST.tiktok, '<input type="url" id="cafeTiktokInput" class="settings-input" dir="ltr" placeholder="https://tiktok.com/@...">') +
+        sField('settings-badge--snapchat', '👻', ST.snapchat, '<input type="url" id="cafeSnapchatInput" class="settings-input" dir="ltr" placeholder="https://snapchat.com/add/...">') +
+        '<div id="cafeSettingsSaveStatus" style="margin-top:8px;font-size:0.85rem;color:#4CAF50;min-height:18px;"></div>';
+
     adminContent.innerHTML =
+        settingsDesignStyle +
         '<div class="card" style="background:var(--bg-card,linear-gradient(180deg,#1e1e1e 0%,#151515 100%));border:1px solid var(--border-color,rgba(212,175,55,0.2));">' +
-            '<h2 style="color:var(--primary-color,#D4AF37);">⚙️ Settings</h2>' +
-            '<div class="form-group"><label style="color:var(--text-secondary,#888);">Cafe Name</label><input type="text" id="cafeName" value="Sam Dev" style="background:var(--bg-dark,#1e1e1e);border:1px solid var(--border-color,rgba(212,175,55,0.2));color:var(--text-primary,#fff);"></div>' +
-            '<div class="form-group"><label style="color:var(--text-secondary,#888);">Currency</label><input type="text" value="IQD" readonly style="background:var(--bg-dark,#1e1e1e);border:1px solid var(--border-color,rgba(212,175,55,0.2));color:var(--text-primary,#fff);"></div>' +
+            '<h2 style="color:var(--primary-color,#D4AF37);">⚙️ ' + ST.settings + '</h2>' +
+            cafeContactFields +
+            cafeSocialFields +
             '<div class="form-group" style="margin-top:24px;padding:20px;background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.3);border-radius:12px;">' +
-                '<label style="font-size:1.1rem;font-weight:700;color:#4CAF50;margin-bottom:16px;display:block;">🟢 Cafe Status</label>' +
-                '<p style="color:var(--text-secondary,#888);margin-bottom:16px;font-size:0.9rem;">Toggle cafe open/closed status. This will update the info button in menu.html.</p>' +
-                '<button class="btn-status" id="cafeStatusBtn" style="background:linear-gradient(135deg,#4CAF50,#388E3C);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:all 0.3s ease;">Cafe is Open</button>' +
+                '<label style="font-size:1.1rem;font-weight:700;color:#4CAF50;margin-bottom:16px;display:block;">🟢 ' + ST.cafeStatus + '</label>' +
+                '<p style="color:var(--text-secondary,#888);margin-bottom:16px;font-size:0.9rem;">' + ST.cafeStatusHint + '</p>' +
+                '<button class="btn-status" id="cafeStatusBtn" style="background:linear-gradient(135deg,#4CAF50,#388E3C);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:all 0.3s ease;">' + ST.cafeIsOpen + '</button>' +
             '</div>' +
             '<div class="form-group" style="margin-top:24px;padding:20px;background:var(--primary-light,rgba(212,175,55,0.08));border:1px solid var(--primary-border,rgba(212,175,55,0.2));border-radius:12px;">' +
-                '<label style="font-size:1.1rem;font-weight:700;color:var(--primary-color,#D4AF37);margin-bottom:16px;display:block;">🎨 Theme Color</label>' +
-                '<p style="color:var(--text-secondary,#888);margin-bottom:16px;font-size:0.9rem;">Choose a theme to customize the entire admin panel appearance</p>' +
+                '<label style="font-size:1.1rem;font-weight:700;color:var(--primary-color,#D4AF37);margin-bottom:16px;display:block;">🎨 ' + ST.themeColor + '</label>' +
+                '<p style="color:var(--text-secondary,#888);margin-bottom:16px;font-size:0.9rem;">' + ST.themeHint + '</p>' +
                 themesHtml +
             '</div>' +
             '<div class="form-group" style="margin-top:24px;padding:20px;background:rgba(244,67,54,0.1);border:1px solid rgba(244,67,54,0.3);border-radius:12px;">' +
-                '<label style="font-size:1.1rem;font-weight:700;color:#F44336;margin-bottom:16px;display:block;">⚠️ Reset System</label>' +
-                '<p style="color:var(--text-secondary,#888);margin-bottom:16px;font-size:0.9rem;">Clear all orders, income, and sales data to start fresh. Items and categories will be kept.</p>' +
-                '<button class="btn-danger" id="resetSystemBtn" style="background:linear-gradient(135deg,#F44336,#D32F2F);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:all 0.3s ease;">Reset All Data</button>' +
+                '<label style="font-size:1.1rem;font-weight:700;color:#F44336;margin-bottom:16px;display:block;">⚠️ ' + ST.resetSystem + '</label>' +
+                '<p style="color:var(--text-secondary,#888);margin-bottom:16px;font-size:0.9rem;">' + ST.resetHint + '</p>' +
+                '<button class="btn-danger" id="resetSystemBtn" style="background:linear-gradient(135deg,#F44336,#D32F2F);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:all 0.3s ease;">' + ST.resetAllData + '</button>' +
             '</div>' +
-            '<button class="btn-primary" id="saveSettingsBtn" style="margin-top:24px;background:var(--primary-gradient,linear-gradient(135deg,#D4AF37,#B8910C));color:#000;">Save Settings</button>' +
+            '<button class="btn-primary" id="saveSettingsBtn" style="margin-top:24px;background:var(--primary-gradient,linear-gradient(135deg,#D4AF37,#B8910C));color:#000;">' + ST.saveSettings + '</button>' +
         '</div>';
     
     // Theme card click handlers
@@ -1863,6 +2469,9 @@ function loadSettings() {
             this.appendChild(checkmark);
         });
     });
+
+    // Wire cafe contact/hours/social fields (load + auto-save + time pickers)
+    initCafeSettingsForm();
 
     // Load current cafe status from Firebase
     var db = firebase.firestore();
@@ -1887,8 +2496,7 @@ function loadSettings() {
     var statusBtn = document.getElementById('cafeStatusBtn');
     if (statusBtn) {
         statusBtn.addEventListener('click', function() {
-            var currentText = this.textContent;
-            var isOpen = currentText.includes('Open');
+            var isOpen = this.getAttribute('data-open') === '1';
             var newStatus = !isOpen;
             
             // Update Firebase
@@ -1897,10 +2505,10 @@ function loadSettings() {
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }).then(function() {
                 updateCafeStatusButton(newStatus);
-                alert('Cafe status updated successfully! This will reflect in menu.html.');
+                alert(ST.statusUpdated);
             }).catch(function(err) {
                 console.error('Error updating cafe status:', err);
-                alert('Error updating cafe status: ' + err.message);
+                alert(ST.statusError + err.message);
             });
         });
     }
@@ -1908,11 +2516,12 @@ function loadSettings() {
     function updateCafeStatusButton(isOpen) {
         var statusBtn = document.getElementById('cafeStatusBtn');
         if (statusBtn) {
+            statusBtn.setAttribute('data-open', isOpen ? '1' : '0');
             if (isOpen) {
-                statusBtn.textContent = 'Cafe is Open';
+                statusBtn.textContent = ST.cafeIsOpen;
                 statusBtn.style.background = 'linear-gradient(135deg,#4CAF50,#388E3C)';
             } else {
-                statusBtn.textContent = 'Cafe is Closed';
+                statusBtn.textContent = ST.cafeIsClosed;
                 statusBtn.style.background = 'linear-gradient(135deg,#F44336,#D32F2F)';
             }
         }
@@ -1920,8 +2529,9 @@ function loadSettings() {
 
     var saveBtn = document.getElementById('saveSettingsBtn');
     if (saveBtn) {
-        saveBtn.addEventListener('click', function () { 
-            alert('Settings saved successfully!'); 
+        saveBtn.addEventListener('click', function () {
+            saveCafeSettings();
+            alert('Settings saved successfully!');
         });
     }
 
@@ -1988,34 +2598,98 @@ function resetSystemData() {
     });
 }
 
+function hexToRgba(hex, alpha) {
+    var h = String(hex).replace('#', '');
+    if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+    var num = parseInt(h, 16);
+    var r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+}
+
 function applyTheme(themeId) {
     var themes = {
-        gold: { primary: '#D4AF37', secondary: '#B8910C', bg: '#1e1e1e' },
+        gold: { primary: '#D4AF37', secondary: '#B8910C', bg: '#1a1712' },
         blue: { primary: '#2196F3', secondary: '#1976D2', bg: '#0d1b2a' },
-        purple: { primary: '#9C27B0', secondary: '#7B1FA2', bg: '#1a0b2e' },
+        purple: { primary: '#9C27B0', secondary: '#7B1FA2', bg: '#160a26' },
         green: { primary: '#4CAF50', secondary: '#388E3C', bg: '#0b1f0f' },
         red: { primary: '#F44336', secondary: '#D32F2F', bg: '#1f0b0b' },
         orange: { primary: '#FF9800', secondary: '#F57C00', bg: '#1f150b' },
         pink: { primary: '#E91E63', secondary: '#C2185B', bg: '#1f0b14' },
         teal: { primary: '#009688', secondary: '#00796B', bg: '#0b1f1a' },
         cyan: { primary: '#00BCD4', secondary: '#0097A7', bg: '#0b1f1f' },
-        indigo: { primary: '#3F51B5', secondary: '#303F9F', bg: '#0b0b1f' }
+        indigo: { primary: '#5C6BC0', secondary: '#3949AB', bg: '#0e1030' }
     };
-    
-    var theme = themes[themeId] || themes.gold;
+
+    var theme = themes[themeId] || themes.indigo;
     var root = document.documentElement;
-    
-    root.style.setProperty('--primary-color', theme.primary);
-    root.style.setProperty('--primary-gradient', 'linear-gradient(135deg, ' + theme.primary + ', ' + theme.secondary + ')');
-    root.style.setProperty('--primary-light', theme.primary + '20');
-    root.style.setProperty('--primary-border', theme.primary + '4D');
-    root.style.setProperty('--bg-dark', theme.bg);
-    root.style.setProperty('--bg-darker', adjustBrightness(theme.bg, -20));
-    root.style.setProperty('--bg-card', 'linear-gradient(180deg, ' + theme.bg + ' 0%, ' + adjustBrightness(theme.bg, -20) + ' 100%)');
-    root.style.setProperty('--border-color', theme.primary + '33');
-    
-    // Update meta theme color
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', theme.primary);
+    var p = theme.primary, s = theme.secondary, bg = theme.bg;
+    var pLight = adjustBrightness(p, 20);
+    var pDark = adjustBrightness(p, -16);
+    var bgDarker = adjustBrightness(bg, -5);
+    var bgCard = adjustBrightness(bg, 8);
+    var bgCardHi = adjustBrightness(bg, 14);
+    var bgSidebar = adjustBrightness(bg, -2);
+
+    // Base theme vars (admin.css reads these through its var() fallbacks)
+    root.style.setProperty('--primary-color', p);
+    root.style.setProperty('--secondary-color', s);
+    root.style.setProperty('--primary-gradient', 'linear-gradient(135deg, ' + p + ' 0%, ' + pDark + ' 100%)');
+    root.style.setProperty('--primary-light', hexToRgba(p, 0.14));
+    root.style.setProperty('--primary-border', hexToRgba(p, 0.30));
+    root.style.setProperty('--border-color', hexToRgba(p, 0.18));
+    root.style.setProperty('--bg-dark', bg);
+    root.style.setProperty('--bg-darker', bgDarker);
+    root.style.setProperty('--bg-card', 'linear-gradient(180deg, ' + bgCard + ' 0%, ' + bg + ' 100%)');
+
+    // Semantic vars — real light/dark accent shades for premium depth
+    root.style.setProperty('--gold', p);
+    root.style.setProperty('--gold-light', pLight);
+    root.style.setProperty('--gold-dark', pDark);
+    root.style.setProperty('--gold-glow', hexToRgba(p, 0.16));
+    root.style.setProperty('--gold-glow-strong', hexToRgba(p, 0.32));
+    root.style.setProperty('--border', hexToRgba(p, 0.14));
+    root.style.setProperty('--border-strong', hexToRgba(p, 0.28));
+    root.style.setProperty('--bg-primary', bgDarker);
+    root.style.setProperty('--bg-secondary', bg);
+    root.style.setProperty('--bg-card-hover', bgCardHi);
+    root.style.setProperty('--bg-sidebar', bgSidebar);
+
+    injectAdminThemeOverride(p, s, pLight, pDark, bgDarker);
+
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p);
+}
+
+function injectAdminThemeOverride(p, s, pLight, pDark, bgDarker) {
+    var arrow = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='" + encodeURIComponent(p) + "' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")";
+    var css =
+        'body:not(.light-mode){background:' +
+            'radial-gradient(ellipse 80% 55% at 50% -8%, ' + hexToRgba(p, 0.12) + ' 0%, transparent 55%),' +
+            'radial-gradient(ellipse 70% 60% at 100% 100%, ' + hexToRgba(s, 0.12) + ' 0%, transparent 55%),' +
+            bgDarker + ';}' +
+        '.btn-primary{background:linear-gradient(135deg,' + p + ' 0%,' + pDark + ' 100%)!important;color:#fff!important;}' +
+        '.btn-primary:hover{box-shadow:0 8px 22px ' + hexToRgba(p, 0.45) + '!important;}' +
+        '.btn-secondary{border-color:' + hexToRgba(p, 0.3) + '!important;}' +
+        '.btn-secondary:hover{border-color:' + hexToRgba(p, 0.55) + '!important;}' +
+        '.modal-container{border-color:' + hexToRgba(p, 0.3) + '!important;}' +
+        '.modal-header{border-bottom-color:' + hexToRgba(p, 0.2) + '!important;}' +
+        '.modal-header h2{color:' + p + '!important;}' +
+        '.modal-footer{border-top-color:' + hexToRgba(p, 0.2) + '!important;}' +
+        '.form-group{border-color:' + hexToRgba(p, 0.15) + '!important;}' +
+        '.form-group label svg{stroke:' + p + '!important;}' +
+        '.form-input,.form-select,.form-textarea{border-color:' + hexToRgba(p, 0.3) + '!important;}' +
+        '.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:' + p + '!important;box-shadow:0 0 0 4px ' + hexToRgba(p, 0.14) + '!important;}' +
+        '.form-select{background-image:' + arrow + '!important;}' +
+        '.checkmark{border-color:' + hexToRgba(p, 0.4) + '!important;}' +
+        '.checkbox-label input[type="checkbox"]:checked + .checkmark{background:' + p + '!important;border-color:' + p + '!important;}' +
+        '.checkbox-label input[type="checkbox"]:checked + .checkmark::after{color:#fff!important;}';
+    var styleEl = document.getElementById('adminThemeOverride');
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'adminThemeOverride';
+        document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = css;
 }
 
 function adjustBrightness(hex, percent) {
@@ -2027,12 +2701,9 @@ function adjustBrightness(hex, percent) {
     return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
 }
 
-// Apply saved theme on load
+// Apply saved theme on load (defaults to premium Deep Indigo)
 document.addEventListener('DOMContentLoaded', function() {
-    var savedTheme = localStorage.getItem('adminTheme');
-    if (savedTheme) {
-        applyTheme(savedTheme);
-    }
+    applyTheme(localStorage.getItem('adminTheme') || 'indigo');
 });
 
 function viewCompletedOrder(orderId) {

@@ -34,7 +34,9 @@ function patchLoadDashboard() {
             var tableGridCard = document.createElement('div');
             tableGridCard.className = 'card';
             tableGridCard.style.marginTop = '20px';
-            tableGridCard.innerHTML = '<h2>🪑 Tables Overview</h2><div id="dashboardTableGrid"><div class="loading">Loading tables...</div></div>';
+            var _pl = localStorage.getItem('selectedLang') || 'ku';
+            var _overview = _pl === 'ku' ? 'پێداچوونەوەی مێزەکان' : (_pl === 'ar' ? 'نظرة عامة على الطاولات' : 'Tables Overview');
+            tableGridCard.innerHTML = '<h2>🪑 ' + _overview + '</h2><div id="dashboardTableGrid"><div class="loading">' + (_pl === 'ku' ? 'بارکردنی مێزەکان...' : (_pl === 'ar' ? 'جارٍ تحميل الطاولات...' : 'Loading tables...')) + '</div></div>';
             
             // Insert after the second stats row
             statsCards[1].parentNode.insertBefore(tableGridCard, statsCards[1].nextSibling);

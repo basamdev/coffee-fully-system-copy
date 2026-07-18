@@ -281,7 +281,9 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="js/firebase.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/local-firestore.js?v=1"></script>
+    <script src="js/backend-router.js?v=2"></script>
+    <script src="js/app.js?v=11"></script>
     <script src="js/modules/auth.js"></script>
     <script src="js/modules/tables.js"></script>
     <script src="js/modules/orders.js"></script>
@@ -292,20 +294,36 @@
         var selTable=null, items=[], prods=[], cat='all', lang=localStorage.getItem('selectedLang')||'ku';
 
         var T={
-            en:{tables:'Tables',table:'Table',avail:'Available',occ:'Occupied',prep:'Preparing',ready:'Ready',pay:'Payment Pending',bill:'Bill Requested',billReady:'Bill Ready',all:'All',noProds:'No products',noItems:'No items',notes:'Order notes...',send:'Send Order',billBtn:'Request Bill',total:'Total',selFirst:'Select a table first',sent:'Order sent!',billSent:'Bill requested!',err:'Error:',back:'Back to Tables'},
-            ar:{tables:'الطاولات',table:'طاولة',avail:'متاح',occ:'مشغول',prep:'يتم التحضير',ready:'جاهز',pay:'في انتظار الدفع',bill:'طلب الفاتورة',billReady:'الفاتورة جاهزة',all:'الكل',noProds:'لا منتجات',noItems:'لا عناصر',notes:'ملاحظات...',send:'إرسال الطلب',billBtn:'طلب فاتورة',total:'المجموع',selFirst:'اختر طاولة',sent:'تم الإرسال!',billSent:'تم طلب الفاتورة!',err:'خطأ:',back:'عودة للطاولات'},
-            ku:{tables:'مێزەکان',table:'مێز',avail:'بەردەست',occ:'گیرایە',prep:'ئامادەکردن',ready:'ئامادەیە',pay:'چاوەڕوانی پارە',bill:'داواکردنی حساب',billReady:'حساب ئامادەیە',all:'هەموو',noProds:'بەرهەم نییە',noItems:'هیچ نییە',notes:'تێبینی...',send:'ناردن',billBtn:'داواکردنی حساب',total:'کۆی گشتی',selFirst:'مێز هەڵبژێرە',sent:'نێردرا!',billSent:'حساب داواکرایە!',err:'هەڵە:',back:'گەڕانەوە بۆ مێزەکان'}
+            en:{tables:'Tables',table:'Table',avail:'Available',occ:'Occupied',prep:'Preparing',ready:'Ready',pay:'Payment Pending',bill:'Bill Requested',billReady:'Bill Ready',all:'All',noProds:'No products',noItems:'No items',notes:'Order notes...',send:'Send Order',billBtn:'Request Bill',total:'Total',selFirst:'Select a table first',sent:'Order sent!',billSent:'Bill requested!',err:'Error:',back:'Back to Tables',exit:'Exit',selectTable:'Select a Table',categories:'Categories',order:'Order',add:'Add',foodReady:'🔵 FOOD IS READY! 🔵 - Pick up order from kitchen',billReq:'🟠 BILL REQUESTED! 🟠 - Admin will process payment',billRdy:'🟤 BILL READY! 🟤 - Pick up bill from admin',noActive:'This table has no active orders.'},
+            ar:{tables:'الطاولات',table:'طاولة',avail:'متاح',occ:'مشغول',prep:'يتم التحضير',ready:'جاهز',pay:'في انتظار الدفع',bill:'طلب الفاتورة',billReady:'الفاتورة جاهزة',all:'الكل',noProds:'لا منتجات',noItems:'لا عناصر',notes:'ملاحظات...',send:'إرسال الطلب',billBtn:'طلب فاتورة',total:'المجموع',selFirst:'اختر طاولة',sent:'تم الإرسال!',billSent:'تم طلب الفاتورة!',err:'خطأ:',back:'عودة للطاولات',exit:'خروج',selectTable:'اختر طاولة',categories:'الفئات',order:'الطلب',add:'إضافة',foodReady:'🔵 الطعام جاهز! 🔵 - استلم الطلب من المطبخ',billReq:'🟠 تم طلب الفاتورة! 🟠 - سيقوم المدير بمعالجة الدفع',billRdy:'🟤 الفاتورة جاهزة! 🟤 - استلم الفاتورة من المدير',noActive:'لا توجد طلبات نشطة لهذه الطاولة.'},
+            ku:{tables:'مێزەکان',table:'مێز',avail:'بەردەست',occ:'گیرایە',prep:'ئامادەکردن',ready:'ئامادەیە',pay:'چاوەڕوانی پارە',bill:'داواکردنی حساب',billReady:'حساب ئامادەیە',all:'هەموو',noProds:'بەرهەم نییە',noItems:'هیچ نییە',notes:'تێبینی...',send:'ناردن',billBtn:'داواکردنی حساب',total:'کۆی گشتی',selFirst:'مێز هەڵبژێرە',sent:'نێردرا!',billSent:'حساب داواکرایە!',err:'هەڵە:',back:'گەڕانەوە بۆ مێزەکان',exit:'دەرچوون',selectTable:'مێزێک هەڵبژێرە',categories:'بەشەکان',order:'داواکاری',add:'زیادکردن',foodReady:'🔵 خواردن ئامادەیە! 🔵 - داواکاری لە چێشتخانە وەربگرە',billReq:'🟠 حساب داواکراوە! 🟠 - بەڕێوەبەر پارەکە پرۆسێس دەکات',billRdy:'🟤 حساب ئامادەیە! 🟤 - حساب لە بەڕێوەبەر وەربگرە',noActive:'ئەم مێزە هیچ داواکاریەکی چالاکی نییە.'}
         };
         function _(k){return(T[lang]||T.en)[k]||k}
+
+        function applyCaptainStatic(){
+            var setTxt=function(id,val){var el=document.getElementById(id);if(el)el.textContent=val;};
+            var backBtn=document.getElementById('backBtn');if(backBtn)backBtn.textContent='← '+_('back');
+            var dTitle=document.querySelector('.dashboard-title');if(dTitle)dTitle.textContent=_('selectTable');
+            var cTitle=document.querySelector('.categories-title');if(cTitle)cTitle.textContent=_('categories');
+            var oTitle=document.querySelector('.cart-title');if(oTitle)oTitle.textContent=_('order');
+            var totLbl=document.querySelector('.cart-total-label');if(totLbl)totLbl.textContent=_('total');
+            var notesEl=document.getElementById('cartNotes');if(notesEl)notesEl.placeholder=_('notes');
+            var sendBtn=document.getElementById('sendBtn');if(sendBtn)sendBtn.textContent='✅ '+_('send');
+            var billB=document.getElementById('billBtn');if(billB)billB.textContent='🧾 '+_('billBtn');
+            var logoutB=document.querySelector('.cap-logout-btn');if(logoutB)logoutB.textContent=_('exit');
+        }
 
         window.setLang=function(l){
             lang=l;
             localStorage.setItem('selectedLang',l);
             document.documentElement.dir=(l==='ar'||l==='ku')?'rtl':'ltr';
+            document.documentElement.lang=l;
             document.querySelectorAll('.cap-lang-btn').forEach(function(b,i){
                 b.classList.toggle('active',(l==='en'&&i===0)||(l==='ar'&&i===1)||(l==='ku'&&i===2));
             });
-            if(window.POS_TABLES && POS_TABLES.getTables) renderTables(POS_TABLES.getTables());
+            applyCaptainStatic();
+            if(window.POS_TABLES && POS_TABLES.getTables) renderTables();
+            if(selTable){updateSessionHeader();renderCategories();renderItems();renderCart();}
         };
         window.toggleTheme=function(){var lm=document.body.classList.toggle('light-mode');document.getElementById('themeBtn').textContent=lm?'☀️':'🌙';localStorage.setItem('theme',lm?'light':'dark')};
         window.doLogout=function(){auth.signOut().then(function(){window.location.href='login.html'})};
@@ -329,6 +347,7 @@
         function initPage(){
             var ud=POS_AUTH.getUserData()||{};
             if(ud.role&&ud.role!=='captain'&&ud.role!=='admin'){window.location.href='login.html';return}
+            window.setLang(lang);
             renderTables();loadProds();
         }
 
@@ -406,13 +425,13 @@
             banner.className='status-warning-banner';
             if(table&&table.status==='ready'){
                 banner.classList.add('active','ready');
-                bannerText.textContent='🔵 FOOD IS READY! 🔵 - Pick up order from kitchen';
+                bannerText.textContent=_('foodReady');
             }else if(table&&table.status==='bill_requested'){
                 banner.classList.add('active','bill_requested');
-                bannerText.textContent='🟠 BILL REQUESTED! 🟠 - Admin will process payment';
+                bannerText.textContent=_('billReq');
             }else if(table&&table.status==='bill_ready'){
                 banner.classList.add('active','bill_ready');
-                bannerText.textContent='🟤 BILL READY! 🟤 - Pick up bill from admin';
+                bannerText.textContent=_('billRdy');
             }else{
                 banner.classList.remove('active');
             }
@@ -529,7 +548,7 @@
                     '<div class="item-card-img">'+(img?'<img src="'+img+'" loading="lazy">':'<span>☕</span>')+'</div>'+
                     '<div class="item-card-name">'+nm+'</div>'+
                     '<div class="item-card-price">'+(p.price||0).toLocaleString()+' IQD</div>'+
-                    '<button class="item-card-add" onclick="addItem(\''+p.id+'\',\''+nm.replace(/'/g,"\\'")+'\','+(p.price||0)+',\''+(img||'')+'\')">➕ Add</button>'+
+                    '<button class="item-card-add" onclick="addItem(\''+p.id+'\',\''+nm.replace(/'/g,"\\'")+'\','+(p.price||0)+',\''+(img||'')+'\')">➕ '+_('add')+'</button>'+
                 '</div>';
             });
             g.innerHTML=html;
@@ -674,7 +693,7 @@
             if(!selTable)return;
             db.collection('orders').where('tableNumber','==',selTable).where('status','in',['pending','preparing','ready','payment_pending']).get().then(function(snap){
                 if(snap.empty){
-                    alert('This table has no active orders.');
+                    alert(_('noActive'));
                     return;
                 }
                 var c=POS_TABLES.getStatusConfig('bill_requested',lang);

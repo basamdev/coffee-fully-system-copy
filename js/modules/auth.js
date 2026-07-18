@@ -20,10 +20,28 @@ window.POS_AUTH = (function () {
         return p ? !!p[permission] : false;
     }
 
-    function getRole() { return currentUserData ? currentUserData.role : null; }
-    function isLoggedIn() { return currentUser !== null; }
-    function getUser() { return currentUser; }
-    function getUserData() { return currentUserData; }
+    // ── Offline session support ──
+    // Set by login.js when a staff member logs in while the internet is down, using a
+    // credential hash cached on this device from a previous successful online login.
+    function getOfflineSession() {
+        try { return JSON.parse(localStorage.getItem('posOfflineSession') || 'null'); } catch (e) { return null; }
+    }
+    function clearOfflineSession() { localStorage.removeItem('posOfflineSession'); }
+    function applyOfflineSessionIfNeeded() {
+        if (currentUser) return false;
+        var s = getOfflineSession();
+        if (s && s.uid) {
+            currentUser = { uid: s.uid, email: s.email || '', offline: true };
+            currentUserData = { uid: s.uid, email: s.email || '', role: s.role || 'admin', displayName: s.displayName || '', active: true, offline: true };
+            return true;
+        }
+        return false;
+    }
+
+    function getRole() { if (!currentUserData) applyOfflineSessionIfNeeded(); return currentUserData ? currentUserData.role : null; }
+    function isLoggedIn() { return currentUser !== null || getOfflineSession() !== null; }
+    function getUser() { if (!currentUser) applyOfflineSessionIfNeeded(); return currentUser; }
+    function getUserData() { if (!currentUserData) applyOfflineSessionIfNeeded(); return currentUserData; }
 
     // Fetch user doc from Firestore
     function fetchUserData(uid) {
@@ -65,6 +83,7 @@ window.POS_AUTH = (function () {
     function deleteUserRecord(uid) { return db.collection('users').doc(uid).delete(); }
 
     function logout() {
+        clearOfflineSession();
         return auth.signOut().then(function () {
             currentUser = null;
             currentUserData = null;
@@ -143,6 +162,16 @@ window.POS_AUTH = (function () {
             });
             return false;
         }
+        // No Firebase user — try an offline session (first-login-while-offline case).
+        if (applyOfflineSessionIfNeeded()) {
+            var offRole = currentUserData.role || '';
+            if (allowedRoles && allowedRoles.indexOf(offRole) === -1) {
+                window.location.href = loginPage;
+                return false;
+            }
+            notifyListeners();
+            return true;
+        }
         // No user at all
         window.location.href = loginPage;
         return false;
@@ -158,5 +187,6 @@ window.POS_AUTH = (function () {
         getRole: getRole, isLoggedIn: isLoggedIn,
         hasPermission: hasPermission, onAuthChange: onAuthChange,
         requireAuth: requireAuth,
+        getOfflineSession: getOfflineSession, clearOfflineSession: clearOfflineSession,
     };
 })();

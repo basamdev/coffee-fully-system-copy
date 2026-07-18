@@ -1292,6 +1292,26 @@ body.light-mode .info-item .info-item-icon {
     stroke: #fff;
 }
 
+.contact-btn.whatsapp-contact-btn {
+    background: rgba(37,211,102,0.15);
+    border-color: rgba(37,211,102,0.35);
+}
+
+.contact-btn.whatsapp-contact-btn .contact-icon {
+    fill: #25D366;
+    stroke: none;
+}
+
+.contact-btn.whatsapp-contact-btn:hover {
+    background: #25D366;
+    border-color: #25D366;
+}
+
+.contact-btn.whatsapp-contact-btn:hover .contact-icon {
+    fill: #fff;
+    stroke: none;
+}
+
 body.light-mode .contact-btn {
     background: rgba(0,0,0,0.04);
     border-color: rgba(0,0,0,0.08);

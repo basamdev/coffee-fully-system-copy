@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin.css?v=14">
     <link rel="stylesheet" href="css/admin-upgrade.css">
     <style>
         :root {
@@ -68,19 +68,16 @@
                     <span class="nav-item-icon">🛒</span><span data-i18n="cashier">Cashier</span>
                 </button>
                 <button class="nav-item admin-nav-btn" data-section="service">
-                    <span class="nav-item-icon">💰</span><span>Service Items</span>
+                    <span class="nav-item-icon">💰</span><span data-i18n="serviceItems">Service Items</span>
+                </button>
+                <button class="nav-item admin-nav-btn" data-section="expenses">
+                    <span class="nav-item-icon">📉</span><span data-i18n="expenses">Expenses</span>
                 </button>
                 <button class="nav-item admin-nav-btn" data-section="reservations">
                     <span class="nav-item-icon">📅</span><span data-i18n="reservations">Reservations</span>
                 </button>
                 <button class="nav-item admin-nav-btn" data-section="feedback">
                     <span class="nav-item-icon">⭐</span><span data-i18n="feedback">Feedback</span>
-                </button>
-                <button class="nav-item admin-nav-btn" data-section="inventory">
-                    <span class="nav-item-icon">📦</span><span data-i18n="inventory">Inventory</span>
-                </button>
-                <button class="nav-item admin-nav-btn" data-section="staff">
-                    <span class="nav-item-icon">👥</span><span>Staff Management</span>
                 </button>
                 <button class="nav-item admin-nav-btn" data-section="users">
                     <span class="nav-item-icon">🔐</span><span data-i18n="users">Users</span>
@@ -104,6 +101,8 @@
                 <div class="admin-header-actions">
                     <div class="admin-lang-switcher">
                         <button class="admin-lang-btn active" data-lang="ku">KU</button>
+                        <button class="admin-lang-btn" data-lang="ar">AR</button>
+                        <button class="admin-lang-btn" data-lang="en">EN</button>
                     </div>
                     <a href="captain.html" class="admin-quick-link" target="_blank" title="Open Captain View">🍽️ Captain</a>
                     <a href="kitchen.html" class="admin-quick-link" target="_blank" title="Open Kitchen Screen">👨‍🍳 Kitchen</a>
@@ -117,10 +116,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="js/firebase.js?v=6"></script>
+    <script src="js/firebase.js?v=7"></script>
+    <script src="js/local-firestore.js?v=1"></script>
+    <script src="js/backend-router.js?v=2"></script>
     <script src="js/modules/offline-db.js?v=1"></script>
-    <script src="js/app.js?v=10"></script>
-    <script src="js/modules/auth.js?v=6"></script>
+    <script src="js/app.js?v=14"></script>
+    <script src="js/modules/auth.js?v=7"></script>
     <script src="js/modules/tables.js?v=6"></script>
     <script src="js/modules/orders.js?v=6"></script>
     <script src="js/modules/sounds.js?v=6"></script>
@@ -128,11 +129,11 @@
     <script src="js/modules/feedback.js?v=1"></script>
     <script src="js/modules/inventory.js?v=1"></script>
     <script src="js/modules/payments.js?v=1"></script>
-    <script src="js/admin.js?v=10"></script>
-    <script src="js/admin-upgrade.js?v=6"></script>
-    <script src="js/admin-tables-orders.js?v=7"></script>
+    <script src="js/admin.js?v=14"></script>
+    <script src="js/admin-upgrade.js?v=7"></script>
+    <script src="js/admin-tables-orders.js?v=8"></script>
     <script src="js/modules/extras.js?v=6"></script>
-    <script src="js/admin-patch.js?v=6"></script>
+    <script src="js/admin-patch.js?v=7"></script>
     <link rel="stylesheet" href="css/reservations.css?v=1">
     <link rel="stylesheet" href="css/feedback.css?v=1">
     <link rel="stylesheet" href="css/inventory.css?v=1">

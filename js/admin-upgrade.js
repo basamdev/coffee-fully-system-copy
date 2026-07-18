@@ -117,51 +117,52 @@
             S.billRequested = POS_TABLES.getStatusConfig('bill_requested', lang).label;
             S.billReady = POS_TABLES.getStatusConfig('bill_ready', lang).label;
         }
+        var _tl = function (ku, ar, en) { return lang === 'ku' ? ku : (lang === 'ar' ? ar : en); };
         var adminContent = document.getElementById('adminContent');
         if (!adminContent) return;
         adminContent.innerHTML =
             '<div class="card">' +
-                '<h2>🪑 Table Management</h2>' +
+                '<h2>🪑 ' + _tl('بەڕێوەبردنی مێزەکان', 'إدارة الطاولات', 'Table Management') + '</h2>' +
                 '<div class="table-stats-grid" id="tableStatsGrid">' +
                     '<div class="table-stat-card stat-available">' +
                         '<div class="stat-icon">🟢</div>' +
                         '<div class="stat-info">' +
-                            '<div class="stat-label">' + (S.available || 'Available') + '</div>' +
+                            '<div class="stat-label">' + _tl('بەردەست', 'متاح', 'Available') + '</div>' +
                             '<div class="stat-value" id="statAvailable">0</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="table-stat-card stat-occupied">' +
                         '<div class="stat-icon">🔴</div>' +
                         '<div class="stat-info">' +
-                            '<div class="stat-label">' + (S.occupied || 'Occupied') + '</div>' +
+                            '<div class="stat-label">' + _tl('گیراوە', 'مشغول', 'Occupied') + '</div>' +
                             '<div class="stat-value" id="statOccupied">0</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="table-stat-card stat-preparing">' +
                         '<div class="stat-icon">🟡</div>' +
                         '<div class="stat-info">' +
-                            '<div class="stat-label">' + (S.preparing || 'Preparing') + '</div>' +
+                            '<div class="stat-label">' + _tl('ئامادەکردن', 'يتم التحضير', 'Preparing') + '</div>' +
                             '<div class="stat-value" id="statPreparing">0</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="table-stat-card stat-ready">' +
                         '<div class="stat-icon">🔵</div>' +
                         '<div class="stat-info">' +
-                            '<div class="stat-label">' + (S.ready || 'Ready') + '</div>' +
+                            '<div class="stat-label">' + _tl('ئامادەیە', 'جاهز', 'Ready') + '</div>' +
                             '<div class="stat-value" id="statReady">0</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="table-stat-card stat-bill-requested">' +
                         '<div class="stat-icon">🟠</div>' +
                         '<div class="stat-info">' +
-                            '<div class="stat-label">' + (S.billRequested || 'Bill Requested') + '</div>' +
+                            '<div class="stat-label">' + _tl('داواکردنی حساب', 'طلب الفاتورة', 'Bill Requested') + '</div>' +
                             '<div class="stat-value" id="statBillRequested">0</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="table-stat-card stat-bill-ready">' +
                         '<div class="stat-icon">🟤</div>' +
                         '<div class="stat-info">' +
-                            '<div class="stat-label">' + (S.billReady || 'Bill Ready') + '</div>' +
+                            '<div class="stat-label">' + _tl('حساب ئامادەیە', 'الفاتورة جاهزة', 'Bill Ready') + '</div>' +
                             '<div class="stat-value" id="statBillReady">0</div>' +
                         '</div>' +
                     '</div>' +
@@ -360,8 +361,9 @@ function openTableDetail(tableNumber) {
         if (!S.served) S.served = 'Served';
         if (!S.items) S.items = 'items';
         if (!S.actions) S.actions = 'Actions';
-        if (!S.liveOrders) S.liveOrders = 'Live Orders';
-        if (!S.orderHistory) S.orderHistory = 'Order History';
+        var _tl = function (ku, ar, en) { return lang === 'ku' ? ku : (lang === 'ar' ? ar : en); };
+        S.liveOrders = _tl('داواکارییە زیندووەکان', 'الطلبات المباشرة', 'Live Orders');
+        S.orderHistory = _tl('مێژووی داواکاری', 'سجل الطلبات', 'Order History');
         var adminContent = document.getElementById('adminContent');
         if (!adminContent) return;
         adminContent.innerHTML =

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Backend Setup — Coffee POS</title>
+    <style>
+        :root { --bg:#0f1216; --card:#171c22; --line:#262d36; --text:#e8eaed; --muted:#9aa4af; --accent:#5C6BC0; --ok:#2E7D32; --bad:#C62828; --warn:#F9A825; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+        .wrap { max-width: 780px; margin:0 auto; }
+        h1 { font-size:1.5rem; margin:0 0 4px; }
+        .sub { color:var(--muted); margin-bottom:24px; font-size:0.9rem; }
+        .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:18px; }
+        .card h2 { font-size:1.05rem; margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+        .row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        .pill { padding:4px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; }
+        .pill.local { background:rgba(92,107,192,.18); color:#aab4f0; border:1px solid #5C6BC0; }
+        .pill.cloud { background:rgba(46,125,50,.18); color:#9fd6a3; border:1px solid #2E7D32; }
+        button { font:inherit; font-weight:600; border:none; border-radius:10px; padding:11px 16px; cursor:pointer; color:#fff; background:var(--accent); }
+        button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+        button.danger { background:var(--bad); }
+        button:disabled { opacity:.5; cursor:not-allowed; }
+        .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+        code { background:#0b0e12; padding:2px 7px; border-radius:6px; color:#c7d0da; font-size:0.85rem; }
+        .status { margin-top:12px; font-size:0.85rem; white-space:pre-wrap; background:#0b0e12; border:1px solid var(--line); border-radius:10px; padding:12px; max-height:220px; overflow:auto; color:#c7d0da; }
+        .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; }
+        .dot.ok{background:var(--ok);} .dot.bad{background:var(--bad);} .dot.idle{background:var(--muted);}
+        ol { margin:8px 0 0; padding-left:20px; color:var(--muted); font-size:0.88rem; line-height:1.7; }
+        .muted { color:var(--muted); font-size:0.85rem; }
+        a { color:#aab4f0; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>☕ Offline Backend Setup</h1>
+    <div class="sub">Switch the POS between Cloud (Firebase) and Local (this PC over your café Wi‑Fi, works with no internet).</div>
+
+    <div class="card">
+        <h2>Current backend</h2>
+        <div class="row">
+            <div>Mode: <span id="modePill" class="pill cloud">CLOUD</span></div>
+            <div class="btns">
+                <button id="enableLocalBtn">Enable OFFLINE (Local)</button>
+                <button id="enableCloudBtn" class="ghost">Use CLOUD</button>
+            </div>
+        </div>
+        <p class="muted" style="margin-top:14px;">
+            <strong>Cloud</strong>: needs internet, syncs across the world, powers the customer QR menu.<br>
+            <strong>Local</strong>: captain → kitchen → cashier, tables, dashboard, expenses all run on this PC over the LAN with zero internet.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Local server health</h2>
+        <div class="row">
+            <div><span id="pingDot" class="dot idle"></span><span id="pingText">Not tested</span></div>
+            <button id="pingBtn" class="ghost">Test connection</button>
+        </div>
+        <p class="muted" style="margin-top:12px;">API endpoint: <code id="apiUrl">server/api.php</code></p>
+    </div>
+
+    <div class="card">
+        <h2>Data sync (needs internet)</h2>
+        <p class="muted">Do this once while online to copy your existing data into the local database, then push menu changes back to the cloud so the customer QR menu stays current.</p>
+        <div class="btns">
+            <button id="importBtn">⬇ Import Cloud → Local</button>
+            <button id="pushBtn" class="ghost">⬆ Push Menu → Cloud</button>
+        </div>
+        <div id="syncStatus" class="status" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+        <h2>Connect other devices (tablets / kitchen screen)</h2>
+        <ol>
+            <li>Make sure this PC's XAMPP <strong>Apache</strong> and <strong>MySQL</strong> are running.</li>
+            <li>Find this PC's LAN IP (Windows: run <code>ipconfig</code> → IPv4 Address, e.g. <code>192.168.1.50</code>).</li>
+            <li>On each tablet/screen (same Wi‑Fi), open: <code id="lanBase">http://YOUR-PC-IP/…</code></li>
+            <li>On each device open this page once and press <strong>Enable OFFLINE (Local)</strong>.</li>
+        </ol>
+        <p class="muted" style="margin-top:10px;">Captain: <code id="lkCaptain"></code> · Kitchen: <code id="lkKitchen"></code> · Cashier: <code id="lkCashier"></code> · Admin: <code id="lkAdmin"></code></p>
+    </div>
+
+    <p class="muted"><a href="admin.html">← Back to Admin</a></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="js/firebase.js?v=7"></script>
+<script src="js/local-firestore.js?v=1"></script>
+<script src="js/backend-router.js?v=2"></script>
+<script>
+(function () {
+    var apiUrl = (window.POSBackend && window.POSBackend.apiUrl) || 'server/api.php';
+    document.getElementById('apiUrl').textContent = apiUrl;
+
+    function refreshMode() {
+        var mode = localStorage.getItem('posBackendMode') || 'cloud';
+        var pill = document.getElementById('modePill');
+        if (mode === 'local') { pill.textContent = 'LOCAL (offline)'; pill.className = 'pill local'; }
+        else { pill.textContent = 'CLOUD'; pill.className = 'pill cloud'; }
+    }
+    refreshMode();
+
+    // LAN link hints based on the current URL.
+    var base = window.location.href.replace(/offline-setup\.html.*$/, '');
+    document.getElementById('lanBase').textContent = base;
+    document.getElementById('lkCaptain').textContent = base + 'captain.html';
+    document.getElementById('lkKitchen').textContent = base + 'kitchen.html';
+    document.getElementById('lkCashier').textContent = base + 'cashier.html';
+    document.getElementById('lkAdmin').textContent = base + 'admin.html';
+
+    document.getElementById('enableLocalBtn').addEventListener('click', function () {
+        localStorage.setItem('posBackendMode', 'local');
+        alert('Offline (Local) mode enabled. The page will reload.');
+        location.reload();
+    });
+    document.getElementById('enableCloudBtn').addEventListener('click', function () {
+        localStorage.setItem('posBackendMode', 'cloud');
+        alert('Cloud mode enabled. The page will reload.');
+        location.reload();
+    });
+
+    document.getElementById('pingBtn').addEventListener('click', function () {
+        var dot = document.getElementById('pingDot');
+        var txt = document.getElementById('pingText');
+        txt.textContent = 'Testing…';
+        window.LocalFirestore.ping(apiUrl).then(function (res) {
+            dot.className = 'dot ok';
+            txt.textContent = 'Connected ✓ (server time ' + new Date(res.ts).toLocaleTimeString() + ')';
+        }).catch(function (err) {
+            dot.className = 'dot bad';
+            txt.textContent = 'Failed: ' + err.message + ' — is Apache + MySQL running?';
+        });
+    });
+
+    function logSync(msg) {
+        var box = document.getElementById('syncStatus');
+        box.style.display = 'block';
+        box.textContent += msg + '\n';
+        box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('importBtn').addEventListener('click', function () {
+        var box = document.getElementById('syncStatus');
+        box.style.display = 'block'; box.textContent = '';
+        logSync('Importing from cloud… (needs internet)');
+        this.disabled = true;
+        var self = this;
+        window.POSBackendSync.importFromCloud(null, function (name, count) {
+            logSync('  ' + name + ': ' + count);
+        }).then(function () {
+            logSync('Import complete ✓');
+            self.disabled = false;
+        }).catch(function (err) {
+            logSync('Import error: ' + err.message);
+            self.disabled = false;
+        });
+    });
+
+    document.getElementById('pushBtn').addEventListener('click', function () {
+        var box = document.getElementById('syncStatus');
+        box.style.display = 'block'; box.textContent = '';
+        logSync('Pushing menu content to cloud… (needs internet)');
+        this.disabled = true;
+        var self = this;
+        window.POSBackendSync.pushMenuToCloud(function (name, count) {
+            logSync('  ' + name + ': ' + count);
+        }).then(function () {
+            logSync('Push complete ✓ — customer menu is up to date.');
+            self.disabled = false;
+        }).catch(function (err) {
+            logSync('Push error: ' + err.message);
+            self.disabled = false;
+        });
+    });
+})();
+</script>
+</body>
+</html>

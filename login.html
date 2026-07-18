@@ -7,162 +7,263 @@
     <link rel="icon" type="image/png" sizes="512x512" href="images/ali-cafe-logo-circular.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --gold: #D4AF37;
-            --gold-light: #F0D78C;
-            --gold-dark: #B8910C;
-            --bg: #08080A;
-            --bg-gradient-1: #0D0D12;
-            --bg-gradient-2: #08080A;
-            --card-bg: rgba(20, 20, 25, 0.8);
-            --card-border: rgba(212, 175, 55, 0.08);
-            --card-border-hover: rgba(212, 175, 55, 0.15);
-            --input-bg: rgba(255,255,255,0.03);
-            --input-border: rgba(255,255,255,0.06);
-            --input-border-focus: rgba(212,175,55,0.5);
-            --text: #F0F0F0;
-            --text-secondary: #999;
-            --text-muted: #666;
-            --danger: #FF4757;
-            --danger-bg: rgba(255,71,87,0.06);
-            --danger-border: rgba(255,71,87,0.2);
-            --success: #2ED573;
-            --radius-lg: 28px;
+            /* Warm espresso / coffee palette */
+            --coffee: #B07A4B;
+            --coffee-light: #D2A879;
+            --coffee-dark: #8A5A34;
+            --espresso: #34261C;
+            --cream: #FBF7F1;
+            --cream-2: #F4ECE0;
+            --panel-bg: #FBF7F1;
+            --card-bg: #FFFFFF;
+            --input-bg: #FBF8F3;
+            --input-border: rgba(52, 38, 28, 0.14);
+            --input-border-focus: rgba(176, 122, 75, 0.7);
+            --text: #34261C;
+            --text-secondary: #7A6A5B;
+            --text-muted: #A2917F;
+            --danger: #D14343;
+            --danger-bg: rgba(209,67,67,0.07);
+            --danger-border: rgba(209,67,67,0.24);
+            --success: #2E9E5B;
+            --radius-lg: 26px;
             --radius-md: 16px;
             --radius-sm: 12px;
-            --radius-xs: 8px;
+            --radius-xs: 9px;
         }
 
-        html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
+            background: var(--cream);
             color: var(--text);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            position: relative;
             overflow-x: hidden;
         }
 
-        /* Subtle gradient background */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,175,55,0.04) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 50% at 80% 100%, rgba(139,105,20,0.03) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Noise texture overlay */
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            opacity: 0.015;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Card */
-        .login-card {
-            position: relative;
-            z-index: 1;
+        /* ══════════ Shell / split layout ══════════ */
+        .auth-wrap {
+            display: flex;
+            min-height: 100vh;
             width: 100%;
-            max-width: 420px;
+        }
+
+        /* ── Brand showcase side ── */
+        .brand-side {
+            position: relative;
+            flex: 1.15 1 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 52px 56px;
+            isolation: isolate;
+        }
+
+        .brand-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -3;
+            transform: scale(1.05);
+            filter: saturate(1.1);
+        }
+
+        .brand-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            background:
+                linear-gradient(120deg, rgba(38,26,17,0.9) 0%, rgba(78,52,32,0.66) 48%, rgba(120,80,48,0.5) 100%),
+                radial-gradient(ellipse 70% 60% at 20% 15%, rgba(210,168,121,0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 60% at 100% 100%, rgba(138,90,52,0.35) 0%, transparent 55%);
+        }
+
+        .brand-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.02;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .brand-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
+        }
+
+        .brand-top img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            border-radius: 50%;
+            filter: drop-shadow(0 4px 16px rgba(0,0,0,0.35));
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #fff;
+        }
+
+        .brand-mid {
+            max-width: 480px;
+            animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+        }
+
+        .brand-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--coffee-light);
+            padding: 7px 14px;
+            border: 1px solid rgba(210,168,121,0.35);
+            border-radius: 100px;
+            background: rgba(210,168,121,0.12);
+            margin-bottom: 24px;
+        }
+
+        .brand-eyebrow::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--coffee-light);
+            box-shadow: 0 0 10px var(--coffee-light);
+        }
+
+        .brand-headline {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 3.4vw, 3.1rem);
+            line-height: 1.1;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 18px;
+            background: linear-gradient(120deg, #ffffff 0%, #f6e6d2 55%, var(--coffee-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-desc {
+            font-size: 1.02rem;
+            line-height: 1.65;
+            color: rgba(240,240,244,0.72);
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .brand-features { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+
+        .brand-features li {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: rgba(240,240,244,0.9);
+        }
+
+        .brand-features .feat-check {
+            flex-shrink: 0;
+            width: 30px; height: 30px;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(210,168,121,0.18);
+            border: 1px solid rgba(210,168,121,0.35);
+            color: var(--coffee-light);
+        }
+        .brand-features .feat-check svg { width: 15px; height: 15px; }
+
+        .brand-bottom {
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: rgba(255,255,255,0.28);
+            animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Form side ── */
+        .form-side {
+            flex: 1 1 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+            position: relative;
+            background:
+                radial-gradient(ellipse 90% 60% at 50% -10%, rgba(176,122,75,0.08) 0%, transparent 55%),
+                var(--panel-bg);
+        }
+
+        .form-card {
+            position: relative;
+            width: 100%;
+            max-width: 428px;
             background: var(--card-bg);
-            border: 1px solid var(--card-border);
+            border: 1px solid var(--input-border);
             border-radius: var(--radius-lg);
-            padding: 44px 36px 36px;
-            backdrop-filter: blur(60px) saturate(1.4);
-            -webkit-backdrop-filter: blur(60px) saturate(1.4);
-            box-shadow:
-                0 0 0 1px rgba(0,0,0,0.3),
-                0 24px 80px rgba(0,0,0,0.6),
-                0 0 120px rgba(212,175,55,0.02),
-                inset 0 1px 0 rgba(255,255,255,0.03);
+            padding: 40px 36px 34px;
+            box-shadow: 0 24px 60px rgba(52,38,28,0.1), 0 2px 6px rgba(52,38,28,0.04);
             animation: cardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
         @keyframes cardIn {
-            from { opacity: 0; transform: translateY(30px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Logo */
-        .logo-wrap {
-            text-align: center;
-            margin-bottom: 32px;
+        /* Compact brand header on the card */
+        .mobile-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
         }
-
-        .logo-icon {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 16px;
-            position: relative;
-        }
-
-        .logo-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 4px 20px rgba(212,175,55,0.15));
+        .mobile-brand img {
+            width: 66px; height: 66px; object-fit: contain;
+            filter: drop-shadow(0 6px 20px rgba(52,38,28,0.18));
             animation: logoFloat 4s ease-in-out infinite;
         }
-
-        @keyframes logoFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
-        }
-
-        .logo-title {
+        @keyframes logoFloat { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-4px);} }
+        .mobile-brand .mb-name {
             font-family: 'Playfair Display', serif;
-            font-size: 1.65rem;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            background: linear-gradient(135deg, #fff 0%, #e0e0e0 50%, #bbb 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 4px;
-        }
-
-        .logo-sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 400;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
+            font-size: 1.4rem; font-weight: 700; color: var(--espresso);
         }
 
         /* Language switcher */
         .lang-switcher {
             display: flex;
             gap: 4px;
-            margin-bottom: 24px;
-            justify-content: center;
+            margin: 0 auto 26px;
             background: var(--input-bg);
             border: 1px solid var(--input-border);
             border-radius: var(--radius-sm);
             padding: 4px;
             width: fit-content;
-            margin-left: auto;
-            margin-right: auto;
         }
-
         .lang-btn {
-            padding: 6px 18px;
+            padding: 6px 16px;
             border: none;
             border-radius: var(--radius-xs);
             background: transparent;
@@ -174,39 +275,44 @@
             transition: all 0.25s ease;
             letter-spacing: 0.04em;
         }
-
         .lang-btn:hover { color: var(--text); }
+        .lang-btn.active { background: rgba(176,122,75,0.16); color: var(--coffee-dark); }
 
-        .lang-btn.active {
-            background: rgba(212,175,55,0.12);
-            color: var(--gold);
+        /* Form head */
+        .form-head { margin-bottom: 26px; text-align: center; }
+        .form-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--espresso);
+            margin-bottom: 6px;
+        }
+        .form-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.02em;
         }
 
         /* Role selector */
-        .role-section { margin-bottom: 24px; }
-
+        .role-section { margin-bottom: 22px; }
         .role-label {
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 600;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.12em;
             margin-bottom: 10px;
-            text-align: center;
         }
-
-        .role-segment {
-            display: flex;
-            gap: 6px;
-        }
-
+        .role-segment { display: flex; gap: 8px; }
         .role-btn {
             flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
-            padding: 14px 8px;
+            gap: 7px;
+            padding: 13px 8px;
             border-radius: var(--radius-sm);
             border: 1.5px solid var(--input-border);
             background: var(--input-bg);
@@ -217,58 +323,44 @@
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             font-family: inherit;
         }
-
         .role-btn:hover {
-            border-color: rgba(212,175,55,0.2);
+            border-color: rgba(176,122,75,0.4);
             color: var(--text);
-            background: rgba(255,255,255,0.04);
+            background: rgba(176,122,75,0.05);
+            transform: translateY(-2px);
         }
-
         .role-btn.active {
-            border-color: var(--gold);
-            background: rgba(212,175,55,0.08);
-            color: var(--gold);
-            box-shadow: 0 0 20px rgba(212,175,55,0.08), inset 0 0 20px rgba(212,175,55,0.03);
+            border-color: var(--coffee);
+            background: rgba(176,122,75,0.12);
+            color: var(--coffee-dark);
+            box-shadow: 0 8px 24px rgba(176,122,75,0.18), inset 0 0 20px rgba(176,122,75,0.05);
         }
-
         .role-btn .role-icon {
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
         }
-
         .role-btn .role-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: grayscale(0.3);
+            width: 100%; height: 100%; object-fit: contain;
+            filter: grayscale(0.35) opacity(0.75);
             transition: filter 0.3s;
         }
+        .role-btn.active .role-icon img { filter: grayscale(0) opacity(1); }
 
-        .role-btn.active .role-icon img {
-            filter: grayscale(0);
-        }
-
-        /* Form */
-        .form-group { margin-bottom: 16px; }
-
+        /* Form fields */
+        .form-group { margin-bottom: 15px; }
         .form-label {
             display: block;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 600;
             color: var(--text-secondary);
-            margin-bottom: 6px;
-            letter-spacing: 0.03em;
+            margin-bottom: 7px;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
         }
-
         .input-wrap { position: relative; }
-
         .input-icon {
             position: absolute;
-            left: 14px;
+            inset-inline-start: 14px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
@@ -277,42 +369,34 @@
             display: flex;
             align-items: center;
         }
-
         .input-icon svg { width: 18px; height: 18px; }
-
         .form-input {
             width: 100%;
-            height: 50px;
-            padding: 0 14px 0 44px;
+            height: 51px;
+            padding-inline: 44px 14px;
             background: var(--input-bg);
             border: 1.5px solid var(--input-border);
             border-radius: var(--radius-sm);
             color: var(--text);
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-family: inherit;
             font-weight: 500;
             transition: all 0.25s ease;
             outline: none;
         }
-
-        .form-input::placeholder {
-            color: rgba(255,255,255,0.15);
-            font-weight: 400;
-        }
-
+        .form-input::placeholder { color: rgba(52,38,28,0.32); font-weight: 400; }
         .form-input:focus {
             border-color: var(--input-border-focus);
-            box-shadow: 0 0 0 3px rgba(212,175,55,0.08);
-            background: rgba(255,255,255,0.04);
+            box-shadow: 0 0 0 4px rgba(176,122,75,0.14);
+            background: #fff;
         }
-
         .form-input:focus ~ .input-icon,
-        .input-wrap:hover .input-icon { color: var(--gold); }
+        .input-wrap:hover .input-icon { color: var(--coffee); }
 
         /* Password toggle */
         .pw-toggle {
             position: absolute;
-            right: 12px;
+            inset-inline-end: 12px;
             top: 50%;
             transform: translateY(-50%);
             background: none;
@@ -322,11 +406,10 @@
             padding: 6px;
             display: flex;
             align-items: center;
-            transition: color 0.2s;
+            transition: color 0.2s, background 0.2s;
             border-radius: 6px;
         }
-
-        .pw-toggle:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .pw-toggle:hover { color: var(--text); background: rgba(52,38,28,0.06); }
         .pw-toggle svg { width: 18px; height: 18px; }
 
         /* Options row */
@@ -334,74 +417,47 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
-            margin-top: 18px;
+            margin: 18px 0 22px;
+            gap: 10px;
         }
-
         .remember-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            user-select: none;
+            display: flex; align-items: center; gap: 8px;
+            cursor: pointer; user-select: none;
         }
-
         .remember-wrap input[type="checkbox"] {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
+            appearance: none; -webkit-appearance: none;
+            width: 18px; height: 18px;
             border: 1.5px solid var(--input-border);
             border-radius: 5px;
             background: var(--input-bg);
-            cursor: pointer;
-            position: relative;
-            transition: all 0.2s;
-            flex-shrink: 0;
+            cursor: pointer; position: relative;
+            transition: all 0.2s; flex-shrink: 0;
         }
-
-        .remember-wrap input[type="checkbox"]:checked {
-            background: var(--gold);
-            border-color: var(--gold);
-        }
-
+        .remember-wrap input[type="checkbox"]:checked { background: var(--coffee); border-color: var(--coffee); }
         .remember-wrap input[type="checkbox"]:checked::after {
             content: '';
-            position: absolute;
-            left: 5px;
-            top: 2px;
-            width: 5px;
-            height: 9px;
-            border: solid #000;
-            border-width: 0 2px 2px 0;
+            position: absolute; left: 5px; top: 2px;
+            width: 5px; height: 9px;
+            border: solid #fff; border-width: 0 2px 2px 0;
             transform: rotate(45deg);
         }
-
-        .remember-wrap span {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
+        .remember-wrap span { font-size: 0.78rem; color: var(--text-secondary); font-weight: 500; }
         .forgot-link {
-            font-size: 0.78rem;
-            color: var(--gold);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s;
+            font-size: 0.78rem; color: var(--coffee-dark);
+            text-decoration: none; font-weight: 600;
+            transition: color 0.2s; white-space: nowrap;
         }
-
-        .forgot-link:hover { color: var(--gold-light); }
+        .forgot-link:hover { color: var(--coffee); }
 
         /* Submit button */
         .submit-btn {
             width: 100%;
-            height: 52px;
+            height: 53px;
             border: none;
             border-radius: var(--radius-sm);
-            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
-            color: #000;
-            font-size: 0.88rem;
+            background: linear-gradient(135deg, var(--coffee) 0%, var(--coffee-dark) 100%);
+            color: #fff;
+            font-size: 0.9rem;
             font-weight: 700;
             font-family: inherit;
             cursor: pointer;
@@ -410,51 +466,31 @@
             overflow: hidden;
             letter-spacing: 0.02em;
         }
-
         .submit-btn::before {
             content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, var(--gold-light), var(--gold));
-            opacity: 0;
-            transition: opacity 0.3s;
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--coffee-light), var(--coffee));
+            opacity: 0; transition: opacity 0.3s;
         }
-
-        .submit-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 32px rgba(212,175,55,0.25);
-        }
-
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(138,90,52,0.32); }
         .submit-btn:hover::before { opacity: 1; }
-
         .submit-btn:active { transform: translateY(0) scale(0.98); }
-
-        .submit-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
         .submit-btn span { position: relative; z-index: 1; }
-
         .submit-btn .spinner {
             display: none;
-            width: 20px;
-            height: 20px;
-            border: 2.5px solid rgba(0,0,0,0.15);
-            border-top-color: #000;
+            width: 20px; height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.35);
+            border-top-color: #fff;
             border-radius: 50%;
             animation: spin 0.6s linear infinite;
             margin: 0 auto;
         }
-
         .submit-btn.loading .btn-text { display: none; }
         .submit-btn.loading .spinner { display: block; }
-
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Error / Success alert */
+        /* Alert */
         .alert {
             display: none;
             align-items: flex-start;
@@ -462,63 +498,40 @@
             padding: 12px 14px;
             background: var(--danger-bg);
             border: 1px solid var(--danger-border);
-            border-left: 3px solid var(--danger);
+            border-inline-start: 3px solid var(--danger);
             border-radius: var(--radius-xs);
             margin-bottom: 16px;
             animation: alertIn 0.3s ease;
         }
-
         .alert.show { display: flex; }
-
         .alert.success {
             background: rgba(46,213,115,0.06);
             border-color: rgba(46,213,115,0.2);
-            border-left-color: var(--success);
+            border-inline-start-color: var(--success);
         }
-
-        .alert.success .alert-text { color: #7bed9f; }
+        .alert.success .alert-text { color: #1E7A45; }
         .alert.success .alert-icon { color: var(--success); }
-
-        @keyframes alertIn {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .alert-icon {
-            flex-shrink: 0;
-            width: 18px;
-            height: 18px;
-            color: var(--danger);
-            margin-top: 1px;
-        }
-
-        .alert-text {
-            font-size: 0.78rem;
-            color: #FCA5A5;
-            line-height: 1.5;
-            font-weight: 500;
-        }
+        @keyframes alertIn { from { opacity: 0; transform: translateY(-6px);} to { opacity: 1; transform: translateY(0);} }
+        .alert-icon { flex-shrink: 0; width: 18px; height: 18px; color: var(--danger); margin-top: 1px; }
+        .alert-text { font-size: 0.78rem; color: #B03535; line-height: 1.5; font-weight: 500; }
 
         /* Footer */
         .login-footer {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 16px;
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.04);
+            gap: 12px;
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(52,38,28,0.1);
         }
-
         .footer-btn {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 16px;
+            display: flex; align-items: center; gap: 6px;
+            padding: 9px 16px;
             border: 1px solid var(--input-border);
             border-radius: var(--radius-xs);
             background: transparent;
-            color: var(--text-muted);
+            color: var(--text-secondary);
             font-size: 0.75rem;
             font-weight: 500;
             text-decoration: none;
@@ -526,140 +539,148 @@
             font-family: inherit;
             transition: all 0.25s;
         }
-
         .footer-btn:hover {
-            border-color: rgba(212,175,55,0.2);
-            color: var(--text);
-            background: rgba(255,255,255,0.03);
+            border-color: rgba(176,122,75,0.45);
+            color: var(--coffee-dark);
+            background: rgba(176,122,75,0.06);
+            transform: translateY(-1px);
         }
-
         .footer-btn svg { width: 15px; height: 15px; }
 
-        /* Version */
         .version {
             text-align: center;
             margin-top: 16px;
             font-size: 0.65rem;
-            color: rgba(255,255,255,0.1);
+            color: rgba(52,38,28,0.3);
             letter-spacing: 0.06em;
         }
 
-        /* ─── Responsive ─── */
-        @media (max-width: 480px) {
-            body { padding: 12px; }
-            .login-card { padding: 32px 20px 28px; border-radius: 20px; }
-            .logo-icon { width: 64px; height: 64px; }
-            .logo-title { font-size: 1.4rem; }
-            .role-segment { gap: 4px; }
-            .role-btn { padding: 12px 6px; font-size: 0.65rem; }
-            .role-btn .role-icon { width: 24px; height: 24px; }
-            .form-input { height: 46px; font-size: 0.85rem; }
-            .submit-btn { height: 48px; }
-            .form-options { flex-wrap: wrap; gap: 10px; }
-            .login-footer { gap: 8px; }
-            .footer-btn { padding: 6px 12px; font-size: 0.7rem; }
+        /* ══════════ Responsive ══════════ */
+        @media (max-width: 900px) {
+            .brand-side { display: none; }
+            .form-side { padding: 32px 22px; }
+            .mobile-brand { display: flex; }
+            .lang-switcher { margin-inline: auto; }
+            .form-head { text-align: center; }
         }
-
-        @media (min-width: 481px) and (max-width: 768px) {
-            .login-card { padding: 40px 28px 32px; }
+        @media (max-width: 480px) {
+            .form-side { padding: 22px 14px; }
+            .form-card { padding: 30px 22px 26px; }
+            .form-title { font-size: 1.65rem; }
+            .role-segment { gap: 6px; }
+            .role-btn { padding: 12px 6px; font-size: 0.66rem; }
+            .role-btn .role-icon { width: 24px; height: 24px; }
+            .form-input { height: 48px; }
+            .submit-btn { height: 50px; }
+            .form-options { flex-wrap: wrap; }
+            .login-footer { gap: 8px; }
+            .footer-btn { padding: 8px 12px; font-size: 0.7rem; }
         }
     </style>
 </head>
 <body>
-    <div class="login-card">
-        <!-- Logo -->
-        <div class="logo-wrap">
-            <div class="logo-icon">
-                <img src="images/ali-cafe-logo-circular.png" alt="Sam Dev">
-            </div>
-            <h1 class="logo-title">Sam Dev</h1>
-            <p class="logo-sub" id="logoSub">Staff Portal</p>
-        </div>
-
-        <!-- Language switcher -->
-        <div class="lang-switcher">
-            <button class="lang-btn active" onclick="setLang('ku')">KU</button>
-            <button class="lang-btn" onclick="setLang('ar')">AR</button>
-            <button class="lang-btn" onclick="setLang('en')">EN</button>
-        </div>
-
-        <!-- Role selector -->
-        <div class="role-section">
-            <div class="role-label" id="roleLabel" data-i18n="roleLabel">Select your role</div>
-            <div class="role-segment">
-                <button class="role-btn active" data-role="admin" onclick="switchRole('admin')">
-                    <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/17003/17003310.png" alt="Admin"></span>
-                    <span id="roleAdmin" data-i18n="roleAdmin">Admin</span>
-                </button>
-                <button class="role-btn" data-role="captain" onclick="switchRole('captain')">
-                    <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/18096/18096954.png" alt="Captain"></span>
-                    <span id="roleCaptain" data-i18n="roleCaptain">Captain</span>
-                </button>
-                <button class="role-btn" data-role="kitchen" onclick="switchRole('kitchen')">
-                    <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/1830/1830839.png" alt="Kitchen"></span>
-                    <span id="roleKitchen" data-i18n="roleKitchen">Chef</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Alert -->
-        <div class="alert" id="loginAlert">
-            <svg class="alert-icon" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-            </svg>
-            <span class="alert-text" id="alertText"></span>
-        </div>
-
-        <!-- Form -->
-        <form id="loginForm" novalidate>
-            <div class="form-group">
-                <label class="form-label" for="email" id="emailLabel" data-i18n="emailLabel">Email</label>
-                <div class="input-wrap">
-                    <input class="form-input" type="email" id="email" required autocomplete="email" dir="ltr" autofocus>
-                    <span class="input-icon">
-                        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
-                    </span>
+    <div class="auth-wrap">
+        <!-- ═══ Login form ═══ -->
+        <main class="form-side">
+            <div class="form-card">
+                <!-- Mobile brand -->
+                <div class="mobile-brand">
+                    <img src="images/ali-cafe-logo-circular.png" alt="Sam Dev">
+                    <span class="mb-name">Sam Dev</span>
                 </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="password" id="passwordLabel" data-i18n="passwordLabel">Password</label>
-                <div class="input-wrap">
-                    <input class="form-input" type="password" id="password" required minlength="6" autocomplete="current-password" dir="ltr">
-                    <span class="input-icon">
-                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
-                    </span>
-                    <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePassword()" aria-label="Toggle password">
-                        <svg id="pwEye" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
-                        <svg id="pwEyeOff" viewBox="0 0 20 20" fill="currentColor" style="display:none"><path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/></svg>
+
+                <!-- Language switcher -->
+                <div class="lang-switcher">
+                    <button class="lang-btn active" onclick="setLang('ku')">KU</button>
+                    <button class="lang-btn" onclick="setLang('ar')">AR</button>
+                    <button class="lang-btn" onclick="setLang('en')">EN</button>
+                </div>
+
+                <!-- Heading -->
+                <div class="form-head">
+                    <h1 class="form-title" data-i18n="welcomeTitle">Welcome back</h1>
+                    <p class="form-subtitle" id="logoSub">Staff Portal</p>
+                </div>
+
+                <!-- Role selector -->
+                <div class="role-section">
+                    <div class="role-label" id="roleLabel" data-i18n="roleLabel">Select your role</div>
+                    <div class="role-segment">
+                        <button class="role-btn active" data-role="admin" onclick="switchRole('admin')">
+                            <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/17003/17003310.png" alt="Admin"></span>
+                            <span id="roleAdmin" data-i18n="roleAdmin">Admin</span>
+                        </button>
+                        <button class="role-btn" data-role="captain" onclick="switchRole('captain')">
+                            <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/18096/18096954.png" alt="Captain"></span>
+                            <span id="roleCaptain" data-i18n="roleCaptain">Captain</span>
+                        </button>
+                        <button class="role-btn" data-role="kitchen" onclick="switchRole('kitchen')">
+                            <span class="role-icon"><img src="https://cdn-icons-png.flaticon.com/128/1830/1830839.png" alt="Kitchen"></span>
+                            <span id="roleKitchen" data-i18n="roleKitchen">Chef</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alert -->
+                <div class="alert" id="loginAlert">
+                    <svg class="alert-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="alert-text" id="alertText"></span>
+                </div>
+
+                <!-- Form -->
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="email" id="emailLabel" data-i18n="emailLabel">Email</label>
+                        <div class="input-wrap">
+                            <input class="form-input" type="email" id="email" required autocomplete="email" dir="ltr" autofocus>
+                            <span class="input-icon">
+                                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="password" id="passwordLabel" data-i18n="passwordLabel">Password</label>
+                        <div class="input-wrap">
+                            <input class="form-input" type="password" id="password" required minlength="6" autocomplete="current-password" dir="ltr">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                            </span>
+                            <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePassword()" aria-label="Toggle password">
+                                <svg id="pwEye" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+                                <svg id="pwEyeOff" viewBox="0 0 20 20" fill="currentColor" style="display:none"><path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <label class="remember-wrap">
+                            <input type="checkbox" id="remember">
+                            <span id="rememberLabel" data-i18n="rememberLabel">Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-link" onclick="showForgot(); return false;" id="forgotLink" data-i18n="forgotLink">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="submit-btn" id="loginBtn">
+                        <span class="btn-text" id="loginBtnText" data-i18n="loginBtnText">Sign In</span>
+                        <div class="spinner"></div>
                     </button>
+                </form>
+
+                <!-- Footer -->
+                <div class="login-footer">
+                    <a href="index.html" class="footer-btn" id="backToMenuLink">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+                        <span data-i18n="backToMenu">Back</span>
+                    </a>
+                    <a href="create-account.html" class="footer-btn" id="createAccountLink">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                        <span data-i18n="createAccount">Create Account</span>
+                    </a>
                 </div>
-            </div>
-            <div class="form-options">
-                <label class="remember-wrap">
-                    <input type="checkbox" id="remember">
-                    <span id="rememberLabel" data-i18n="rememberLabel">Remember me</span>
-                </label>
-                <a href="#" class="forgot-link" onclick="showForgot(); return false;" id="forgotLink" data-i18n="forgotLink">Forgot password?</a>
-            </div>
-            <button type="submit" class="submit-btn" id="loginBtn">
-                <span class="btn-text" id="loginBtnText" data-i18n="loginBtnText">Sign In</span>
-                <div class="spinner"></div>
-            </button>
-        </form>
 
-<!-- Footer -->
-        <div class="login-footer">
-            <a href="index.html" class="footer-btn" id="backToMenuLink">
-                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
-                <span data-i18n="backToMenu">Back</span>
-            </a>
-            <a href="create-account.html" class="footer-btn" id="createAccountLink">
-                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-                <span data-i18n="createAccount">Create Account</span>
-            </a>
-        </div>
-
-        <div class="version">v2.0 · Sam Dev System</div>
+                <div class="version">v2.0 · Sam Dev System</div>
+            </div>
+        </main>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -676,6 +697,13 @@
         var translations = {
             en: {
                 logoSub: 'Staff Portal', roleLabel: 'Select your role',
+                welcomeTitle: 'Welcome back',
+                brandEyebrow: 'Staff Portal',
+                brandHeadline: 'Run your cafe, beautifully.',
+                brandDesc: 'One elegant system for orders, kitchen, and staff — all in perfect sync.',
+                feat1: 'Real-time orders & tables',
+                feat2: 'Kitchen & captain in sync',
+                feat3: 'Insights that grow revenue',
                 roleAdmin: 'Admin', roleCaptain: 'Captain', roleKitchen: 'Chef',
                 emailLabel: 'Email', passwordLabel: 'Password',
                 rememberLabel: 'Remember me', forgotLink: 'Forgot password?',
@@ -695,6 +723,13 @@
             },
             ar: {
                 logoSub: 'بوابة الموظفين', roleLabel: 'اختر دورك',
+                welcomeTitle: 'أهلاً بعودتك',
+                brandEyebrow: 'بوابة الموظفين',
+                brandHeadline: 'أدِر مقهاك بأناقة.',
+                brandDesc: 'نظام واحد أنيق للطلبات والمطبخ والموظفين — متزامن تماماً.',
+                feat1: 'طلبات وطاولات فورية',
+                feat2: 'المطبخ والكابتن متزامنان',
+                feat3: 'تحليلات تنمّي الإيرادات',
                 roleAdmin: 'مدير', roleCaptain: 'كابتن', roleKitchen: 'شيف',
                 emailLabel: 'البريد الإلكتروني', passwordLabel: 'كلمة المرور',
                 rememberLabel: 'تذكرني', forgotLink: 'نسيت كلمة المرور؟',
@@ -714,6 +749,13 @@
             },
             ku: {
                 logoSub: 'دەرگای کارمەندان', roleLabel: 'ڕۆڵ هەڵبژێرە',
+                welcomeTitle: 'بەخێربێیتەوە',
+                brandEyebrow: 'دەرگای کارمەندان',
+                brandHeadline: 'بە شێوازێکی جوان کافێکەت بەڕێوەببە.',
+                brandDesc: 'یەک سیستەمی جوان بۆ داواکاری و چێشتخانە و کارمەندان — بە تەواوی هاوکات.',
+                feat1: 'داواکاری و مێزەکان بەکاتی ڕاستەقینە',
+                feat2: 'چێشتخانە و کاپتن هاوکات',
+                feat3: 'شیکاری بۆ زیادکردنی داهات',
                 roleAdmin: 'بەڕێوەبەر', roleCaptain: 'کاپتن', roleKitchen: 'شێف',
                 emailLabel: 'ئیمەیڵ', passwordLabel: 'تێپەڕەوشە',
                 rememberLabel: 'منت لەبیربێت', forgotLink: 'تێپەڕەوشەت لەبیرچووە؟',
@@ -826,6 +868,36 @@
             document.getElementById('loginAlert').classList.remove('show');
         }
 
+        // ── Offline login helpers ──
+        // Cache a credential hash on this device after a successful online login, so staff
+        // can still sign in when the internet is down (creates a local POS session).
+        function _posSha256Hex(str) {
+            var enc = new TextEncoder().encode(str);
+            return crypto.subtle.digest('SHA-256', enc).then(function (buf) {
+                return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+            });
+        }
+        function _posCredKey(email) { return 'offlineCred:' + String(email).trim().toLowerCase(); }
+        function _posCacheCred(email, password, uid, role) {
+            _posSha256Hex(email.trim().toLowerCase() + ':' + password).then(function (h) {
+                localStorage.setItem(_posCredKey(email), JSON.stringify({ h: h, uid: uid, email: email.trim().toLowerCase(), role: role || 'admin', displayName: '' }));
+            }).catch(function () {});
+        }
+        function _posTryOfflineLogin(email, password, role) {
+            var rec;
+            try { rec = JSON.parse(localStorage.getItem(_posCredKey(email)) || 'null'); } catch (e) { rec = null; }
+            if (!rec) return Promise.resolve(false);
+            return _posSha256Hex(email.trim().toLowerCase() + ':' + password).then(function (h) {
+                if (h === rec.h) {
+                    var useRole = rec.role || role || 'admin';
+                    localStorage.setItem('posOfflineSession', JSON.stringify({ uid: rec.uid, email: rec.email, role: useRole, displayName: rec.displayName || '' }));
+                    window.location.replace(useRole === 'admin' ? 'admin.html' : (useRole === 'captain' ? 'captain.html' : 'kitchen.html'));
+                    return true;
+                }
+                return false;
+            });
+        }
+
         // Validate email matches selected role
         function validateRoleEmail(email, role) {
             var t = translations[currentLang] || translations.en;
@@ -881,6 +953,7 @@
 
                 // Proceed with login
                 auth.signInWithEmailAndPassword(email, password).then(function() {
+                    _posCacheCred(email, password, (auth.currentUser && auth.currentUser.uid) || '', selectedRole);
                     var done = false;
                     var poll = setInterval(function() {
                         if (done) { clearInterval(poll); return; }
@@ -900,6 +973,18 @@
                         }
                     }, 10000);
                 }).catch(function(err) {
+                    // Offline fallback: verify against the credential cached on this device.
+                    if (err.code === 'auth/network-request-failed' || !navigator.onLine) {
+                        _posTryOfflineLogin(email, password, selectedRole).then(function (ok) {
+                            if (!ok) {
+                                loginRedirect = false;
+                                btn.classList.remove('loading');
+                                btn.disabled = false;
+                                showAlert((t.errorOffline || 'Offline: no saved login for this account on this device. Connect to the internet once to enable offline sign-in.'));
+                            }
+                        });
+                        return;
+                    }
                     loginRedirect = false;
                     btn.classList.remove('loading');
                     btn.disabled = false;

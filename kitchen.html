@@ -116,7 +116,9 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="js/firebase.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/local-firestore.js?v=1"></script>
+    <script src="js/backend-router.js?v=2"></script>
+    <script src="js/app.js?v=11"></script>
     <script src="js/modules/auth.js"></script>
     <script src="js/modules/tables.js"></script>
     <script src="js/modules/orders.js"></script>
@@ -126,18 +128,26 @@
         'use strict';
         var lang=localStorage.getItem('selectedLang')||'ku';
         var T={
-            en:{pending:'Pending',preparing:'Preparing',start:'Start Preparing',ready:'Mark Ready',noOrders:'No orders waiting',noItems:'No items',notes:'Notes:',startLabel:'Start Preparing',readyLabel:'Mark Ready',pendingLabel:'Pending'},
-            ar:{pending:'قيد الانتظار',preparing:'يتم التحضير',start:'بدء التحضير',ready:'وضع علامة كجاهز',noOrders:'لا توجد طلبات',noItems:'لا توجد عناصر',notes:'ملاحظات:',startLabel:'بدء التحضير',readyLabel:'وضع علامة كجاهز',pendingLabel:'قيد الانتظار'},
-            ku:{pending:'چاوەڕوان',preparing:'ئامادەکردن',start:'دەستپێکردن',ready:'دیارکردنی ئامادە',noOrders:'داواکاری نییە',noItems:'هیچ نییە',notes:'تێبینی:',startLabel:'دەستپێکردن',readyLabel:'دیارکردنی ئامادە',pendingLabel:'چاوەڕوان'}
+            en:{pending:'Pending',preparing:'Preparing',start:'Start Preparing',ready:'Mark Ready',noOrders:'No orders waiting',noItems:'No items',notes:'Notes:',startLabel:'Start Preparing',readyLabel:'Mark Ready',pendingLabel:'Pending',logout:'Logout',table:'Table',statusUpdated:'Status updated to',ordersNotLoaded:'Orders module not loaded',error:'Error:'},
+            ar:{pending:'قيد الانتظار',preparing:'يتم التحضير',start:'بدء التحضير',ready:'وضع علامة كجاهز',noOrders:'لا توجد طلبات',noItems:'لا توجد عناصر',notes:'ملاحظات:',startLabel:'بدء التحضير',readyLabel:'وضع علامة كجاهز',pendingLabel:'قيد الانتظار',logout:'خروج',table:'طاولة',statusUpdated:'تم تحديث الحالة إلى',ordersNotLoaded:'وحدة الطلبات غير محملة',error:'خطأ:'},
+            ku:{pending:'چاوەڕوان',preparing:'ئامادەکردن',start:'دەستپێکردن',ready:'دیارکردنی ئامادە',noOrders:'داواکاری نییە',noItems:'هیچ نییە',notes:'تێبینی:',startLabel:'دەستپێکردن',readyLabel:'دیارکردنی ئامادە',pendingLabel:'چاوەڕوان',logout:'دەرچوون',table:'مێز',statusUpdated:'دۆخ نوێکرایەوە بۆ',ordersNotLoaded:'مۆدیوڵی داواکاری بار نەبووە',error:'هەڵە:'}
         };
         function _(k){return(T[lang]||T.en)[k]||k}
+        function applyKitchenStatic(){
+            var logoutB=document.querySelector('.kit-logout-btn');if(logoutB)logoutB.textContent=_('logout');
+            var pc=document.getElementById('pendingCount');if(pc&&/^\s*0\s/.test(pc.textContent))pc.textContent='0 '+_('pending');
+            var prc=document.getElementById('preparingCount');if(prc&&/^\s*0\s/.test(prc.textContent))prc.textContent='0 '+_('preparing');
+            var empty=document.querySelector('.kit-empty p');if(empty)empty.textContent=_('noOrders');
+        }
         window.setLang=function(l){
             lang=l;
             localStorage.setItem('selectedLang',l);
             document.documentElement.dir=(l==='ar'||l==='ku')?'rtl':'ltr';
+            document.documentElement.lang=l;
             document.querySelectorAll('.kit-lang-btn').forEach(function(b){
                 b.classList.toggle('active',b.getAttribute('data-lang')===l);
             });
+            applyKitchenStatic();
             if(window.POS_ORDERS) POS_ORDERS.orderCache={};
             loadOrders();
         };
@@ -149,6 +159,9 @@
             document.querySelectorAll('.kit-lang-btn').forEach(function(b){
                 b.classList.toggle('active',b.getAttribute('data-lang')===lang);
             });
+            document.documentElement.dir=(lang==='ar'||lang==='ku')?'rtl':'ltr';
+            document.documentElement.lang=lang;
+            applyKitchenStatic();
             var tries=0;
             var checkAuth=function(){
                 tries++;
@@ -225,7 +238,7 @@
                 var notesHtml=o.notes?'<div class="kit-notes">📝 '+_('notes')+' '+o.notes+'</div>':'';
                 var timeStr=o.createdAt?(o.createdAt.toDate?o.createdAt.toDate():new Date(o.createdAt.seconds*1000)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
                 var actionBtn=o.status==='pending'?'<button class="kit-action-btn start" onclick="updateStatus(\''+o.id+'\',\'preparing\')">'+_('start')+'</button>':'<button class="kit-action-btn ready" onclick="updateStatus(\''+o.id+'\',\'ready\')">'+_('ready')+'</button>';
-                html+='<div class="kit-card status-'+o.status+'"><div class="kit-card-top"><div class="kit-card-top-left"><span class="kit-table-badge">Table '+o.tableNumber+'</span><span class="kit-order-id">#'+(o.id?o.id.substring(0,6):'')+'</span></div><span class="kit-time">'+timeStr+'</span></div><div class="kit-items-list">'+itemsHtml+'</div>'+notesHtml+'<div class="kit-card-bottom">'+actionBtn+'</div></div>';
+                html+='<div class="kit-card status-'+o.status+'"><div class="kit-card-top"><div class="kit-card-top-left"><span class="kit-table-badge">'+_('table')+' '+o.tableNumber+'</span><span class="kit-order-id">#'+(o.id?o.id.substring(0,6):'')+'</span></div><span class="kit-time">'+timeStr+'</span></div><div class="kit-items-list">'+itemsHtml+'</div>'+notesHtml+'<div class="kit-card-bottom">'+actionBtn+'</div></div>';
             });
             grid.innerHTML=html;
         }
@@ -234,12 +247,13 @@
             console.log('Updating order status:', orderId, newStatus);
             var ud=POS_AUTH.getUserData();
             if(!window.POS_ORDERS){
-                alert('Orders module not loaded');
+                alert(_('ordersNotLoaded'));
                 return;
             }
             POS_ORDERS.updateStatus(orderId,newStatus,ud?ud.uid:null,ud?(ud.displayName||ud.email):'').then(function(){
                 console.log('Status updated successfully');
-                showToast('Status updated to '+newStatus);
+                var statusLabel=newStatus==='preparing'?_('preparing'):newStatus==='ready'?_('ready'):newStatus==='pending'?_('pending'):newStatus;
+                showToast(_('statusUpdated')+' '+statusLabel);
                 // If ready, also update table status
                 if(newStatus==='ready'||newStatus==='preparing'){
                     db.collection('orders').doc(orderId).get().then(function(doc){
@@ -253,7 +267,7 @@
                 }
             }).catch(function(e){
                 console.error('Error updating status:', e);
-                alert('Error: '+e.message);
+                alert(_('error')+' '+e.message);
             });
         };
 

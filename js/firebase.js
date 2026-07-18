@@ -70,3 +70,22 @@ try {
 } catch (error) {
     console.log('Firestore settings error:', error.message);
 }
+
+// Offline persistence — caches data on the device so the app keeps working
+// with no internet on a SINGLE device, and queues writes to sync when back online.
+// Must be enabled before any Firestore read/write (firebase.js loads first).
+try {
+    db.enablePersistence({ synchronizeTabs: true })
+        .then(function () { console.log('Firestore offline persistence enabled'); })
+        .catch(function (err) {
+            if (err && err.code === 'failed-precondition') {
+                console.warn('Offline persistence not enabled: multiple tabs open (only one tab can own it).');
+            } else if (err && err.code === 'unimplemented') {
+                console.warn('Offline persistence not supported by this browser.');
+            } else {
+                console.warn('Offline persistence error:', err);
+            }
+        });
+} catch (e) {
+    console.warn('enablePersistence threw:', e);
+}

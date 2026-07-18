@@ -275,6 +275,8 @@
 
     --gold: var(--primary-color, #D4AF37);
 
+    --gold-rgb: 212, 175, 55;
+
     --gold-light: var(--primary-color, #F0D78C);
 
     --gold-dark: var(--primary-color, #B8910C);
@@ -5215,5 +5217,768 @@ body.light-mode[dir="rtl"] .admin-sidebar {
 
     border-left-color: var(--border);
 
+}
+
+/* ============================================================
+   CASHIER — POS layout redesign (overrides earlier cashier CSS)
+   ============================================================ */
+.cashier-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.15fr) minmax(0, 0.85fr);
+    gap: 16px;
+    align-items: start;
+    min-width: 0;
+}
+.cashier-products {
+    min-width: 0;
+    overflow: visible;
+}
+.cashier-categories {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.cashier-categories::before,
+.cashier-categories::after { content: none; display: none; }
+.cashier-cat-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+.cashier-cat-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cashier-cat-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: var(--font);
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.cashier-cat-btn:hover {
+    color: var(--gold, #D4AF37);
+    border-color: var(--border-strong);
+    background: var(--gold-glow);
+    transform: none;
+}
+.cashier-cat-btn.active {
+    color: #000;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-color: var(--gold, #D4AF37);
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(var(--gold-rgb),0.35);
+}
+.cashier-cat-btn.active .cashier-cat-icon {
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+}
+.cashier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 12px;
+}
+.cashier-item-card {
+    background: linear-gradient(180deg, var(--bg-card-hover) 0%, var(--bg-secondary) 100%);
+    border: 1px solid rgba(var(--gold-rgb),0.18);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+}
+.cashier-item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 16px var(--gold-glow);
+    border-color: var(--border-strong);
+}
+.cashier-item-card:active {
+    transform: scale(0.97);
+}
+.cashier-item-img-wrap {
+    width: 100%;
+    height: 92px;
+    overflow: hidden;
+    background: var(--bg-card-hover);
+}
+.cashier-item-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.cashier-item-noimg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    opacity: 0.4;
+}
+.cashier-item-info {
+    padding: 9px 11px 10px;
+}
+.cashier-item-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font);
+}
+.cashier-item-price {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gold);
+    font-family: var(--font);
+}
+.cashier-item-price span {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+.cashier-item-add {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.cashier-item-card:hover .cashier-item-add {
+    opacity: 1;
+}
+.cashier-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* Order panel */
+.cashier-order {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.cashier-order-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+.cashier-order-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    font-family: var(--font);
+    display: flex;
+    align-items: center;
+}
+.cashier-order-count {
+    background: var(--gold);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 8px;
+    padding: 0 6px;
+    flex-shrink: 0;
+}
+.cashier-order-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cashier-order-toggle {
+    display: none;
+}
+.btn-clear-order {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--danger);
+    background: transparent;
+    border: 1px solid rgba(198,40,40,0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: var(--font);
+}
+.btn-clear-order:hover {
+    background: rgba(198,40,40,0.1);
+    border-color: var(--danger);
+}
+.cashier-order-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    min-height: 120px;
+}
+.cashier-order-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto auto;
+    gap: 4px 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    align-items: center;
+}
+.cashier-order-item-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font);
+}
+.cashier-order-item-price {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    grid-row: 2;
+    font-family: var(--font);
+}
+.cashier-qty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    grid-row: 1 / 3;
+    grid-column: 2;
+}
+.cashier-qty-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--gold);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    line-height: 1;
+    font-family: var(--font);
+}
+.cashier-qty-btn:hover {
+    background: var(--gold-glow);
+    border-color: var(--gold);
+}
+.cashier-qty-btn:active {
+    transform: scale(0.9);
+}
+.cashier-qty-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-width: 24px;
+    text-align: center;
+    font-family: var(--font);
+}
+.cashier-order-item-subtotal {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold);
+    grid-row: 3;
+    font-family: var(--font);
+}
+.cashier-remove-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    grid-row: 3;
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+.cashier-remove-btn:hover {
+    color: var(--danger);
+    background: rgba(198,40,40,0.1);
+}
+.cashier-order-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.15);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+.cashier-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.cashier-total-row span:first-child {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-family: var(--font);
+}
+.cashier-total-amount {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--gold);
+    font-family: var(--font);
+}
+.cashier-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+.btn-pay {
+    flex: 1;
+    height: 38px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #000;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: var(--font);
+    letter-spacing: 0.02em;
+}
+.btn-pay:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--gold-glow-strong);
+}
+.btn-print {
+    flex: 1;
+    height: 38px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: var(--bg-card-hover);
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: var(--font);
+    letter-spacing: 0.02em;
+}
+.btn-print:hover {
+    background: var(--gold-glow);
+    border-color: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--gold-glow-strong);
+}
+
+/* Light-mode overrides */
+body.light-mode .cashier-order {
+    background: var(--bg-secondary);
+    border-color: var(--border);
+}
+body.light-mode .cashier-item-card {
+    background: var(--bg-card);
+    border-color: var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+body.light-mode .cashier-item-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    border-color: var(--border-strong);
+}
+body.light-mode .cashier-cat-btn {
+    background: rgba(255,255,255,0.9);
+    color: #2A2520;
+    border-color: rgba(var(--gold-rgb),0.15);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.08);
+}
+body.light-mode .cashier-cat-btn:hover {
+    color: var(--gold-dark, #B8910C);
+    border-color: var(--gold-dark, #B8910C);
+    background: rgba(255,255,255,1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--gold-rgb),0.15);
+}
+body.light-mode .cashier-cat-btn.active {
+    background: var(--gold, #D4AF37);
+    color: #000;
+    border-color: var(--gold, #D4AF37);
+    box-shadow: 0 4px 16px rgba(var(--gold-rgb),0.3);
+}
+
+/* Responsive — tablet (>=600px keeps POS side-by-side) */
+@media (max-width: 900px) and (min-width: 600px) {
+    .cashier-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 1.15fr) minmax(0, 0.85fr);
+        gap: 12px;
+        align-items: start;
+        height: auto;
+        min-height: 0;
+    }
+    .cashier-products {
+        order: unset;
+        flex: unset;
+        min-height: 0;
+        max-height: calc(100dvh - 96px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0;
+    }
+    .cashier-categories {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin-bottom: 12px;
+        padding: 4px 0 8px;
+        background: var(--bg-primary, #0d1117);
+    }
+    .cashier-categories::-webkit-scrollbar { display: none; }
+    .cashier-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .cashier-order {
+        position: sticky;
+        top: 0;
+        max-height: calc(100dvh - 96px);
+    }
+}
+
+/* Responsive — phone (<=599px keeps POS side-by-side, wide products + narrow cart) */
+@media (max-width: 599px) {
+    .cashier-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.72fr) minmax(148px, 0.38fr);
+        gap: 6px;
+        align-items: stretch;
+        height: calc(100dvh - 72px);
+        min-height: 0;
+    }
+    .cashier-products {
+        order: unset;
+        min-width: 0;
+        min-height: 0;
+        max-height: none;
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+    }
+    .cashier-categories {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin-bottom: 8px;
+        padding: 2px 0 6px;
+        background: var(--bg-primary, #0d1117);
+    }
+    .cashier-categories::-webkit-scrollbar { display: none; }
+    .cashier-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .cashier-order {
+        position: sticky;
+        top: 0;
+        max-height: calc(100dvh - 72px);
+        height: 100%;
+    }
+    .cashier-item-img-wrap { height: 74px; }
+    .cashier-item-info { padding: 6px 8px 7px; }
+    .cashier-item-name { font-size: 0.72rem; }
+    .cashier-item-price { font-size: 0.82rem; }
+    .cashier-order-item {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 3px;
+        padding: 6px 8px;
+    }
+    .cashier-order-item-name {
+        font-size: 0.68rem;
+        line-height: 1.2;
+    }
+    .cashier-order-item-price {
+        display: none;
+    }
+    .cashier-qty-control {
+        justify-content: space-between;
+    }
+    .cashier-qty-btn { width: 26px; height: 26px; font-size: 0.95rem; }
+    .cashier-order-item-subtotal { font-size: 0.72rem; }
+    .cashier-actions { flex-direction: column; }
+}
+
+/* ============================================================
+   EXPENSES page
+   ============================================================ */
+.expenses-page { padding: 0; }
+.expenses-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.expenses-header-title h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.expenses-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.expenses-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.expense-stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+}
+.expense-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+.expense-stat--today {
+    border-color: rgba(198, 40, 40, 0.3);
+    background: linear-gradient(135deg, var(--bg-card-hover) 0%, rgba(198, 40, 40, 0.06) 100%);
+}
+.expense-stat--month {
+    border-color: rgba(245, 127, 23, 0.3);
+    background: linear-gradient(135deg, var(--bg-card-hover) 0%, rgba(245, 127, 23, 0.06) 100%);
+}
+.expense-stat--count {
+    border-color: rgba(2, 119, 189, 0.3);
+    background: linear-gradient(135deg, var(--bg-card-hover) 0%, rgba(2, 119, 189, 0.06) 100%);
+}
+.expense-stat-icon {
+    font-size: 2rem;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+}
+.expense-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.expense-stat-label {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+.expense-stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.expenses-table-container {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+.expenses-day-heading {
+    margin: 20px 16px 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+}
+.expenses-day-heading:first-child { margin-top: 16px; }
+.expenses-table-wrapper { overflow-x: auto; }
+.expenses-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.expenses-table thead { background: var(--bg-secondary); }
+.expenses-table th {
+    padding: 16px 20px;
+    text-align: start;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+}
+.expenses-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+.expense-row:hover { background: var(--bg-card-hover); }
+.expense-row:last-child td { border-bottom: none; }
+.expense-name { font-weight: 600; color: var(--text-primary); }
+.expense-price { font-weight: 700; color: var(--danger); font-size: 0.95rem; }
+.expense-date { display: block; font-size: 0.85rem; color: var(--text-primary); }
+.expense-time { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.expense-total-cell {
+    background: var(--bg-secondary);
+    padding: 20px !important;
+    text-align: start !important;
+}
+.expense-total-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-inline-end: 12px;
+}
+.expense-total-value {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--danger);
+}
+.expenses-empty { text-align: center; padding: 60px 20px; }
+.expenses-empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+.expenses-empty p { color: var(--text-muted); font-size: 1rem; }
+.expense-modal .modal-content { max-width: 480px; }
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.stat-card--income .stat-value { color: var(--success); }
+.stat-card--expense .stat-value { color: var(--danger); }
+.stat-card--net .stat-value { color: var(--gold); }
+
+/* Expense modal inputs (raw inputs -> match dark theme) */
+#expenseForm input[type="text"],
+#expenseForm input[type="date"],
+#expenseForm input[type="time"],
+#expenseForm input[inputmode="decimal"] {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 2px solid var(--border-strong, rgba(212, 175, 55, 0.3));
+    border-radius: 12px;
+    padding: 13px 15px;
+    color: var(--text-primary, #fff);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.25s ease;
+    color-scheme: dark;
+}
+#expenseForm input::placeholder { color: var(--text-muted, #888); }
+#expenseForm input[type="text"]:focus,
+#expenseForm input[type="date"]:focus,
+#expenseForm input[type="time"]:focus,
+#expenseForm input[inputmode="decimal"]:focus {
+    outline: none;
+    border-color: var(--gold, #D4AF37);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 4px var(--gold-glow, rgba(212, 175, 55, 0.12));
+}
+#expenseForm input[type="date"]::-webkit-calendar-picker-indicator,
+#expenseForm input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(78%) sepia(38%) saturate(560%) hue-rotate(2deg) brightness(92%) contrast(88%);
+    cursor: pointer;
+    opacity: 0.9;
+}
+#expenseForm input[type="date"]::-webkit-calendar-picker-indicator:hover,
+#expenseForm input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* Light mode variant */
+body.light-mode #expenseForm input[type="text"],
+body.light-mode #expenseForm input[type="date"],
+body.light-mode #expenseForm input[type="time"],
+body.light-mode #expenseForm input[inputmode="decimal"] {
+    background: #fff;
+    color: #2A2520;
+    border-color: rgba(var(--gold-rgb), 0.35);
+    color-scheme: light;
+}
+
+@media (max-width: 768px) {
+    .expenses-header { flex-direction: column; align-items: stretch; }
+    .expenses-header-actions { flex-direction: column; }
+    .expenses-stats { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
 }
 
